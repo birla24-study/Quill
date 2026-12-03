@@ -8,7 +8,6 @@ import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.yugentech.quill.bookDetails.worker.BookDownloadWorker
 import com.yugentech.quill.database.dao.BookDao
-import com.yugentech.quill.database.dao.BookIndexingStateDao
 import com.yugentech.quill.database.dao.CategoryDao
 import com.yugentech.quill.database.entity.BookEntity
 import com.yugentech.quill.database.entity.CategoryEntity
@@ -16,18 +15,15 @@ import com.yugentech.quill.database.mapper.toEntity
 import com.yugentech.quill.database.model.Book
 import com.yugentech.quill.database.model.BookSource
 import com.yugentech.quill.database.model.DownloadStatus
-import com.yugentech.quill.aira.rag.BookEmbeddingWorker
 import com.yugentech.theme.tokens.AppConstants.SHELF
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.first
 import java.io.File
 
 class BookDetailsRepositoryImpl(
     private val bookDao: BookDao,
     private val categoryDao: CategoryDao,
-    private val indexingStateDao: BookIndexingStateDao,
     private val workManager: WorkManager
 ) : BookDetailsRepository {
 
@@ -44,9 +40,6 @@ class BookDetailsRepositoryImpl(
         bookDao.getBookEntity(bookId)
 
     override suspend fun startDownload(book: Book) {
-        workManager.cancelAllWorkByTag(BookEmbeddingWorker.tagFor(book.id))
-        indexingStateDao.deleteState(book.id)
-
         val existingBook = bookDao.getBookEntity(book.id)
 
         val newEntity = BookEntity(
@@ -111,8 +104,6 @@ class BookDetailsRepositoryImpl(
     override suspend fun removeDownload(bookId: String) {
         val book = bookDao.getBookEntity(bookId)
         book?.localFilePath?.let { File(it).takeIf { f -> f.exists() }?.delete() }
-        workManager.cancelAllWorkByTag(BookEmbeddingWorker.tagFor(bookId))
-        indexingStateDao.deleteState(bookId)
         bookDao.removeDownload(bookId)
     }
 
@@ -123,8 +114,6 @@ class BookDetailsRepositoryImpl(
         if (book?.source == BookSource.USER_IMPORTED) {
             book.coverUrl?.let { File(it).takeIf { f -> f.isFile }?.delete() }
         }
-        workManager.cancelAllWorkByTag(BookEmbeddingWorker.tagFor(bookId))
-        indexingStateDao.deleteState(bookId)
         bookDao.deleteBook(bookId)
     }
 
@@ -175,27 +164,4 @@ class BookDetailsRepositoryImpl(
     override suspend fun removeFromRecent(bookId: String) {
         bookDao.removeFromRecent(bookId)
     }
-
-    override fun observeIsReady(bookId: String): Flow<Boolean> {
-        return indexingStateDao.observeIsComplete(bookId)
-    }
-
-    override suspend fun isSpoilerLockEnabled(bookId: String): Boolean {
-        return bookDao.getBookEntity(bookId)?.spoilerLockEnabled ?: true
-    }
-
-    override suspend fun setSpoilerLock(bookId: String, enabled: Boolean) {
-        bookDao.updateSpoilerLock(bookId, enabled)
-    }
-
-    override suspend fun indexUnfinishedBooks() {
-        bookDao.getUnindexedDownloadedBooks()
-            .filterNot { isIndexingQueued(it.id) }
-            .forEach { BookEmbeddingWorker.enqueue(workManager, it.id) }
-    }
-
-    /** The book is being indexed now, or waiting its turn. */
-    private suspend fun isIndexingQueued(bookId: String): Boolean =
-        workManager.getWorkInfosByTagFlow(BookEmbeddingWorker.tagFor(bookId)).first()
-            .any { !it.state.isFinished }
 }

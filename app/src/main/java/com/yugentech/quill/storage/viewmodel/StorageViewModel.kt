@@ -20,7 +20,7 @@ class StorageViewModel(
     ) { books, breakdowns ->
 
         val trueTotalBytes = breakdowns.sumOf { breakdown ->
-            breakdown.fileSizeBytes + breakdown.chunksBytes + breakdown.messagesBytes
+            breakdown.fileSizeBytes
         }
 
         StorageUiState(

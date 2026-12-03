@@ -80,7 +80,6 @@ fun SettingsScreen(
     contentPadding: PaddingValues = PaddingValues(0.dp),
     userData: UserData,
     streakCount: Int,
-    isIndexingActive: Boolean,
     onExit: () -> Unit,
     onUpdateName: (String) -> Unit,
     onUpdateAvatar: (Int) -> Unit,
@@ -89,9 +88,6 @@ fun SettingsScreen(
     onAppearance: () -> Unit,
     onManageCategories: () -> Unit,
     onManageStorage: () -> Unit,
-    onAboutAira: () -> Unit,
-    onAiSetup: () -> Unit,
-    onViewIndexingQueue: () -> Unit,
     onWhatsNew: () -> Unit,
     onMoreApps: () -> Unit,
     onReplayOnboarding: () -> Unit,
@@ -103,8 +99,6 @@ fun SettingsScreen(
     val notificationConfig by notificationViewModel.notificationConfig.collectAsState()
     val showPermissionDialog by notificationViewModel.showExactAlarmDialog.collectAsStateWithLifecycle()
     val hapticsEnabled by settingsViewModel.hapticsEnabled.collectAsState(initial = true)
-    val hasApiKey by settingsViewModel.hasApiKey.collectAsStateWithLifecycle(initialValue = false)
-    val chatModel by settingsViewModel.chatModel.collectAsStateWithLifecycle(initialValue = "")
 
     var showTimePickerDialog by remember { mutableStateOf(false) }
     var showMoreApps by rememberSaveable { mutableStateOf(false) }
@@ -213,44 +207,6 @@ fun SettingsScreen(
                     onEditAvatar = { showAvatarSheet = true },
                     onViewInsights = onViewInsights
                 )
-            }
-
-            // AI section
-            val aiItemCount = if (isIndexingActive) 3 else 2
-            item { SectionHeader(icon = Icons.Default.AutoAwesome, title = stringResource(R.string.more_section_ai)) }
-            item {
-                SettingsListItem(
-                    title = stringResource(R.string.more_meet_aira),
-                    subtitle = stringResource(R.string.more_meet_aira_subtitle),
-                    index = 0,
-                    totalCount = aiItemCount,
-                    onClick = onAboutAira,
-                )
-            }
-            item {
-                SettingsListItem(
-                    title = stringResource(R.string.more_ai_setup),
-                    subtitle = if (hasApiKey) {
-                        stringResource(R.string.more_ai_setup_configured, chatModel)
-                    } else {
-                        stringResource(R.string.more_ai_setup_not_configured)
-                    },
-                    index = 1,
-                    totalCount = aiItemCount,
-                    onClick = onAiSetup,
-                )
-            }
-            if (isIndexingActive) {
-                item(key = "indexing_queue") {
-                    SettingsListItem(
-                        modifier = Modifier.animateItem(),
-                        title = stringResource(R.string.more_indexing),
-                        subtitle = stringResource(R.string.more_indexing_subtitle),
-                        index = 2,
-                        totalCount = aiItemCount,
-                        onClick = onViewIndexingQueue,
-                    )
-                }
             }
 
             // Library section

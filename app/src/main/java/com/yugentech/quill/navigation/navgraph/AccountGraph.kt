@@ -19,8 +19,7 @@ fun NavGraphBuilder.accountGraph(
 
         InsightsScreen(
             uiState = uiState,
-            onBack = { navController.popBackStack() },
-            showAira = true
+            onBack = { navController.popBackStack() }
         )
     }
 }

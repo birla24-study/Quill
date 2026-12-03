@@ -15,16 +15,6 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 interface BookDao {
 
-    @Query(
-        """
-        SELECT b.* FROM books b 
-        LEFT JOIN book_indexing_state i ON b.id = i.bookId
-        WHERE b.downloadStatus = 'DOWNLOADED' 
-        AND (i.isComplete IS NULL OR i.isComplete = 0)
-    """
-    )
-    suspend fun getUnindexedDownloadedBooks(): List<BookEntity>
-
     @Query("SELECT * FROM books")
     fun getAllBooksFlow(): Flow<List<BookEntity>>
 
@@ -99,9 +89,6 @@ interface BookDao {
     @Query("UPDATE books SET downloadStatus = :status, downloadError = :error WHERE id = :bookId")
     suspend fun updateDownloadStatus(bookId: String, status: DownloadStatus, error: String? = null)
 
-    @Query("UPDATE books SET spoilerLockEnabled = :enabled WHERE id = :bookId")
-    suspend fun updateSpoilerLock(bookId: String, enabled: Boolean)
-
     @Query("UPDATE books SET progressPercent = :progress, lastChapterTitle = :chapterTitle, lastChapterIndex = :chapterIndex, lastLocatorJson = :locatorJson, lastReadTime = :readTime WHERE id = :bookId")
     suspend fun updateReadingProgress(
         bookId: String,
@@ -141,21 +128,10 @@ interface BookDao {
     @Query(
         """
     SELECT
-        b.id                            AS bookId,
-        b.fileSizeBytes                 AS fileSizeBytes,
-        COALESCE(SUM(
-            LENGTH(c.text) + LENGTH(c.embedding)
-        ), 0)                           AS chunksBytes,
-        COALESCE(msg.msgBytes, 0)       AS messagesBytes
+        b.id            AS bookId,
+        b.fileSizeBytes AS fileSizeBytes
     FROM books b
-    LEFT JOIN book_chunks c ON c.bookId = b.id
-    LEFT JOIN (
-        SELECT bookId, SUM(LENGTH(content)) AS msgBytes
-        FROM aira_messages
-        GROUP BY bookId
-    ) msg ON msg.bookId = b.id
     WHERE b.downloadStatus = 'DOWNLOADED'
-    GROUP BY b.id
 """
     )
     fun getBookStorageBreakdown(): Flow<List<BookStorageBreakdown>>

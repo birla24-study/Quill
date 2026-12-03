@@ -3,10 +3,8 @@ package com.yugentech.quill.bookDetails.worker
 import com.yugentech.quill.bookDetails.model.DownloadError
 import android.content.Context
 import androidx.work.CoroutineWorker
-import androidx.work.WorkManager.Companion.getInstance
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
-import com.yugentech.quill.aira.rag.BookEmbeddingWorker
 import com.yugentech.quill.utils.EpubParser
 import com.yugentech.quill.database.dao.BookDao
 import com.yugentech.quill.database.model.DownloadStatus
@@ -106,8 +104,6 @@ class BookDownloadWorker(
                 )
 
                 bookDao.insertBook(updatedBook)
-
-                BookEmbeddingWorker.enqueue(getInstance(applicationContext), bookId)
 
                 Result.success()
             } else {

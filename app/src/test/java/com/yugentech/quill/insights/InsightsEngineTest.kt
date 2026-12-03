@@ -1,7 +1,6 @@
 package com.yugentech.quill.insights
 
 import com.yugentech.quill.R
-import com.yugentech.quill.database.dao.BookQuestionCount
 import com.yugentech.quill.database.entity.BookEntity
 import com.yugentech.quill.database.entity.HighlightEntity
 import com.yugentech.quill.database.entity.ReadingSessionEntity
@@ -51,18 +50,14 @@ class InsightsEngineTest {
         sessions: List<ReadingSessionEntity> = emptyList(),
         books: List<BookEntity> = listOf(book("a")),
         highlights: List<HighlightEntity> = emptyList(),
-        streak: Int = 0,
-        questionsPerBook: List<BookQuestionCount> = emptyList()
+        streak: Int = 0
     ): InsightsReport = InsightsEngine.analyze(
         now = now,
         zone = zone,
         sessions = sessions,
         books = books,
         highlights = highlights,
-        streak = streak,
-        visuals = 0,
-        totalQuestions = questionsPerBook.sumOf { it.count },
-        questionsPerBook = questionsPerBook
+        streak = streak
     )
 
     private fun InsightsReport.insight(icon: InsightIcon) = insights.firstOrNull { it.icon == icon }

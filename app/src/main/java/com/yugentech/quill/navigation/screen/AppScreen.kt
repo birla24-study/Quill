@@ -20,8 +20,6 @@ sealed class AppScreen(val route: String) {
         fun createRoute(shelf: String): String =
             "shelf/" + URLEncoder.encode(shelf, StandardCharsets.UTF_8.toString())
     }
-    data object Aira : AppScreen("aira")
-    data object Queue : AppScreen("queue")
     data object Appearance : AppScreen("appearance")
     data object Language : AppScreen("language")
     data object ManageCategories : AppScreen("manageCategories") {
@@ -35,14 +33,11 @@ sealed class AppScreen(val route: String) {
     }
     data object Storage : AppScreen("storage")
     data object About : AppScreen("about")
-    data object AboutAira : AppScreen("about_aira")
-    data object AiSetup : AppScreen("ai_setup")
     data object MoreApps : AppScreen("more_apps")
     data object Licenses : AppScreen("licenses")
     data object WhatsNew : AppScreen("whats_new")
     data object Insights : AppScreen("insights")
     data object HighlightsScreen : AppScreen("highlights")
-    data object VisualsScreen : AppScreen("visuals")
 
     data object BookDetailsScreen : AppScreen("bookDetailsScreen") {
 

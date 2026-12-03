@@ -27,7 +27,6 @@ data class BookEntity(
     val lastChapterIndex: Int = 0,
     val lastScrollPosition: Int = 0,
     val lastLocatorJson: String? = null,
-    val spoilerLockEnabled: Boolean = true,
     val fileSizeBytes: Long = 0L,
     val description: String? = null,
     val subjects: List<String> = emptyList(),

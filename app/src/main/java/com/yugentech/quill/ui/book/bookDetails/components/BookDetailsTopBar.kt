@@ -23,7 +23,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Delete
-import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.DropdownMenu
@@ -66,8 +65,6 @@ fun BookDetailsTopBar(
     onBackClick: () -> Unit,
     onFavoriteClick: () -> Unit,
     onHighlightsClick: () -> Unit,
-    // Null hides Visuals (Aira's images), for a guest
-    onVisualsClick: (() -> Unit)?,
     onResetProgressClick: () -> Unit,
     onDeleteClick: () -> Unit,
     scrollBehavior: TopAppBarScrollBehavior
@@ -183,31 +180,6 @@ fun BookDetailsTopBar(
                                     .clip(CircleShape)
                                     .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                             )
-
-                            if (onVisualsClick != null) {
-                                Spacer(modifier = Modifier.height(4.dp))
-
-                                DropdownMenuItem(
-                                    text = {
-                                        Text(
-                                            text = stringResource(R.string.visuals),
-                                            fontWeight = FontWeight.Medium
-                                        )
-                                    },
-                                    leadingIcon = {
-                                        Icon(Icons.Default.Image, contentDescription = stringResource(R.string.visuals))
-                                    },
-                                    onClick = {
-                                        haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                        menuExpanded = false
-                                        onVisualsClick()
-                                    },
-                                    modifier = Modifier
-                                        .padding(horizontal = 8.dp)
-                                        .clip(CircleShape)
-                                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                                )
-                            }
 
                             if (hasProgress) {
                                 Spacer(modifier = Modifier.height(4.dp))

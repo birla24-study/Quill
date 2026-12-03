@@ -57,20 +57,11 @@ fun NavGraphBuilder.mainGraph(
             onManageCategories = {
                 navController.navigate(AppScreen.ManageCategories.route) { launchSingleTop = true }
             },
-            onAiraSettings = {
-                navController.navigate(AppScreen.AboutAira.route) { launchSingleTop = true }
-            },
-            onAiSetup = {
-                navController.navigate(AppScreen.AiSetup.route) { launchSingleTop = true }
-            },
             onViewInsights = {
                 navController.navigate(AppScreen.Insights.route) { launchSingleTop = true }
             },
             onExitApp = {
                 (context as? Activity)?.finishAffinity()
-            },
-            onViewIndexingQueue = {
-                navController.navigate(AppScreen.Queue.route) { launchSingleTop = true }
             },
             onWhatsNew = {
                 navController.navigate(AppScreen.WhatsNew.route) { launchSingleTop = true }

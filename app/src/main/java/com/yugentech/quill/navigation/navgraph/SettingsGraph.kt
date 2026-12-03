@@ -7,10 +7,7 @@ import com.yugentech.quill.category.viewmodel.CategoryViewModel
 import com.yugentech.quill.navigation.screen.AppScreen
 import com.yugentech.quill.storage.viewmodel.StorageViewModel
 import com.yugentech.quill.ui.info.storage.parent.StorageScreen
-import com.yugentech.quill.ui.info.indexing.parent.IndexingQueueScreen
-import com.yugentech.quill.ui.info.indexing.viewmodel.IndexingViewModel
 import com.yugentech.quill.theme.viewmodel.ThemeViewModel
-import com.yugentech.quill.ui.config.ai.parent.AiSetupScreen
 import com.yugentech.quill.ui.config.language.parent.LanguageScreen
 import org.koin.androidx.compose.koinViewModel
 
@@ -18,14 +15,6 @@ fun NavGraphBuilder.settingsGraph(
     navController: NavHostController,
     themeViewModel: ThemeViewModel
 ) {
-    composable(AppScreen.Queue.route) {
-        val viewModel: IndexingViewModel = koinViewModel()
-        IndexingQueueScreen(
-            viewModel = viewModel,
-            onBack = { navController.popBackStack() }
-        )
-    }
-
     composable(AppScreen.Appearance.route) {
         com.yugentech.quill.ui.config.appearance.parent.AppearanceScreen(
             themeViewModel = themeViewModel,
@@ -36,10 +25,6 @@ fun NavGraphBuilder.settingsGraph(
     // Settings > Language: the app's own language, apart from the phone's
     composable(AppScreen.Language.route) {
         LanguageScreen(onNavigateBack = { navController.popBackStack() })
-    }
-
-    composable(AppScreen.AiSetup.route) {
-        AiSetupScreen(onNavigateBack = { navController.popBackStack() })
     }
 
     composable(

@@ -4,7 +4,7 @@ import com.yugentech.quill.localization.UiText
 import java.time.LocalDate
 
 // Everything the Insights screen draws, worked out by InsightsEngine from what Quill stores:
-// reading sessions, the library, highlights, and Aira's chats and visuals.
+// reading sessions, the library, and highlights.
 
 /** How an insight reads: something going well, something to know, or something to work on. */
 enum class InsightTone { GOOD, NEUTRAL, NUDGE }
@@ -68,13 +68,6 @@ data class HighlightStats(
     val colors: List<Pair<Int, Int>> = emptyList()
 )
 
-/** Reading with Aira: questions asked, the book explored most, and visuals created. */
-data class AiraStats(
-    val questions: Int = 0,
-    val mostExploredTitle: String? = null,
-    val visuals: Int = 0
-)
-
 data class InsightsReport(
     val totalReadMillis: Long = 0,
     val streak: Int = 0,
@@ -94,6 +87,5 @@ data class InsightsReport(
     val topAuthors: List<AuthorStat> = emptyList(),
     val library: LibraryStats = LibraryStats(),
     val highlights: HighlightStats = HighlightStats(),
-    val aira: AiraStats = AiraStats(),
     val sessionCount: Int = 0
 )

@@ -2,15 +2,13 @@ package com.yugentech.quill.reader.repository.book
 
 import com.yugentech.quill.database.dao.BookDao
 import com.yugentech.quill.database.dao.HighlightDao
-import com.yugentech.quill.database.dao.BookIndexingStateDao
 import com.yugentech.quill.database.entity.HighlightEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
 class ReaderBookRepositoryImpl(
     private val bookDao: BookDao,
-    private val highlightDao: HighlightDao,
-    private val indexingStateDao: BookIndexingStateDao
+    private val highlightDao: HighlightDao
 ) : ReaderBookRepository {
 
     override fun getBook(bookId: String): Flow<ReaderBookData?> =
@@ -51,9 +49,5 @@ class ReaderBookRepositoryImpl(
 
     override suspend fun deleteHighlight(highlightId: String) {
         highlightDao.deleteHighlight(highlightId)
-    }
-
-    override fun observeIsReady(bookId: String): Flow<Boolean> {
-        return indexingStateDao.observeIsComplete(bookId)
     }
 }

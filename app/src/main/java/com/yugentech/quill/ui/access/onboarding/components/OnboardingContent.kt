@@ -50,12 +50,11 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yugentech.quill.R
-import com.yugentech.quill.ui.access.common.components.AiraScene
 import kotlin.math.abs
 import kotlinx.coroutines.launch
 
 /** The onboarding's scenes, in order. */
-private enum class Scene { FirstLine, Library, Aira, Habit }
+private enum class Scene { FirstLine, Library, Habit }
 
 @Composable
 fun OnboardingContent(onFinish: () -> Unit, finishLabel: String) {
@@ -119,7 +118,6 @@ fun OnboardingContent(onFinish: () -> Unit, finishLabel: String) {
                     when (scenes[page]) {
                         Scene.FirstLine -> FirstLineScene(active)
                         Scene.Library -> LibraryScene(active)
-                        Scene.Aira -> AiraScene(active)
                         Scene.Habit -> HabitScene(active)
                     }
                 }

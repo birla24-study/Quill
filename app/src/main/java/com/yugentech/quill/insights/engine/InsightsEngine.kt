@@ -1,7 +1,6 @@
 package com.yugentech.quill.insights.engine
 
 import com.yugentech.quill.R
-import com.yugentech.quill.database.dao.BookQuestionCount
 import com.yugentech.quill.database.entity.BookEntity
 import com.yugentech.quill.database.entity.HighlightEntity
 import com.yugentech.quill.database.entity.ReadingSessionEntity
@@ -23,10 +22,7 @@ object InsightsEngine {
         sessions: List<ReadingSessionEntity>,
         books: List<BookEntity>,
         highlights: List<HighlightEntity>,
-        streak: Int,
-        visuals: Int,
-        totalQuestions: Int,
-        questionsPerBook: List<BookQuestionCount>
+        streak: Int
     ): InsightsReport {
         val read = sessions.filter { it.durationMillis > 0 }
         val today = now.toDate(zone)
@@ -69,12 +65,6 @@ object InsightsEngine {
             topAuthors = topAuthors(books, millisByBook),
             library = library,
             highlights = highlightStats(highlights, booksById, now),
-            aira = AiraStats(
-                questions = totalQuestions,
-                mostExploredTitle = questionsPerBook.filter { it.count > 0 }.maxByOrNull { it.count }
-                    ?.let { booksById[it.bookId]?.title },
-                visuals = visuals
-            ),
             sessionCount = read.size
         )
         return report.copy(insights = insights(report, read, books, millisByBook, highlights, now, today, zone))

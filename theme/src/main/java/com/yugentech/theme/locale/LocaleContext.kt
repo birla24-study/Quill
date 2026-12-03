@@ -48,8 +48,8 @@ object LocaleContext {
     }
 
     /**
-     * [app] in the picked language, for strings looked up away from any screen (the reader's and
-     * Aira's). Unlike [wrap] it changes nothing, and below Android 13 the wrapped context is built
+     * [app] in the picked language, for strings looked up away from any screen (such as the
+     * reader's). Unlike [wrap] it changes nothing, and below Android 13 the wrapped context is built
      * once and reused until the pick or the app's configuration changes. The app's AppLocale
      * does the same for AppStrings.
      */

@@ -25,9 +25,6 @@ class ReaderScreenState(
     var showTocSheet by mutableStateOf(false)
     var showSoundSheet by mutableStateOf(false)
     var isBrightnessInteracting by mutableStateOf(false)
-    var showAiraPeek by mutableStateOf(false)
-    var selectedText by mutableStateOf<String?>(null)
-    var selectedTextLocator by mutableStateOf<Locator?>(null)
     var targetJumpHref by mutableStateOf<String?>(null)
     var pendingSeekProgress by mutableStateOf<Double?>(null)
     var currentLocator by mutableStateOf(initialLocator)
@@ -37,14 +34,6 @@ class ReaderScreenState(
     var isHandlingAutoJump by mutableStateOf(false)
     var isExplicitJump by mutableStateOf(false)
     var targetLocator by mutableStateOf<Locator?>(null)
-
-    private val currentChapterIndex: Int
-        get() {
-            val currentHref = currentLocator?.href?.toString()?.substringBefore("#") ?: return 0
-            return publication.readingOrder
-                .indexOfFirst { it.href.toString().substringBefore("#") == currentHref }
-                .coerceAtLeast(0)
-        }
 
     private val displayTitle: String
         get() = currentLocator?.title ?: publication.metadata.title ?: ReaderStrings.get(R.string.reader_chapter)
@@ -66,33 +55,11 @@ class ReaderScreenState(
             chapterTitle = displayTitle,
             chapterPagesLeft = chapterPagesLeft,
             progress = (currentLocator?.locations?.totalProgression ?: 0.0).toFloat(),
-            totalPages = totalPages,
-            currentChapterIndex = currentChapterIndex,
-            selectedText = selectedText,
-            selectedTextLocator = selectedTextLocator
+            totalPages = totalPages
         )
 
     fun toggleMenu() {
-        if (showAiraPeek) {
-            showAiraPeek = false
-            selectedText = null
-            selectedTextLocator = null
-        } else {
-            isMenuVisible = !isMenuVisible
-        }
-    }
-
-    fun showAira(text: String?, locator: Locator? = null) {
-        selectedText = text
-        selectedTextLocator = locator
-        showAiraPeek = true
-        isMenuVisible = false
-    }
-
-    fun dismissAira() {
-        showAiraPeek = false
-        selectedText = null
-        selectedTextLocator = null
+        isMenuVisible = !isMenuVisible
     }
 
     fun handleLocatorChange(newLocator: Locator) {

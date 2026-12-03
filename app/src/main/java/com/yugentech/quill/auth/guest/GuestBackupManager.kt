@@ -93,7 +93,6 @@ class GuestBackupManager(
                         .put("progressPercent", b.progressPercent.toDouble())
                         .put("lastChapterIndex", b.lastChapterIndex)
                         .put("lastReadTime", b.lastReadTime)
-                        .put("spoilerLockEnabled", b.spoilerLockEnabled)
                         .put("subjects", JSONArray(b.subjects))
                         .apply {
                             b.coverUrl?.let { put("coverUrl", it) }
@@ -249,8 +248,7 @@ class GuestBackupManager(
             lastChapterTitle = optText("lastChapterTitle", MAX_TEXT),
             lastChapterIndex = optInt("lastChapterIndex", 0).coerceAtLeast(0),
             lastLocatorJson = optText("lastLocatorJson", MAX_LONG_TEXT),
-            lastReadTime = optLong("lastReadTime", 0L).takeIf { it in 0..(now + DAY_MS) } ?: 0L,
-            spoilerLockEnabled = optBoolean("spoilerLockEnabled", true)
+            lastReadTime = optLong("lastReadTime", 0L).takeIf { it in 0..(now + DAY_MS) } ?: 0L
         )
     }
 

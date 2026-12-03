@@ -30,14 +30,11 @@ class ReadiumWrapperView @JvmOverloads constructor(
     attrs: AttributeSet? = null
 ) : FrameLayout(context, attrs) {
 
-    var onAskAira: (String, Locator?) -> Unit = { _, _ -> }
     var onHighlightRequest: (Locator) -> Unit = {}
     var onSelectionStarted: () -> Unit = {}
     var onSelectionEnded: () -> Unit = {}
     var onSelectionChanged: (text: String) -> Unit = {}
-    var currentSelectedText: String? = null
     var currentSelectionLocator: Locator? = null
-    var isAiraReady: Boolean = false
 
     /** Whether the book is in scroll mode, where sideways swipes change the chapter. */
     var scrollMode: Boolean = false
@@ -129,13 +126,13 @@ class ReadiumWrapperView @JvmOverloads constructor(
 
         val wrapped = if (callback is ActionMode.Callback2) {
             WrappedCallback2(
-                callback, onAskAira, onHighlightRequest, isAiraReady,
-                { currentSelectedText }, { currentSelectionLocator }, onDestroy
+                callback, onHighlightRequest,
+                { currentSelectionLocator }, onDestroy
             )
         } else {
             WrappedCallback(
-                callback, onAskAira, onHighlightRequest, isAiraReady,
-                { currentSelectedText }, { currentSelectionLocator }, onDestroy
+                callback, onHighlightRequest,
+                { currentSelectionLocator }, onDestroy
             )
         }
         val mode = super.startActionModeForChild(originalView, wrapped, type)

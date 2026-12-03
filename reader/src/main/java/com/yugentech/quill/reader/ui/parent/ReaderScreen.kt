@@ -40,7 +40,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.yugentech.quill.reader.sound.model.BackgroundSound
 import com.yugentech.quill.reader.ui.components.highlightSheet.HighlightSheet
-import com.yugentech.quill.reader.viewmodel.quick.QuickViewModel
 import com.yugentech.quill.reader.settings.model.ReaderSettings
 import com.yugentech.quill.reader.ui.components.engine.ReaderDefaults
 import com.yugentech.quill.reader.ui.components.engine.ReadiumEngine
@@ -53,7 +52,6 @@ import com.yugentech.quill.reader.viewmodel.reader.ReaderUiState
 import com.yugentech.quill.reader.viewmodel.reader.ReaderViewModel
 import kotlinx.coroutines.delay
 import org.json.JSONObject
-import org.koin.androidx.compose.koinViewModel
 import org.readium.r2.navigator.Decoration
 import org.readium.r2.navigator.epub.EpubPreferences
 import org.readium.r2.shared.ExperimentalReadiumApi
@@ -107,9 +105,6 @@ private fun ReaderSuccess(
     onMenuVisibilityChange: (Boolean) -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
-    val quickViewModel: QuickViewModel = koinViewModel()
-    val airaUiState by quickViewModel.uiState.collectAsState()
-    val isReady = airaUiState.isReady
 
     val screenState = rememberReaderScreenState(
         publication = state.publication,
@@ -141,21 +136,16 @@ private fun ReaderSuccess(
 
     var highlightToDelete by remember { mutableStateOf<Decoration?>(null) }
 
-    LaunchedEffect(state.bookId) {
-        quickViewModel.observeIndexingStatus(state.bookId)
-    }
-
-    LaunchedEffect(screenState.isMenuVisible, screenState.showAiraPeek) {
-        onMenuVisibilityChange(screenState.isMenuVisible || screenState.showAiraPeek)
+    LaunchedEffect(screenState.isMenuVisible) {
+        onMenuVisibilityChange(screenState.isMenuVisible)
     }
 
     LaunchedEffect(
         screenState.isMenuVisible,
         screenState.isBrightnessInteracting,
-        screenState.isScrubbing,
-        screenState.showAiraPeek
+        screenState.isScrubbing
     ) {
-        if (screenState.isMenuVisible && !screenState.isBrightnessInteracting && !screenState.isScrubbing && !screenState.showAiraPeek) {
+        if (screenState.isMenuVisible && !screenState.isBrightnessInteracting && !screenState.isScrubbing) {
             delay(4000L)
             screenState.isMenuVisible = false
         }
@@ -238,13 +228,8 @@ private fun ReaderSuccess(
                 allPositions = state.allPositions,
                 preferences = preferences.epub.copy(scroll = engineScrollMode),
                 commands = viewModel.commands,
-                isAiraReady = isReady,
                 decorations = activeDecorations,
                 onTap = { screenState.toggleMenu() },
-                onAskAira = { text, locator ->
-                    screenState.showAira(text, locator)
-                    quickViewModel.clearResponse()
-                },
                 onSelectionAction = { locator ->
                     pendingHighlightLocator = locator
                 },
@@ -300,11 +285,8 @@ private fun ReaderSuccess(
 
         ReaderMenuOverlay(
             modifier = Modifier.zIndex(1f),
-            isVisible = screenState.isMenuVisible || screenState.showAiraPeek,
-            showBottomControls = !screenState.showAiraPeek,
-            showAiraPeek = screenState.showAiraPeek,
+            isVisible = screenState.isMenuVisible,
             readerOverlayState = screenState.overlayState,
-            airaUiState = airaUiState,
             currentSound = viewModel.activeSound.collectAsState().value,
             lastSelectedSound = preferences.lastSelectedSound,
             soundEnabled = preferences.soundEnabled,
@@ -336,20 +318,6 @@ private fun ReaderSuccess(
                     is ReaderAction.OnBrightnessInteraction -> screenState.isBrightnessInteracting =
                         action.isInteracting
 
-                    is ReaderAction.OnAskAiraClick -> screenState.showAira(null)
-                    is ReaderAction.OnAiraDismiss -> {
-                        screenState.dismissAira()
-                        quickViewModel.clearResponse()
-                    }
-
-                    is ReaderAction.OnAiraSend -> quickViewModel.ask(state.bookId, action.question)
-                    is ReaderAction.OnQuickAction -> quickViewModel.handleQuickPrompt(
-                        state.bookId,
-                        action.prompt
-                    )
-
-                    is ReaderAction.OnStopGeneration -> quickViewModel.stopGeneration()
-                    is ReaderAction.OnClearSelection -> screenState.selectedText = null
                     is ReaderAction.OnSoundQuickToggle -> {
                         viewModel.quickToggleSound()
                     }

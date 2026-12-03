@@ -27,8 +27,6 @@ fun ReadiumFragmentHost(
     initialLocation: Locator?,
     preferences: EpubPreferences,
     onTap: () -> Unit,
-    isAiraReady: Boolean = false,
-    onAskAira: (selectedText: String, locator: Locator?) -> Unit = { _, _ -> },
     onHighlightRequest: (Locator) -> Unit = {},
     onSelectionStarted: () -> Unit = {},
     onSelectionEnded: () -> Unit = {},
@@ -40,13 +38,11 @@ fun ReadiumFragmentHost(
     val context = LocalContext.current
     val currentOnTap by rememberUpdatedState(onTap)
     val currentOnNavigatorReady by rememberUpdatedState(onNavigatorReady)
-    val currentOnAskAira by rememberUpdatedState(onAskAira)
     val currentOnHighlightRequest by rememberUpdatedState(onHighlightRequest)
     val currentOnSelectionStarted by rememberUpdatedState(onSelectionStarted)
     val currentOnSelectionEnded by rememberUpdatedState(onSelectionEnded)
     val currentOnSelectionChanged by rememberUpdatedState(onSelectionChanged)
     val currentOnClearSelection by rememberUpdatedState(onClearSelection)
-    val currentIsAiraReady by rememberUpdatedState(isAiraReady)
 
     androidx.compose.runtime.key(fragmentTag) {
         AndroidView(
@@ -56,7 +52,6 @@ fun ReadiumFragmentHost(
                     container.id = View.generateViewId()
                     clipToPadding = false
                     fitsSystemWindows = false
-                    this.isAiraReady = currentIsAiraReady
                     this.onSelectionChanged = currentOnSelectionChanged
                     this.scrollMode = preferences.scroll == true
 
@@ -84,9 +79,7 @@ fun ReadiumFragmentHost(
                 }
             },
             update = { view ->
-                view.isAiraReady = currentIsAiraReady
                 view.scrollMode = preferences.scroll == true
-                view.onAskAira = currentOnAskAira
                 view.onHighlightRequest = currentOnHighlightRequest
                 view.onSelectionStarted = currentOnSelectionStarted
                 view.onSelectionEnded = currentOnSelectionEnded

@@ -25,16 +25,4 @@ interface BookDetailsRepository {
     suspend fun updateProgress(bookId: String, progressPercent: Float, chapterIndex: Int)
     suspend fun resetReadingProgress(bookId: String)
     suspend fun removeFromRecent(bookId: String)
-
-    // Aira
-    /** Whether the book's index for Aira is finished. */
-    fun observeIsReady(bookId: String): Flow<Boolean>
-    suspend fun isSpoilerLockEnabled(bookId: String): Boolean
-    suspend fun setSpoilerLock(bookId: String, enabled: Boolean)
-
-    /**
-     * Queues every downloaded book whose index isn't finished and isn't already queued: books
-     * whose indexing failed, was cancelled, or was cut short pick up where they left off.
-     */
-    suspend fun indexUnfinishedBooks()
 }

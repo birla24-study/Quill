@@ -67,13 +67,9 @@ import androidx.compose.ui.res.stringResource
 fun BookDetailsScreen(
     onBackClick: () -> Unit,
     onHighlightsClick: (bookId: String) -> Unit,
-    onVisualsClick: (bookId: String) -> Unit,
     onReadClick: (String, String?) -> Unit,
-    onAiraClick: (String) -> Unit,
     onGoToCategoriesClick: () -> Unit,
-    bookDetailsViewModel: BookDetailsViewModel,
-    // Off for a guest: Aira (and her Visuals) need an account
-    airaEnabled: Boolean = true
+    bookDetailsViewModel: BookDetailsViewModel
 ) {
     val haptic = LocalHapticFeedback.current
     val uiState by bookDetailsViewModel.uiState.collectAsStateWithLifecycle()
@@ -142,8 +138,7 @@ fun BookDetailsScreen(
                 onDeleteClick = { showDeleteDialog = true },
                 onResetProgressClick = { showResetDialog = true },
                 scrollBehavior = scrollBehavior,
-                onHighlightsClick = { onHighlightsClick(book.id) },
-                onVisualsClick = if (airaEnabled) ({ onVisualsClick(book.id) }) else null
+                onHighlightsClick = { onHighlightsClick(book.id) }
             )
         }
     ) { innerPadding ->

@@ -9,16 +9,10 @@ import androidx.navigation.navArgument
 import com.yugentech.quill.bookDetails.viewmodel.BookDetailsViewModel
 import com.yugentech.quill.navigation.screen.AppScreen
 import com.yugentech.quill.reader.ReaderActivity
-import com.yugentech.quill.ui.book.airaChat.parent.AiraChatScreen
-import com.yugentech.quill.ui.book.airaChat.viewmodel.AiraViewModel
 import com.yugentech.quill.ui.book.bookDetails.parent.BookDetailsScreen
 import com.yugentech.quill.ui.book.highlights.parent.HighlightsScreen
 import com.yugentech.quill.ui.book.highlights.viewmodel.HighlightsViewModel
-import com.yugentech.quill.ui.book.visuals.parent.VisualsScreen
-import com.yugentech.quill.ui.book.visuals.viewmodel.VisualsViewModel
-import com.yugentech.theme.tokens.AppConstants.EMPTY
 import org.koin.androidx.compose.koinViewModel
-import org.koin.core.parameter.parametersOf
 
 fun NavGraphBuilder.bookFeatureGraph(
     navController: NavHostController,
@@ -31,7 +25,6 @@ fun NavGraphBuilder.bookFeatureGraph(
         val bookDetailsViewModel: BookDetailsViewModel = koinViewModel()
         BookDetailsScreen(
             bookDetailsViewModel = bookDetailsViewModel,
-            airaEnabled = true,
             onBackClick = { navController.popBackStack() },
             onReadClick = { bookId, chapterHref ->
                 context.startActivity(
@@ -42,18 +35,8 @@ fun NavGraphBuilder.bookFeatureGraph(
                     )
                 )
             },
-            onAiraClick = { bookId ->
-                navController.navigate(AppScreen.Aira.route + "/$bookId") {
-                    launchSingleTop = true
-                }
-            },
             onHighlightsClick = { bookId ->
                 navController.navigate(AppScreen.HighlightsScreen.route + "/$bookId") {
-                    launchSingleTop = true
-                }
-            },
-            onVisualsClick = { bookId ->
-                navController.navigate(AppScreen.VisualsScreen.route + "/$bookId") {
                     launchSingleTop = true
                 }
             },
@@ -87,52 +70,6 @@ fun NavGraphBuilder.bookFeatureGraph(
                 )
             },
             viewModel = highlightsViewModel
-        )
-    }
-
-    composable(
-        route = AppScreen.VisualsScreen.route + "/{bookId}",
-        arguments = listOf(navArgument("bookId") {
-            type = NavType.StringType
-        })
-    ) { backStackEntry ->
-        val bookId = backStackEntry.arguments?.getString("bookId") ?: return@composable
-        val visualsViewModel: VisualsViewModel = koinViewModel()
-
-        VisualsScreen(
-            bookId = bookId,
-            onBackClick = { navController.popBackStack() },
-            onVisualClick = { clickedBookId, locatorJson ->
-                context.startActivity(
-                    ReaderActivity.createIntent(
-                        context = context,
-                        bookId = clickedBookId,
-                        locatorJson = locatorJson
-                    )
-                )
-            },
-            viewModel = visualsViewModel
-        )
-    }
-
-    composable(
-        route = AppScreen.Aira.route + "/{bookId}",
-        arguments = listOf(navArgument("bookId") { type = NavType.StringType })
-    ) { backStackEntry ->
-        val bookId = backStackEntry.arguments?.getString("bookId") ?: EMPTY
-
-        val airaViewModel: AiraViewModel = koinViewModel(
-            parameters = { parametersOf(bookId) }
-        )
-
-        AiraChatScreen(
-            viewModel = airaViewModel,
-            onBackClick = { navController.popBackStack() },
-            onOpenAiSetup = {
-                navController.navigate(AppScreen.AiSetup.route) {
-                    launchSingleTop = true
-                }
-            }
         )
     }
 }

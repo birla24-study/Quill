@@ -27,11 +27,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import com.yugentech.quill.reader.viewmodel.quick.QuickUiState
 import com.yugentech.quill.reader.sound.model.BackgroundSound
-import com.yugentech.quill.reader.ui.components.aira.AiraPeekBar
 import com.yugentech.quill.reader.ui.components.overlay.components.ReaderBottomControls
-import com.yugentech.quill.reader.ui.components.overlay.components.AskAiraButton
 import com.yugentech.quill.reader.ui.components.overlay.components.SoundToggleButton
 import com.yugentech.quill.reader.ui.components.overlay.components.ReaderTopBar
 import kotlin.math.roundToInt
@@ -42,9 +39,7 @@ fun ReaderMenuOverlay(
     modifier: Modifier = Modifier,
     isVisible: Boolean,
     showBottomControls: Boolean = true,
-    showAiraPeek: Boolean = false,
     readerOverlayState: ReaderOverlayState,
-    airaUiState: QuickUiState = QuickUiState(),
     currentSound: BackgroundSound = BackgroundSound.NONE,
     lastSelectedSound: BackgroundSound = BackgroundSound.RAIN,
     soundEnabled: Boolean = true,
@@ -72,7 +67,7 @@ fun ReaderMenuOverlay(
     Box(modifier = modifier.fillMaxSize()) {
         Box(modifier = Modifier.align(Alignment.TopCenter)) {
             ReaderTopBar(
-                isVisible = isVisible && !showAiraPeek,
+                isVisible = isVisible,
                 bookTitle = readerOverlayState.bookTitle,
                 onBackClick = { onAction(ReaderAction.OnBackClick) },
                 onTocClick = { onAction(ReaderAction.OnTocClick) },
@@ -80,19 +75,6 @@ fun ReaderMenuOverlay(
                 onSettingsClick = { onAction(ReaderAction.OnSettingsClick) }
             )
         }
-
-        AiraPeekBar(
-            isVisible = showAiraPeek,
-            selectedText = readerOverlayState.selectedText,
-            selectedTextLocator = readerOverlayState.selectedTextLocator,
-            currentChapterIndex = readerOverlayState.currentChapterIndex,
-            airaUiState = airaUiState,
-            onQuickAction = { onAction(ReaderAction.OnQuickAction(it)) },
-            onSendMessage = { onAction(ReaderAction.OnAiraSend(it)) },
-            onDismiss = { onAction(ReaderAction.OnAiraDismiss) },
-            onStop = { onAction(ReaderAction.OnStopGeneration) },
-            onClearSelection = { onAction(ReaderAction.OnClearSelection) }
-        )
 
         Column(
             modifier = Modifier
@@ -126,14 +108,6 @@ fun ReaderMenuOverlay(
                             lastSelectedSound = lastSelectedSound,
                             onClick = { onAction(ReaderAction.OnSoundQuickToggle) }
                         )
-                    }
-
-                    AnimatedVisibility(
-                        visible = airaUiState.isReady,
-                        enter = fadeIn() + expandVertically(),
-                        exit = fadeOut() + shrinkVertically()
-                    ) {
-                        AskAiraButton(onClick = { onAction(ReaderAction.OnAskAiraClick) })
                     }
                 }
             }

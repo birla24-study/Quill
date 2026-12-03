@@ -4,7 +4,6 @@ import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.compose.composable
 import com.yugentech.quill.navigation.screen.AppScreen
-import com.yugentech.quill.ui.about.aira.parent.AiraAboutScreen
 import com.yugentech.quill.ui.about.whatsNew.parent.WhatsNewScreen
 import com.yugentech.quill.ui.about.about.parent.AboutScreen
 import com.yugentech.quill.ui.about.attributions.parent.AttributionsScreen
@@ -13,12 +12,6 @@ import com.yugentech.quill.ui.about.moreApps.parent.MoreAppsScreen
 fun NavGraphBuilder.aboutGraph(
     navController: NavHostController
 ) {
-    composable(AppScreen.AboutAira.route) {
-        AiraAboutScreen(
-            onBack = { navController.popBackStack() }
-        )
-    }
-
     composable(AppScreen.About.route) {
         AboutScreen(
             onNavigateBack = { navController.popBackStack() },

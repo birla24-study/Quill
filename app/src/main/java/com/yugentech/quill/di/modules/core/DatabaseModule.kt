@@ -23,10 +23,6 @@ val databaseModule = module {
     }
 
     single {
-        get<AppDatabase>().airaMessageDao()
-    }
-
-    single {
         get<AppDatabase>().bookDao()
     }
 
@@ -36,10 +32,6 @@ val databaseModule = module {
 
     single {
         get<AppDatabase>().catalogDao()
-    }
-
-    single {
-        get<AppDatabase>().bookChunkDao()
     }
 
     single {
@@ -55,14 +47,6 @@ val databaseModule = module {
     }
 
     single {
-        get<AppDatabase>().bookIndexingStateDao()
-    }
-
-    single {
         get<AppDatabase>().highlightDao()
-    }
-
-    single {
-        get<AppDatabase>().visualDao()
     }
 }

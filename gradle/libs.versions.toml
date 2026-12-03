@@ -40,7 +40,6 @@ media3 = "1.5.1"
 readiumNavigator = "3.1.2"
 readiumShared = "3.1.2"
 readiumStreamer = "3.1.2"
-onnxruntimeAndroid = "1.24.3"
 timber = "5.0.1"
 reorderable = "3.0.0"
 haze = "1.7.2"
@@ -90,7 +89,6 @@ androidx-media3-common = { group = "androidx.media3", name = "media3-common", ve
 readium-navigator = { module = "org.readium.kotlin-toolkit:readium-navigator", version.ref = "readiumNavigator" }
 readium-shared = { module = "org.readium.kotlin-toolkit:readium-shared", version.ref = "readiumShared" }
 readium-streamer = { module = "org.readium.kotlin-toolkit:readium-streamer", version.ref = "readiumStreamer" }
-onnxruntime-android = { module = "com.microsoft.onnxruntime:onnxruntime-android", version.ref = "onnxruntimeAndroid" }
 desugar_jdk_libs = { module = "com.android.tools:desugar_jdk_libs", version.ref = "desugar_jdk_libs" }
 timber = { module = "com.jakewharton.timber:timber", version.ref = "timber" }
 reorderable = { module = "sh.calvin.reorderable:reorderable", version.ref = "reorderable" }

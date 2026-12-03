@@ -61,7 +61,6 @@ configurations.all {
 
 dependencies {
     implementation(project(":database"))
-    implementation(project(":aira"))
     implementation(project(":theme"))
     implementation(project(":reader"))
     implementation(project(":domain"))

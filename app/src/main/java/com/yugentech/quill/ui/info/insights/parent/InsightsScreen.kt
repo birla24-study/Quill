@@ -42,7 +42,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.yugentech.quill.R
 import com.yugentech.quill.insights.state.InsightsUiState
-import com.yugentech.quill.ui.info.insights.components.AiraCard
 import com.yugentech.quill.ui.info.insights.components.AuthorsCard
 import com.yugentech.quill.ui.info.insights.components.EmptyInsightPlaceholder
 import com.yugentech.quill.ui.info.insights.components.GlanceRow
@@ -63,15 +62,13 @@ import com.yugentech.theme.tokens.spacing
  * Insights, laid out as Hajime's (shown plainly in a LazyColumn, as Sessions does): the week at a glance, then insights generated from the
  * reader's own records (see InsightsEngine), then the detail behind them: the year in pixels,
  * when they read, their records, the books and authors they spend time with, their library,
- * highlights, and reading with Aira.
+ * and highlights.
  */
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun InsightsScreen(
     uiState: InsightsUiState,
-    onBack: () -> Unit,
-    // Off for a guest: Aira needs an account, so there's nothing to show
-    showAira: Boolean = true
+    onBack: () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -192,19 +189,11 @@ fun InsightsScreen(
                     title = { stringResource(R.string.insights_highlights_section_title) },
                     subtitle = { stringResource(R.string.insights_highlights_section_subtitle) }
                 ) {
-                    if (report.highlights.total == 0 && report.aira.visuals == 0) {
+                    if (report.highlights.total == 0) {
                         EmptyInsightPlaceholder(stringResource(R.string.insights_highlights_empty))
                     } else {
-                        HighlightsCard(report.highlights, visuals = report.aira.visuals)
+                        HighlightsCard(report.highlights)
                     }
-                }
-
-                if (showAira) {
-                    section(
-                        key = "aira",
-                        title = { stringResource(R.string.insights_aira_title) },
-                        subtitle = { stringResource(R.string.insights_aira_subtitle) }
-                    ) { AiraCard(report.aira) }
                 }
             }
         }

@@ -12,7 +12,6 @@ import com.yugentech.quill.reader.sound.service.BackgroundSoundService
 import com.yugentech.quill.reader.repository.session.ReadingSessionRepository
 import com.yugentech.quill.reader.repository.session.ReadingSessionRepositoryImpl
 import com.yugentech.quill.reader.viewmodel.reader.ReaderViewModel
-import com.yugentech.quill.reader.viewmodel.quick.QuickViewModel
 import org.koin.android.ext.koin.androidContext
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.qualifier.named
@@ -35,8 +34,7 @@ val readerModule = module {
     single<ReaderBookRepository> {
         ReaderBookRepositoryImpl(
             bookDao = get(),
-            highlightDao = get(),
-            indexingStateDao = get()
+            highlightDao = get()
         )
     }
 
@@ -65,15 +63,6 @@ val readerModule = module {
             sessionRepository = get(),
             preferencesRepository = get(),
             backgroundSoundRepository = get()
-        )
-    }
-
-    viewModel {
-        QuickViewModel(
-            airaChatRepository = get(),
-            quickRepository = get(),
-            readerRepository = get(),
-            aiConfigProvider = get()
         )
     }
 }

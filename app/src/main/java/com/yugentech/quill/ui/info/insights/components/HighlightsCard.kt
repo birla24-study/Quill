@@ -33,41 +33,26 @@ import com.yugentech.quill.R
 import com.yugentech.quill.insights.engine.HighlightStats
 import com.yugentech.theme.tokens.spacing
 
-/** Highlights and visuals made, the colours used most, and the most highlighted book. */
+/** Highlights made, the colours used most, and the most highlighted book. */
 @Composable
-fun HighlightsCard(stats: HighlightStats, visuals: Int, modifier: Modifier = Modifier) {
+fun HighlightsCard(stats: HighlightStats, modifier: Modifier = Modifier) {
     val colors = MaterialTheme.colorScheme
     Column(modifier = modifier, verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.m)) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(3.dp)
+        Surface(
+            shape = rowItemShape(0, 1),
+            color = colors.secondaryContainer,
+            contentColor = colors.onSecondaryContainer,
+            modifier = Modifier.fillMaxWidth()
         ) {
-            listOf(
-                stats.total to R.string.insights_highlights_label,
-                visuals to R.string.visuals
-            ).forEachIndexed { index, (count, label) ->
-                val content = if (index == 0) colors.onSecondaryContainer else colors.onSurface
-                Surface(
-                    shape = rowItemShape(index, 2),
-                    color = if (index == 0) colors.secondaryContainer else colors.surfaceContainerHigh,
-                    contentColor = content,
-                    modifier = Modifier
-                        .weight(1f)
-                        .fillMaxHeight()
-                ) {
-                    Column(Modifier.padding(vertical = 12.dp, horizontal = 14.dp)) {
-                        Text("$count", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
-                        Text(
-                            stringResource(label),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = content.copy(alpha = 0.75f),
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis
-                        )
-                    }
-                }
+            Column(Modifier.padding(vertical = 12.dp, horizontal = 14.dp)) {
+                Text("${stats.total}", style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)
+                Text(
+                    stringResource(R.string.insights_highlights_label),
+                    style = MaterialTheme.typography.labelMedium,
+                    color = colors.onSecondaryContainer.copy(alpha = 0.75f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
             }
         }
 

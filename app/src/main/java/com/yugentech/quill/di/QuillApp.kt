@@ -1,6 +1,5 @@
 package com.yugentech.quill.di
 
-import com.yugentech.theme.locale.LocaleContext
 import android.app.Application
 import android.content.Context
 import androidx.work.Configuration
@@ -21,19 +20,12 @@ import com.yugentech.quill.di.modules.core.dataStoreModule
 import com.yugentech.quill.di.modules.core.databaseModule
 import com.yugentech.quill.di.modules.core.networkModule
 import com.yugentech.quill.di.modules.core.workerModule
-import com.yugentech.quill.di.modules.shared.airaModule
 import com.yugentech.quill.di.modules.shared.bookDetailsModule
 import com.yugentech.quill.di.modules.shared.readerModule
 import com.yugentech.quill.localization.AppLocale
 import com.yugentech.quill.localization.AppStrings
-import com.yugentech.quill.aira.localization.AiraStrings
 import com.yugentech.quill.reader.localization.ReaderStrings
 import com.yugentech.quill.notification.reminders.ReminderManager
-import com.yugentech.quill.bookDetails.repository.BookDetailsRepository
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.launch
 import org.koin.android.ext.android.get
 import org.koin.android.ext.koin.androidContext
 import org.koin.android.ext.koin.androidLogger
@@ -58,7 +50,6 @@ class QuillApp : Application(), Configuration.Provider, ImageLoaderFactory {
         super.onCreate()
         AppStrings.init(this)
         ReaderStrings.init(this)
-        AiraStrings.init { LocaleContext.localized(this) }
         Timber.plant(if (BuildConfig.DEBUG) Timber.DebugTree() else ReleaseTree())
 
         startKoin {
@@ -78,7 +69,6 @@ class QuillApp : Application(), Configuration.Provider, ImageLoaderFactory {
                 dataStoreModule,
                 networkModule,
                 workerModule,
-                airaModule,
                 bookDetailsModule,
                 readerModule,
                 notificationModule,
@@ -89,11 +79,6 @@ class QuillApp : Application(), Configuration.Provider, ImageLoaderFactory {
 
         // Books the reminders from the saved settings (the hourly nudge job and the daily alarm).
         get<ReminderManager>().onAppStart()
-
-        // Resume indexing any downloaded books that haven't finished indexing yet.
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
-            get<BookDetailsRepository>().indexUnfinishedBooks()
-        }
     }
 
     override val workManagerConfiguration: Configuration

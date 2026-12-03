@@ -1,8 +1,6 @@
 package com.yugentech.theme
 
 import androidx.annotation.FontRes
-import androidx.compose.ui.text.font.Font
-import androidx.compose.ui.text.font.FontFamily
 
 enum class AppFont(
     val id: String,
@@ -35,7 +33,3 @@ enum class AppFont(
         regularResId = R.font.figtree
     )
 }
-
-val WindSongFont = FontFamily(
-    Font(resId = R.font.windsong)
-)

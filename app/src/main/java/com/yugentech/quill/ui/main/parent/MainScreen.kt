@@ -53,7 +53,6 @@ import com.yugentech.quill.sources.discover.viewmodel.DiscoverViewModel
 import com.yugentech.quill.ui.tabs.discoverScreen.components.SubjectsSheet
 import com.yugentech.quill.ui.tabs.discoverScreen.parent.DiscoverScreen
 import com.yugentech.quill.ui.tabs.libraryScreen.parent.LibraryScreen
-import com.yugentech.quill.ui.info.indexing.viewmodel.IndexingViewModel
 import com.yugentech.quill.ui.tabs.settingsScreen.parent.SettingsScreen
 import com.yugentech.quill.ui.main.components.FilePickerBottomSheet
 import com.yugentech.quill.library.importer.ImportResult
@@ -87,8 +86,6 @@ fun MainScreen(
     onAppearanceClick: () -> Unit = {},
     onManageCategories: () -> Unit = {},
     onManageStorage: () -> Unit = {},
-    onAiraSettings: () -> Unit = {},
-    onAiSetup: () -> Unit = {},
     onViewInsights: () -> Unit = {},
     onExitApp: () -> Unit = {},
     libraryViewModel: LibraryViewModel,
@@ -96,13 +93,11 @@ fun MainScreen(
     importViewModel: ImportViewModel = koinViewModel(),
     // Shared with the Discover tab (the same screen scope), so its Subjects button knows them
     discoverViewModel: DiscoverViewModel = koinViewModel(),
-    onViewIndexingQueue: () -> Unit,
     onWhatsNew: () -> Unit,
     onMoreApps: () -> Unit,
     onReplayOnboarding: () -> Unit,
     onLanguage: () -> Unit,
-    onNavigateRoute: (String) -> Unit,
-    indexingViewModel: IndexingViewModel = koinViewModel()
+    onNavigateRoute: (String) -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
 
@@ -139,9 +134,6 @@ fun MainScreen(
 
     val userUiState by userViewModel.uiState.collectAsStateWithLifecycle()
     val userData = userUiState.user ?: UserData()
-
-    val queueState by indexingViewModel.queueState.collectAsStateWithLifecycle()
-    val isIndexingActive = !queueState.isNullOrEmpty()
 
     var currentTab by rememberSaveable { mutableStateOf(QuillTab.Library) }
     var scrollLibraryToBottom by remember { mutableStateOf(false) }
@@ -250,11 +242,7 @@ fun MainScreen(
                             onAppearance = onAppearanceClick,
                             onManageCategories = onManageCategories,
                             onManageStorage = onManageStorage,
-                            onAboutAira = onAiraSettings,
-                            onAiSetup = onAiSetup,
                             onExit = { showExitDialog = true },
-                            isIndexingActive = isIndexingActive,
-                            onViewIndexingQueue = onViewIndexingQueue,
                             onWhatsNew = onWhatsNew,
                             onMoreApps = onMoreApps,
                             onReplayOnboarding = onReplayOnboarding,

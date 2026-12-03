@@ -92,11 +92,9 @@ fun ReadiumEngine(
     targetLocator: Locator? = null,
     allPositions: List<Locator>,
     preferences: EpubPreferences,
-    isAiraReady: Boolean = false,
     decorations: List<Decoration> = emptyList(),
     commands: Flow<ReaderCommand>? = null,
     onTap: () -> Unit,
-    onAskAira: (String, Locator?) -> Unit = { _, _ -> },
     onSelectionAction: (Locator) -> Unit = {},
     onDecorationTapped: (Decoration) -> Unit = {},
     onJumpComplete: () -> Unit,
@@ -223,11 +221,6 @@ fun ReadiumEngine(
             fragmentTag = fragmentTag,
             initialLocation = initialLocation,
             preferences = preferences,
-            isAiraReady = isAiraReady,
-            onAskAira = { text, locator ->
-                onAskAira(text, locator)
-                scope.launch { clearSelection() }
-            },
             onHighlightRequest = { locator ->
                 onSelectionAction(locator)
                 scope.launch { clearSelection() }
@@ -318,18 +311,11 @@ fun ReadiumEngine(
 
                 SelectionToolbar(
                     selectionInfo = sel,
-                    isAiraReady = isAiraReady,
                     hazeState = hazeState,
                     readerBgIsLight = readerBgIsLight,
                     onHighlight = {
                         scope.launch {
                             freshLocator()?.let { onSelectionAction(it) }
-                            clearSelection()
-                        }
-                    },
-                    onAskAira = { text ->
-                        scope.launch {
-                            onAskAira(text, freshLocator())
                             clearSelection()
                         }
                     },

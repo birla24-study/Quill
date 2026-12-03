@@ -5,18 +5,12 @@ import android.view.ActionMode
 import android.view.Menu
 import android.view.MenuItem
 import android.view.View
-import com.yugentech.theme.tokens.AppConstants.ASKAIRA
 import com.yugentech.theme.tokens.AppConstants.HIGHLIGHT
 import org.readium.r2.shared.publication.Locator
-import com.yugentech.quill.reader.localization.ReaderStrings
-import com.yugentech.quill.reader.R
 
 class WrappedCallback(
     private val original: ActionMode.Callback,
-    private val onAskAira: (String, Locator?) -> Unit,
     private val onHighlightRequest: (Locator) -> Unit,
-    private val isAiraReady: Boolean,
-    private val getSelectedText: () -> String?,
     private val getSelectionLocator: () -> Locator?,
     private val onDestroy: () -> Unit = {}
 ) : ActionMode.Callback {
@@ -44,12 +38,6 @@ class WrappedCallback(
                 mode.finish()
                 return true
             }
-
-            ASKAIRA -> {
-                onAskAira(getSelectedText() ?: ReaderStrings.get(R.string.reader_processing_selection), getSelectionLocator())
-                mode.finish()
-                return true
-            }
         }
         return original.onActionItemClicked(mode, item)
     }
@@ -62,20 +50,14 @@ class WrappedCallback(
 
 class WrappedCallback2(
     private val original: ActionMode.Callback2,
-    onAskAira: (String, Locator?) -> Unit,
     onHighlightRequest: (Locator) -> Unit,
-    isAiraReady: Boolean,
-    getSelectedText: () -> String?,
     getSelectionLocator: () -> Locator?,
     onDestroy: () -> Unit = {}
 ) : ActionMode.Callback2() {
 
     private val delegate = WrappedCallback(
         original,
-        onAskAira,
         onHighlightRequest,
-        isAiraReady,
-        getSelectedText,
         getSelectionLocator,
         onDestroy
     )

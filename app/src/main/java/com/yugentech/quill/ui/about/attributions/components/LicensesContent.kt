@@ -41,13 +41,6 @@ object LicensesContent {
             url = "https://github.com/readium/kotlin-toolkit"
         ),
 
-        // AI & ML
-        LibraryOption(
-            name = "ONNX Runtime",
-            author = "Microsoft",
-            url = "https://github.com/microsoft/onnxruntime"
-        ),
-
         // Networking
         LibraryOption(
             name = "Ktor Client",

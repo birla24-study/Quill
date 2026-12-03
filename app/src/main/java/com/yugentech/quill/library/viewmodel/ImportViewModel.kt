@@ -4,8 +4,6 @@ import android.content.Context
 import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.work.WorkManager
-import com.yugentech.quill.aira.rag.BookEmbeddingWorker
 import com.yugentech.quill.database.dao.BookDao
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -33,12 +31,6 @@ class ImportViewModel(
                 bookDao = bookDao,
                 uris = uris
             )
-
-            // Each book that imported is queued for Aira, like a downloaded one
-            val workManager = WorkManager.getInstance(context)
-            results.filterIsInstance<ImportResult.Success>().forEach {
-                BookEmbeddingWorker.enqueue(workManager, it.bookId)
-            }
 
             _importResults.value = results
             _isImporting.value = false
