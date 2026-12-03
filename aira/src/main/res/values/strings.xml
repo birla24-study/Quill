@@ -8,6 +8,10 @@
     <string name="airachat_blocked">Aira can\'t help with this one. It touches on content her AI provider won\'t discuss.</string>
     <string name="airachat_image_no_detail">This passage doesn\'t have enough visual detail to generate an image.</string>
     <string name="airachat_image_error">Something went wrong generating that image. Please try again.</string>
+    <string name="airachat_missing_api_key">Add your Gemini API key in Settings to use Aira.</string>
+    <string name="airachat_invalid_api_key">Your Gemini API key is invalid or unauthorized. Please check it in Settings.</string>
+    <string name="airachat_rate_limited">Gemini API rate limit or quota exceeded for your API key. Please try again shortly.</string>
+    <string name="airachat_max_tokens">The answer was too long. Please try asking for a summary.</string>
     <string name="airachat_q_characters">Who are the characters in this book?</string>
     <string name="airachat_q_themes">What are the themes of this book?</string>
     <string name="airachat_q_summarize">Can you summarize this chapter?</string>

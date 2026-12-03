@@ -12,6 +12,7 @@ private val Context.themeDataStore: DataStore<Preferences> by preferencesDataSto
 private val Context.userDataStore: DataStore<Preferences> by preferencesDataStore(name = "user")
 private val Context.readerDataStore: DataStore<Preferences> by preferencesDataStore(name = "reader")
 private val Context.announcementsDataStore: DataStore<Preferences> by preferencesDataStore(name = "announcements")
+private val Context.aiSettingsDataStore: DataStore<Preferences> by preferencesDataStore(name = "ai_settings")
 
 val dataStoreModule = module {
 
@@ -30,5 +31,10 @@ val dataStoreModule = module {
     // DataStore for release announcements and update dialogs
     single<DataStore<Preferences>>(named("announcements")) {
         androidContext().announcementsDataStore
+    }
+
+    // DataStore for runtime Gemini API key and selected models
+    single<DataStore<Preferences>>(named("ai_settings")) {
+        androidContext().aiSettingsDataStore
     }
 }

@@ -36,6 +36,7 @@ sealed class AppScreen(val route: String) {
     data object Storage : AppScreen("storage")
     data object About : AppScreen("about")
     data object AboutAira : AppScreen("about_aira")
+    data object AiSetup : AppScreen("ai_setup")
     data object MoreApps : AppScreen("more_apps")
     data object Licenses : AppScreen("licenses")
     data object WhatsNew : AppScreen("whats_new")

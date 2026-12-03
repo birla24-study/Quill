@@ -899,4 +899,26 @@
     <string name="guest_tier_label_pro">Or ask more with</string>
 
     <!-- How to use Aira (tutorial) -->
+    <!-- AI Setup -->
+    <string name="more_ai_setup">Set up</string>
+    <string name="more_ai_setup_not_configured">Not set — tap to add API key</string>
+    <string name="more_ai_setup_configured">Configured • %1$s</string>
+    <string name="ai_setup_title">Set up</string>
+    <string name="ai_setup_subtitle">Gemini API key &amp; models</string>
+    <string name="ai_setup_section_key">Google AI Studio</string>
+    <string name="ai_setup_key_label">Gemini API key</string>
+    <string name="ai_setup_key_placeholder">Paste your AIza… key</string>
+    <string name="ai_setup_key_helper">Your key stays strictly on this device. Get one from Google AI Studio (aistudio.google.com).</string>
+    <string name="ai_setup_save_fetch">Save &amp; Fetch Models</string>
+    <string name="ai_setup_refresh_models">Refresh Models</string>
+    <string name="ai_setup_fetching">Fetching models…</string>
+    <string name="ai_setup_clear">Clear</string>
+    <string name="ai_setup_paste">Paste</string>
+    <string name="ai_setup_section_chat_model">Chat model</string>
+    <string name="ai_setup_section_lite_model">Fast model (intent &amp; quick actions)</string>
+    <string name="ai_setup_models_loaded">%1$d Gemini models available</string>
+    <string name="ai_setup_no_models">Paste and save your API key above to load available Gemini models.</string>
+    <string name="aira_missing_key_title">Set up Aira</string>
+    <string name="aira_missing_key_body">Add your Gemini API key in Settings to start chatting with Aira.</string>
+    <string name="aira_missing_key_action">Open AI Set up</string>
 </resources>

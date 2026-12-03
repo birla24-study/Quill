@@ -70,7 +70,8 @@ private val ChatInputGap = 16.dp
 @Composable
 fun AiraChatScreen(
     viewModel: AiraViewModel,
-    onBackClick: () -> Unit
+    onBackClick: () -> Unit,
+    onOpenAiSetup: () -> Unit = {}
 ) {
     val haptic = LocalHapticFeedback.current
     val uiState by viewModel.uiState.collectAsState()
@@ -211,7 +212,9 @@ fun AiraChatScreen(
                             isReady = uiState.isReady,
                             indexingProgress = uiState.indexingProgress,
                             hasStartedReading = uiState.hasStartedReading,
-                            onToggleSpoilerLock = { viewModel.toggleSpoilerLock() }
+                            hasApiKey = uiState.hasApiKey,
+                            onToggleSpoilerLock = { viewModel.toggleSpoilerLock() },
+                            onOpenAiSetup = onOpenAiSetup
                         )
                     } else {
                         AiraChatHistory(

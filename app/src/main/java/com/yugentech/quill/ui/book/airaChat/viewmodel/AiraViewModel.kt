@@ -12,6 +12,7 @@ import com.yugentech.quill.bookDetails.repository.BookDetailsRepository
 import com.yugentech.quill.aira.rag.BookEmbeddingWorker
 import com.yugentech.quill.aira.response.AiraResponse
 import com.yugentech.quill.aira.util.AiraLog
+import com.yugentech.quill.domain.ai.AiConfigProvider
 import kotlinx.coroutines.CancellationException
 import com.yugentech.theme.tokens.AppConstants.EMPTY
 import kotlinx.coroutines.Job
@@ -31,7 +32,8 @@ class AiraViewModel(
     val bookId: String,
     private val airaChatRepository: AiraChatRepository,
     private val bookRepository: BookDetailsRepository,
-    private val workManager: WorkManager
+    private val workManager: WorkManager,
+    private val aiConfigProvider: AiConfigProvider
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AiraUiState())
@@ -41,8 +43,17 @@ class AiraViewModel(
     private var generationJob: Job? = null
 
     init {
+        observeApiKey()
         observeBookAndIndexing()
         observeChatHistory()
+    }
+
+    private fun observeApiKey() {
+        viewModelScope.launch {
+            aiConfigProvider.hasApiKey.collect { hasKey ->
+                _uiState.update { it.copy(hasApiKey = hasKey) }
+            }
+        }
     }
 
     private fun observeBookAndIndexing() {

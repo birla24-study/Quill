@@ -7,5 +7,6 @@ data class QuickUiState(
     val isGeneratingImage: Boolean = false,
     val isLoading: Boolean = false,
     val isStreaming: Boolean = false,
-    val error: String? = null
+    val error: String? = null,
+    val hasApiKey: Boolean = true
 )

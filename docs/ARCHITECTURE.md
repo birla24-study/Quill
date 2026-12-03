@@ -65,7 +65,7 @@ Defined in [AppDatabase.kt](../database/src/main/java/com/yugentech/quill/databa
 * `user`: Onboarding completion, haptics toggle (`UserDataStore`), notification/reminder config (`NotificationDataStore`).
 * `reader`: Typography, font size, margins, line height, reader theme (`ReaderDataStore`).
 * `announcements`: Seen release announcement IDs and last acknowledged version (`AnnouncementDataStore`).
-* `ai_settings` (planned in Phase 2): Runtime Gemini API key and optional model configuration.
+* `ai_settings`: Runtime Gemini API key, selected chat/lite models, and cached available models list (`AiSettingsDataStore`).
 
 ---
 
@@ -90,13 +90,10 @@ Defined in [AppDatabase.kt](../database/src/main/java/com/yugentech/quill/databa
      * SQLite FTS + progress-zone / recency / 20-60-20 arc sampling + BGE facet re-ranking (`CHARACTER_PROFILE`, `CHARACTER_RECENT`, `CHARACTER_ARC`).
      * FTS narrowing + multi-query vector expansion + ±1 neighbor chunk expansion (`PLOT_EVENT`, `RELATIONSHIP`, `QUOTE_LOOKUP`, general book questions).
 
-### 3.3 AI Execution Layer (Current vs Target)
-* **Current (Post-Phase 1 — Phase 2 pending)**:
-  * Zero accounts, zero Firebase, zero Play Billing, zero remote quota.
-  * `:aira` services (`IntentDetectionService`, `BookChatService`, `GeneralChatService`, `QuickChatService`, `VisualizeService`) are stubbed in `:aira` until Phase 2 wires them to the Gemini REST API.
-* **Target (Post-Phase 2)**:
-  * Prompts & history sanitization live in `:aira` (ported from `functions/src/`).
-  * `:aira` services call the Gemini REST API directly via Ktor using the user's runtime API key configured in Settings.
+### 3.3 AI Execution Layer
+* **Zero accounts, zero Firebase, zero Play Billing, zero remote quota.**
+* Prompts & history sanitization live in `:aira` (`AiraPrompts`, `IntentPrompts`, `BookChatPrompts`, `GeneralChatPrompts`, `QuickChatPrompts`, `VisualizePrompts`).
+* `:aira` services (`IntentDetectionService`, `BookChatService`, `GeneralChatService`, `QuickChatService`, `VisualizeService`) call the Gemini REST API (`v1beta`) directly via `GeminiApiClient` (Ktor) using the user's runtime API key and selected models configured in **Settings › AI › Set up** (`AiSetupScreen` / `AiSettingsDataStore`).
 
 ---
 

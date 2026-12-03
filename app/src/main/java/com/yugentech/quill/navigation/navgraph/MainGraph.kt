@@ -60,6 +60,9 @@ fun NavGraphBuilder.mainGraph(
             onAiraSettings = {
                 navController.navigate(AppScreen.AboutAira.route) { launchSingleTop = true }
             },
+            onAiSetup = {
+                navController.navigate(AppScreen.AiSetup.route) { launchSingleTop = true }
+            },
             onViewInsights = {
                 navController.navigate(AppScreen.Insights.route) { launchSingleTop = true }
             },

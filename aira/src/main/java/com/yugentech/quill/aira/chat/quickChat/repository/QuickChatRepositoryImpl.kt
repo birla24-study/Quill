@@ -244,13 +244,7 @@ class QuickChatRepositoryImpl(
                     emit(AiraResponse.ImageSuccess(imageFile.absolutePath))
                 } catch (e: Exception) {
                     AiraLog.failure("QuickChat[VisualizeThis]", e)
-                    val errorMsg = when {
-                        AiraErrors.isContentBlocked(e) -> AiraStrings.get(R.string.airachat_blocked)
-                        e.message?.contains("resource-exhausted") == true ->
-                            AiraStrings.get(R.string.airachat_limit)
-                        else -> AiraStrings.get(R.string.airachat_image_error)
-                    }
-                    emit(AiraResponse.Error(errorMsg))
+                    emit(AiraResponse.Error(AiraErrors.resolveMessage(e, isImage = true)))
                 }
 
                 return@flow
@@ -302,13 +296,7 @@ class QuickChatRepositoryImpl(
 
         } catch (e: Exception) {
             AiraLog.failure("QuickChat[${quickPrompt.javaClass.simpleName}]", e)
-            val errorMsg = when {
-                AiraErrors.isContentBlocked(e) -> AiraStrings.get(R.string.airachat_blocked)
-                e.message?.contains("resource-exhausted") == true ->
-                    AiraStrings.get(R.string.airachat_limit)
-                else -> AiraStrings.get(R.string.airachat_error)
-            }
-            emit(AiraResponse.Error(errorMsg))
+            emit(AiraResponse.Error(AiraErrors.resolveMessage(e)))
         }
     }
 

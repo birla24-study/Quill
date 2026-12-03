@@ -4,6 +4,8 @@
 
 **Prerequisite:** Phase 1 ([PHASE_1_GOOGLE_REMOVAL.md](./PHASE_1_GOOGLE_REMOVAL.md)) must be complete.
 
+**Status:** Implemented (in-app Gemini REST client, `AiSettingsDataStore`, Settings › AI › Set up screen with live model discovery, `AiraChatScreen` & `AiraPeekBar` API key gating, and legacy `functions/` removal).
+
 ---
 
 ## Step 2.1 — Ungate On-Device RAG & Replace `GlobalSyncManager`
@@ -36,16 +38,16 @@ The local RAG pipeline in `:aira` already runs completely offline without Google
 * Create an interface in `:domain` or `:aira` (e.g., `AiConfigProvider` with `val apiKey: Flow<String>` and `suspend fun currentApiKey(): String?`) so `:aira` reads the runtime key without depending on `:app`.
 * **Security rule:** Never log the API key in `Timber` / `AiraLog` / `Ktor`.
 
-### Settings UI (`SettingsScreen`)
-* Under the **AI** section in [SettingsScreen.kt](../app/src/main/java/com/yugentech/quill/ui/tabs/settingsScreen/parent/SettingsScreen.kt), add a **Gemini API Key** row:
-  * Subtitle reflects current status (e.g., `"Configured"` / `"Not set — tap to add"`).
-  * Tapping opens a Material 3 sheet/dialog (matching `EditNameSheet` styling) with:
-    * Password/masked `TextField` with eye toggle to paste/edit the Gemini API key.
-    * Optional "Test Key" or direct "Save" / "Clear" actions.
-    * Brief helper text noting the key stays strictly on-device and is obtained from Google AI Studio.
+### Settings UI (`SettingsScreen` & `AiSetupScreen`)
+* Under the **AI** section in [SettingsScreen.kt](../app/src/main/java/com/yugentech/quill/ui/tabs/settingsScreen/parent/SettingsScreen.kt), added a **Set up** row (`AppScreen.AiSetup`):
+  * Subtitle reflects current status (`"Configured • <chatModel>"` or `"Not set — tap to add API key"`).
+  * Opens [AiSetupScreen.kt](../app/src/main/java/com/yugentech/quill/ui/config/ai/parent/AiSetupScreen.kt) (`AiSetupViewModel`):
+    * Password/masked `OutlinedTextField` with paste & eye toggle for the Google AI Studio Gemini API key.
+    * Automatically fetches available `generateContent` models from `GET https://generativelanguage.googleapis.com/v1beta/models` (with `x-goog-api-key` header) when a key is pasted or saved, and caches them in `AiSettingsDataStore`.
+    * Expressive grouped model selection lists for **Chat model** and **Fast model (intent & quick actions)**.
 * **When No Key Is Set**:
   * `AiraUiState` and `QuickUiState` expose `hasApiKey: Boolean` (observed from `AiConfigProvider`).
-  * Instead of throwing an HTTP 400/403 or hiding Aira silently, `AiraChatScreen` and `AiraPeekBar` show a clean prompt/button: *"Add your Gemini API key in Settings to use Aira"* that navigates directly to Settings (or opens the key sheet).
+  * `AiraEmptyState` (in `AiraChatScreen`) and `PeekResponseArea` (in `AiraPeekBar`) show a clean prompt/action to add the Gemini API key in **Settings › AI › Set up**.
 
 ---
 

@@ -1,5 +1,7 @@
 package com.yugentech.quill.di.modules.shared
 
+import com.yugentech.quill.ai.AiSettingsDataStore
+import com.yugentech.quill.aira.api.GeminiApiClient
 import com.yugentech.quill.aira.service.AiraChatService
 import com.yugentech.quill.aira.chat.bookChat.repository.BookChatRepository
 import com.yugentech.quill.aira.chat.bookChat.repository.BookChatRepositoryImpl
@@ -18,10 +20,27 @@ import com.yugentech.quill.aira.rag.EpubTextExtractor
 import com.yugentech.quill.aira.rag.RagRetriever
 import com.yugentech.quill.aira.repository.AiraChatRepository
 import com.yugentech.quill.aira.repository.AiraChatRepositoryImpl
+import com.yugentech.quill.domain.ai.AiConfigProvider
 import org.koin.android.ext.koin.androidContext
+import org.koin.core.qualifier.named
 import org.koin.dsl.module
 
 val airaModule = module {
+
+    single {
+        AiSettingsDataStore(
+            dataStore = get(named("ai_settings"))
+        )
+    }
+
+    single<AiConfigProvider> { get<AiSettingsDataStore>() }
+
+    single {
+        GeminiApiClient(
+            httpClient = get(),
+            aiConfigProvider = get()
+        )
+    }
 
     single {
         EmbeddingEngine(
@@ -45,14 +64,38 @@ val airaModule = module {
 
 
     // Intent detection
-    single { IntentDetectionService() }
+    single {
+        IntentDetectionService(
+            geminiApiClient = get(),
+            aiConfigProvider = get()
+        )
+    }
     single { IntentDetectionRepository(detectionService = get()) }
 
     // Services
-    single { GeneralChatService() }
-    single { BookChatService() }
-    single { QuickChatService() }
-    single { VisualizeService() }
+    single {
+        GeneralChatService(
+            geminiApiClient = get(),
+            aiConfigProvider = get()
+        )
+    }
+    single {
+        BookChatService(
+            geminiApiClient = get(),
+            aiConfigProvider = get()
+        )
+    }
+    single {
+        QuickChatService(
+            geminiApiClient = get(),
+            aiConfigProvider = get()
+        )
+    }
+    single {
+        VisualizeService(
+            geminiApiClient = get()
+        )
+    }
 
     // Repositories
     single<BookChatRepository> { 

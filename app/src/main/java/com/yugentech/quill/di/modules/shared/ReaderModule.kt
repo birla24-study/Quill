@@ -72,7 +72,8 @@ val readerModule = module {
         QuickViewModel(
             airaChatRepository = get(),
             quickRepository = get(),
-            readerRepository = get()
+            readerRepository = get(),
+            aiConfigProvider = get()
         )
     }
 }

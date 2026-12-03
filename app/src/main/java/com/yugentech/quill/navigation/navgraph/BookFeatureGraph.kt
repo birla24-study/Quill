@@ -127,7 +127,12 @@ fun NavGraphBuilder.bookFeatureGraph(
 
         AiraChatScreen(
             viewModel = airaViewModel,
-            onBackClick = { navController.popBackStack() }
+            onBackClick = { navController.popBackStack() },
+            onOpenAiSetup = {
+                navController.navigate(AppScreen.AiSetup.route) {
+                    launchSingleTop = true
+                }
+            }
         )
     }
 }

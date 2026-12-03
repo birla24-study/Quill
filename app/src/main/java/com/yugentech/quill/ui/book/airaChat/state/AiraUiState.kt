@@ -22,10 +22,11 @@ data class AiraUiState(
     // answered, the screen holds its content back instead of showing guessed defaults.
     val isBookLoaded: Boolean = false,
     val isIndexStatusLoaded: Boolean = false,
-    val areMessagesLoaded: Boolean = false
+    val areMessagesLoaded: Boolean = false,
+    val hasApiKey: Boolean = true
 ) {
     val isInitialized: Boolean get() = isBookLoaded && isIndexStatusLoaded && areMessagesLoaded
 
-    /** Aira can be asked: her index of the book is finished and the reader has started it. */
-    val canChat: Boolean get() = isInitialized && isReady && hasStartedReading
+    /** Aira can be asked: her index of the book is finished, the reader has started it, and an API key is set. */
+    val canChat: Boolean get() = isInitialized && isReady && hasStartedReading && hasApiKey
 }

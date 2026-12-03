@@ -25,7 +25,8 @@ val bookDetailsModule = module {
             bookId = params.get(),
             airaChatRepository = get(),
             bookRepository = get(),
-            workManager = get()
+            workManager = get(),
+            aiConfigProvider = get()
         )
     }
 

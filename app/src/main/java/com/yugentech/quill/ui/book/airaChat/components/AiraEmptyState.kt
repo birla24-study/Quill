@@ -28,6 +28,7 @@ import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -63,8 +64,10 @@ fun AiraEmptyState(
     indexingProgress: Int,
     spoilerLockEnabled: Boolean,
     hasStartedReading: Boolean,
+    hasApiKey: Boolean = true,
     modifier: Modifier = Modifier,
     onToggleSpoilerLock: () -> Unit,
+    onOpenAiSetup: () -> Unit = {}
 ) {
     val haptic = LocalHapticFeedback.current
     Column(
@@ -203,9 +206,44 @@ fun AiraEmptyState(
 
         Spacer(modifier = Modifier.height(24.dp))
 
+        // Missing API key prompt, or the chapter and spoiler lock once Aira has read the book
+        AnimatedVisibility(
+            visible = !hasApiKey,
+            enter = fadeIn(tween(300)) + slideInVertically(tween(300)) { it / 4 },
+            exit = fadeOut(tween(300)) + slideOutVertically(tween(300)) { it / 4 }
+        ) {
+            Surface(
+                shape = RoundedCornerShape(20.dp),
+                color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Column(
+                    modifier = Modifier.padding(vertical = 16.dp, horizontal = 16.dp),
+                    horizontalAlignment = Alignment.Start
+                ) {
+                    Text(
+                        text = stringResource(R.string.aira_missing_key_title),
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Bold,
+                        color = MaterialTheme.colorScheme.onSurface
+                    )
+                    Spacer(modifier = Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.aira_missing_key_body),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(onClick = onOpenAiSetup) {
+                        Text(stringResource(R.string.aira_missing_key_action))
+                    }
+                }
+            }
+        }
+
         // The chapter and spoiler lock come with the chat itself, once Aira has read the book
         AnimatedVisibility(
-            visible = isReady && hasStartedReading,
+            visible = hasApiKey && isReady && hasStartedReading,
             enter = fadeIn(tween(300)) + slideInVertically(tween(300)) { it / 4 },
             exit = fadeOut(tween(300)) + slideOutVertically(tween(300)) { it / 4 }
         ) {

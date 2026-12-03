@@ -86,6 +86,7 @@ private sealed class ResponseAreaState {
     data object Loading : ResponseAreaState()
     data object GeneratingImage : ResponseAreaState()
     data object LimitReached : ResponseAreaState()
+    data object MissingApiKey : ResponseAreaState()
     data class Error(val message: String) : ResponseAreaState()
     data class Response(val text: String) : ResponseAreaState()
     data class Image(val path: String) : ResponseAreaState()
@@ -121,6 +122,7 @@ fun PeekResponseArea(
             val contentState = when {
                 airaUiState.isLoading && airaUiState.isGeneratingImage -> ResponseAreaState.GeneratingImage
                 airaUiState.isLoading -> ResponseAreaState.Loading
+                !airaUiState.hasApiKey -> ResponseAreaState.MissingApiKey
                 showLimitReached -> ResponseAreaState.LimitReached
                 airaUiState.error != null -> ResponseAreaState.Error(airaUiState.error)
                 airaUiState.imagePath != null -> ResponseAreaState.Image(airaUiState.imagePath)
@@ -168,6 +170,17 @@ fun PeekResponseArea(
                             )
                             Spacer(Modifier.height(12.dp))
                         }
+                    }
+
+                    is ResponseAreaState.MissingApiKey -> {
+                        Text(
+                            text = stringResource(R.string.reader_missing_api_key),
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 24.dp, vertical = 16.dp)
+                        )
                     }
 
                     is ResponseAreaState.LimitReached -> {

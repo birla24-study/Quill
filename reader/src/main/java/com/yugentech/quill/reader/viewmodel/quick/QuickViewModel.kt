@@ -8,6 +8,7 @@ import com.yugentech.quill.aira.chat.quickChat.prompt.QuickPrompt
 import com.yugentech.quill.aira.chat.quickChat.repository.QuickChatRepository
 import com.yugentech.quill.aira.response.AiraResponse
 import com.yugentech.quill.aira.util.AiraLog
+import com.yugentech.quill.domain.ai.AiConfigProvider
 import kotlinx.coroutines.CancellationException
 import com.yugentech.theme.tokens.AppConstants.EMPTY
 import kotlinx.coroutines.Job
@@ -22,13 +23,22 @@ import com.yugentech.quill.reader.R
 class QuickViewModel(
     private val airaChatRepository: AiraChatRepository,
     private val quickRepository: QuickChatRepository,
-    private val readerRepository: ReaderBookRepository
+    private val readerRepository: ReaderBookRepository,
+    private val aiConfigProvider: AiConfigProvider
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(QuickUiState())
     val uiState = _uiState.asStateFlow()
 
     private var activeJob: Job? = null
+
+    init {
+        viewModelScope.launch {
+            aiConfigProvider.hasApiKey.collectLatest { hasKey ->
+                _uiState.update { it.copy(hasApiKey = hasKey) }
+            }
+        }
+    }
 
     fun observeIndexingStatus(bookId: String) {
         viewModelScope.launch {
