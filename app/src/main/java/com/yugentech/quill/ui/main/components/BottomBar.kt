@@ -111,11 +111,8 @@ fun BottomBar(
     tabs: List<QuillTab>,
     currentTab: QuillTab,
     onTabSelected: (QuillTab) -> Unit,
-    isImporting: Boolean,
-    onImportClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val haptic = LocalHapticFeedback.current
     Row(
         modifier = modifier
             .fillMaxWidth()
@@ -143,16 +140,6 @@ fun BottomBar(
                 }
             }
         }
-
-        Spacer(Modifier.width(8.dp))
-
-        ImportButton(
-            isImporting = isImporting,
-            onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                onImportClick()
-            }
-        )
     }
 }
 

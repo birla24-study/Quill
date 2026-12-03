@@ -8,8 +8,15 @@ import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import com.yugentech.theme.rememberSmoothBottomScrimBrush
+import com.yugentech.theme.rememberSmoothScrimBrush
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -218,6 +225,8 @@ private fun ReaderSuccess(
         val engineModifier = if (engineScrollMode == false) Modifier.padding(top = statusBarHeight) else Modifier
 
         Box(modifier = Modifier.fillMaxSize().alpha(readerAlpha)) {
+            val navBarBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
             ReadiumEngine(
                 modifier = engineModifier,
                 publication = state.publication,
@@ -250,6 +259,32 @@ private fun ReaderSuccess(
                     screenState.handleLocatorChange(newLocator)
                     onLocatorChange(newLocator)
                 }
+            )
+
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .fillMaxWidth()
+                    .height(72.dp)
+                    .background(
+                        rememberSmoothScrimBrush(
+                            color = animatedBgColor,
+                            topAlpha = 1f,
+                        )
+                    )
+            )
+
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .fillMaxWidth()
+                    .height(navBarBottom + 36.dp)
+                    .background(
+                        rememberSmoothBottomScrimBrush(
+                            color = animatedBgColor,
+                            bottomAlpha = 1f
+                        )
+                    )
             )
         }
 

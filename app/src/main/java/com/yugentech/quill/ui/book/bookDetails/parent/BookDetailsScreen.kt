@@ -53,7 +53,6 @@ import com.yugentech.quill.ui.book.bookDetails.components.BookDetailsTopBar
 import com.yugentech.quill.ui.book.bookDetails.components.BookHeaderContent
 import com.yugentech.quill.ui.book.bookDetails.components.BookParallaxBackground
 import com.yugentech.quill.ui.book.bookDetails.components.CategorySelectionSheet
-import com.yugentech.quill.ui.common.components.FloatingActionButton
 import com.yugentech.quill.ui.book.bookDetails.components.ReadingProgressSection
 import com.yugentech.quill.ui.book.bookDetails.components.chaptersListSection
 import com.yugentech.quill.ui.book.bookDetails.components.cleanSubjects
@@ -146,18 +145,6 @@ fun BookDetailsScreen(
                 onHighlightsClick = { onHighlightsClick(book.id) },
                 onVisualsClick = if (airaEnabled) ({ onVisualsClick(book.id) }) else null
             )
-        },
-        floatingActionButton = {
-            if (airaEnabled && downloadStatus == DownloadStatus.DOWNLOADED) {
-                FloatingActionButton(
-                    currentTabHasFab = true,
-                    isScrollingDown = isScrollingDown,
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                        onAiraClick(book.id)
-                    }
-                )
-            }
         }
     ) { innerPadding ->
 

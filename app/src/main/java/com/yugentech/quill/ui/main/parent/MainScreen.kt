@@ -186,45 +186,22 @@ fun MainScreen(
                 tabs = quillTabs,
                 currentTab = currentTab,
                 onTabSelected = { tab -> currentTab = tab },
-                isImporting = isImporting,
-                onImportClick = { showFilePickerSheet = true },
             )
         },
         floatingActionButton = {
-            // One button per tab, in the same spot: switching tabs scales one out as the other
-            // scales in. Both shrink to their icon while the page scrolls down.
-            Box(contentAlignment = Alignment.BottomEnd) {
-                // Empty library: Add Books, the same import as the dock's + button, so a new
-                // reader's first step is spelled out. Otherwise it's Continue reading.
-                ResumeFab(
-                    visible = currentTab == QuillTab.Library && (isLibraryEmpty || lastReadBook != null),
-                    isScrollingDown = isScrollingDown,
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                        if (isLibraryEmpty) {
-                            showFilePickerSheet = true
-                        } else {
-                            lastReadBook?.let { onResumeClick(it.toBook()) }
-                        }
-                    },
-                    icon = if (isLibraryEmpty) Icons.Default.Add else Icons.AutoMirrored.Filled.MenuBook,
-                    label = if (isLibraryEmpty) stringResource(R.string.add_books) else stringResource(R.string.onboarding_continue),
-                )
-
-                // Every subject in the catalogue, once they've loaded; out of the way of the search
-                ResumeFab(
-                    visible = currentTab == QuillTab.Discover &&
-                        discoverState.subjects.isNotEmpty() &&
-                        !isDiscoverSearchOpen,
-                    isScrollingDown = isScrollingDown,
-                    onClick = {
-                        haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                        showSubjectsSheet = true
-                    },
-                    icon = Icons.Rounded.Category,
-                    label = stringResource(R.string.discover_subjects),
-                )
-            }
+            // Every subject in the catalogue, once they've loaded; out of the way of the search
+            ResumeFab(
+                visible = currentTab == QuillTab.Discover &&
+                    discoverState.subjects.isNotEmpty() &&
+                    !isDiscoverSearchOpen,
+                isScrollingDown = isScrollingDown,
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                    showSubjectsSheet = true
+                },
+                icon = Icons.Rounded.Category,
+                label = stringResource(R.string.discover_subjects),
+            )
         },
     ) { innerPadding ->
         val transitions = rememberNavTransitions()
@@ -247,6 +224,8 @@ fun MainScreen(
                             viewModel = libraryViewModel,
                             onResumeClick = onResumeClick,
                             onSeeAllClick = onSeeAllClick,
+                            isImporting = isImporting,
+                            onImportClick = { showFilePickerSheet = true },
                             scrollToBottom = scrollLibraryToBottom,
                             onScrollToBottomHandled = { scrollLibraryToBottom = false },
                             onEmptyStateChange = { isLibraryEmpty = it },
