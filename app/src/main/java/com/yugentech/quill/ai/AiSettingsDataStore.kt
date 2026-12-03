@@ -14,7 +14,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 @Serializable
-private data class CachedModelEntry(
+internal data class CachedModelEntry(
     val id: String,
     val displayName: String,
     val description: String = "",
@@ -27,8 +27,8 @@ class AiSettingsDataStore(
 ) : AiConfigProvider {
 
     companion object {
-        const val DEFAULT_CHAT_MODEL = "gemini-2.5-flash"
-        const val DEFAULT_LITE_MODEL = "gemini-2.5-flash-lite"
+        const val DEFAULT_CHAT_MODEL = "gemini-3.5-flash"
+        const val DEFAULT_LITE_MODEL = "gemini-3.5-flash-lite"
 
         private val GEMINI_API_KEY = stringPreferencesKey("gemini_api_key")
         private val CHAT_MODEL_KEY = stringPreferencesKey("chat_model")
