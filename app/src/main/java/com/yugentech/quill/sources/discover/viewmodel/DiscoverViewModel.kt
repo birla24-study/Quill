@@ -26,8 +26,15 @@ class DiscoverViewModel(
     private var searchJob: Job? = null
 
     private var hasSelectedCategories = false
+    private var hasLoaded = false
 
-    init {
+    /**
+     * Loads the Discover storefront on demand when the user visits the Discover tab,
+     * keeping app launch 100% offline when reading local books.
+     */
+    fun ensureLoaded() {
+        if (hasLoaded) return
+        hasLoaded = true
         loadStandardStorefront()
         watchSubjects()
         watchMaintenance()

@@ -105,6 +105,7 @@ fun DiscoverScreen(
     var searchText by rememberSaveable { mutableStateOf("") }
     var searchExpanded by rememberSaveable { mutableStateOf(false) }
     val focusManager = LocalFocusManager.current
+    LaunchedEffect(Unit) { viewModel.ensureLoaded() }
     LaunchedEffect(searchExpanded) { onSearchExpandedChange(searchExpanded) }
 
     val density = LocalDensity.current

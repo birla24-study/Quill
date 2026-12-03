@@ -71,8 +71,13 @@ class ReminderManager(
      */
     fun onAppStart() {
         scope.launch {
-            runCatching { apply(currentConfig()) }
-                .onFailure { Timber.e(it, "Couldn't book reminders") }
+            runCatching {
+                val config = currentConfig()
+                // Avoid initializing WorkManager / AlarmManager on cold start when reminders are off.
+                if (config.notificationsEnabled && (config.dailyReminderEnabled || config.playfulRemindersEnabled)) {
+                    apply(config)
+                }
+            }.onFailure { Timber.e(it, "Couldn't book reminders") }
         }
     }
 

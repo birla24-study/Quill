@@ -12,8 +12,10 @@ class BootReceiver : BroadcastReceiver() {
 
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED && intent.action != Intent.ACTION_MY_PACKAGE_REPLACED) return
+        val dailies = ReminderStore.allDaily(context)
+        if (dailies.isEmpty()) return
         val scheduler = NotificationScheduler(context)
-        ReminderStore.allDaily(context).forEach { daily ->
+        dailies.forEach { daily ->
             scheduler.scheduleDailyReminder(daily.id, daily.hour, daily.minute, daily.title, daily.message)
         }
     }
