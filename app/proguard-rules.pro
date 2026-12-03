@@ -22,25 +22,26 @@
 -keepattributes *Annotation*, InnerClasses
 -dontnote kotlinx.serialization.AnnotationsKt
 -keep,includedescriptorclasses class com.yugentech.quill.**$$serializer { *; }
--keepclassmembers class com.yugentech.quill.** {
+-keepclassmembers @kotlinx.serialization.Serializable class com.yugentech.quill.** {
     *** Companion;
 }
--keepclasseswithmembers class com.yugentech.quill.** {
+-keepclasseswithmembers @kotlinx.serialization.Serializable class com.yugentech.quill.** {
     kotlinx.serialization.KSerializer serializer(...);
 }
 
--keep class org.koin.** { *; }
--keepnames class * extends org.koin.core.module.Module
-
 -dontwarn io.ktor.**
--keep class io.ktor.** { *; }
--keepclassmembers class io.ktor.** { *; }
 
 -dontwarn coil.**
 
 -keepnames class kotlinx.coroutines.CoroutineExceptionHandler {}
 -keepclassmembernames class kotlinx.** {
     volatile <fields>;
+}
+
+-assumenosideeffects class timber.log.Timber {
+    public static void v(...);
+    public static void d(...);
+    public static void i(...);
 }
 
 -dontwarn org.jetbrains.annotations.**

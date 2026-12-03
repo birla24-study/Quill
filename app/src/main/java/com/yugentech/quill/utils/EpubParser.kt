@@ -23,6 +23,11 @@ data class ParsedEpub(
 
 class EpubParser(private val context: Context) {
 
+    private companion object {
+        val PART_REGEX = Regex("^part([\\s\\p{Z}]+|:|$)")
+        val BOOK_VOLUME_REGEX = Regex("^(book|volume)([\\s\\p{Z}]+|:|$)")
+    }
+
     private val ignoredTitles = setOf(
         "titlepage", "imprint", "colophon", "uncopyright",
         "dedication", "epigraph", "endnotes", "bibliography",
@@ -85,8 +90,8 @@ class EpubParser(private val context: Context) {
                 val refinedChapters = rawEntities.map { entity ->
                     val lower = entity.title.trim().lowercase(Locale.ROOT)
                     val newDepth = when {
-                        Regex("^part([\\s\\p{Z}]+|:|$)").containsMatchIn(lower) -> 0
-                        Regex("^(book|volume)([\\s\\p{Z}]+|:|$)").containsMatchIn(lower) -> 1
+                        PART_REGEX.containsMatchIn(lower) -> 0
+                        BOOK_VOLUME_REGEX.containsMatchIn(lower) -> 1
                         else -> 2
                     }
                     entity.copy(depth = newDepth)

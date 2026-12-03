@@ -38,6 +38,10 @@ import org.koin.core.context.startKoin
 import org.koin.core.logger.Level
 import timber.log.Timber
 import com.yugentech.quill.utils.ReleaseTree
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 
 class QuillApp : Application(), Configuration.Provider, ImageLoaderFactory {
 
@@ -77,8 +81,10 @@ class QuillApp : Application(), Configuration.Provider, ImageLoaderFactory {
             )
         }
 
-        // Books the reminders from the saved settings (the hourly nudge job and the daily alarm).
-        get<ReminderManager>().onAppStart()
+        // Defer reminder check off the main thread so Room/DataStore don't initialize during cold start.
+        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+            get<ReminderManager>().onAppStart()
+        }
     }
 
     override val workManagerConfiguration: Configuration
