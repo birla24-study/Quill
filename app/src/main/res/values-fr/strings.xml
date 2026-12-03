@@ -769,14 +769,13 @@
     <string name="reminder_away_started_1">Votre marque-page vous attend là où vous l\'avez laissé. Quelques pages aujourd\'hui ?</string>
     <string name="reminder_book_quoted">« %1$s »</string>
     <string name="reminder_your_next_book">votre prochain livre</string>
-    <string name="announcement_got_it">Compris</string>
-    <string name="announcement_see_whats_new">Voir les nouveautés</string>
-    <string name="announcement_maybe_later">Plus tard</string>
-    <string name="announcement_v5_title">Nouveautés de Quill 5.0.0</string>
-    <string name="announcement_v5_message">Un accueil et une connexion repensés, un écran Apparence redessiné, des chargements plus doux, et Quill parle désormais dix langues.</string>
-    <string name="announcement_language_title">Quill parle votre langue</string>
-    <string name="announcement_language_message">Choisissez parmi dix langues à tout moment dans Paramètres › Apparence › Langue. Quill change immédiatement.</string>
-    <string name="announcement_choose_language">Choisir la langue</string>
+
+
+
+
+
+
+
     <string name="wn_5_languages_title">Quill dans votre langue</string>
     <string name="wn_5_languages_body">Quill parle désormais dix langues : anglais, espagnol, portugais, français, allemand, hindi, russe, japonais, coréen et chinois. Choisissez la vôtre dans Paramètres › Apparence › Langue, et toute l\'application change aussitôt.</string>
     <string name="wn_5_welcome_title">Un nouvel accueil</string>

@@ -761,14 +761,13 @@
     <string name="reminder_away_started_1">आपका बुकमार्क वहीं है जहाँ आपने छोड़ा था। आज कुछ पन्ने?</string>
     <string name="reminder_book_quoted">‘%1$s’</string>
     <string name="reminder_your_next_book">आपकी अगली किताब</string>
-    <string name="announcement_got_it">समझ गया</string>
-    <string name="announcement_see_whats_new">नया क्या है देखें</string>
-    <string name="announcement_maybe_later">बाद में</string>
-    <string name="announcement_v5_title">Quill 5.0.0 में नया क्या है</string>
-    <string name="announcement_v5_message">नया स्वागत और साइन-इन, नए रूप में दिखावट स्क्रीन, शांत लोडिंग, और अब Quill दस भाषाओं में बात करता है।</string>
-    <string name="announcement_language_title">Quill आपकी भाषा बोलता है</string>
-    <string name="announcement_language_message">सेटिंग्स › दिखावट › भाषा में जाकर कभी भी दस भाषाओं में से चुनें। Quill तुरंत बदल जाता है।</string>
-    <string name="announcement_choose_language">भाषा चुनें</string>
+
+
+
+
+
+
+
     <string name="wn_5_languages_title">Quill आपकी भाषा में</string>
     <string name="wn_5_languages_body">Quill अब दस भाषाएँ बोलता है: अंग्रेज़ी, स्पेनिश, पुर्तगाली, फ़्रेंच, जर्मन, हिन्दी, रूसी, जापानी, कोरियाई और चीनी। सेटिंग्स › दिखावट › भाषा में अपनी भाषा चुनें, और पूरा ऐप तुरंत बदल जाता है।</string>
     <string name="wn_5_welcome_title">नया स्वागत</string>

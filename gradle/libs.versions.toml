@@ -30,8 +30,6 @@ kotlinxCoroutinesTest = "1.10.2"
 kotlinxSerializationJson = "1.10.0"
 ktorClientCore = "3.4.2"
 ktorClientAndroid = "3.4.2"
-ktorClientContentNegotiation = "3.4.2"
-ktorSerializationKotlinxJson = "3.4.2"
 koinAndroid = "4.2.0"
 koinAndroidxCompose = "4.2.0"
 koinAndroidxWorkmanager = "4.2.0"
@@ -78,8 +76,6 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinxSerializationJson" }
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktorClientCore" }
 ktor-client-android = { module = "io.ktor:ktor-client-android", version.ref = "ktorClientAndroid" }
-ktor-client-content-negotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktorClientContentNegotiation" }
-ktor-serialization-kotlinx-json = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktorSerializationKotlinxJson" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koinAndroid" }
 koin-androidx-compose = { module = "io.insert-koin:koin-androidx-compose", version.ref = "koinAndroidxCompose" }
 koin-androidx-workmanager = { module = "io.insert-koin:koin-androidx-workmanager", version.ref = "koinAndroidxWorkmanager" }

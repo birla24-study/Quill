@@ -828,14 +828,13 @@
     <string name="reminder_away_started_1">Ваша закладка там же, где вы её оставили. Пару страниц сегодня?</string>
     <string name="reminder_book_quoted">«%1$s»</string>
     <string name="reminder_your_next_book">вашей следующей книгой</string>
-    <string name="announcement_got_it">Понятно</string>
-    <string name="announcement_see_whats_new">Что нового</string>
-    <string name="announcement_maybe_later">Может, позже</string>
-    <string name="announcement_v5_title">Что нового в Quill 5.0.0</string>
-    <string name="announcement_v5_message">Новое приветствие и вход, обновлённый экран оформления, более спокойная загрузка, а ещё Quill теперь говорит на десяти языках.</string>
-    <string name="announcement_language_title">Quill говорит на вашем языке</string>
-    <string name="announcement_language_message">Выбирайте из десяти языков в любое время: Настройки › Оформление › Язык. Quill переключится сразу.</string>
-    <string name="announcement_choose_language">Выбрать язык</string>
+
+
+
+
+
+
+
     <string name="wn_5_languages_title">Quill на вашем языке</string>
     <string name="wn_5_languages_body">Quill теперь говорит на десяти языках: английском, испанском, португальском, французском, немецком, хинди, русском, японском, корейском и китайском. Выберите свой в разделе Настройки › Оформление › Язык, и всё приложение сразу переключится.</string>
     <string name="wn_5_welcome_title">Новое приветствие</string>

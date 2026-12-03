@@ -753,14 +753,13 @@
     <string name="reminder_away_started_1">你的书签还在原处等你。今天读几页？</string>
     <string name="reminder_book_quoted">《%1$s》</string>
     <string name="reminder_your_next_book">你的下一本书</string>
-    <string name="announcement_got_it">知道了</string>
-    <string name="announcement_see_whats_new">查看新功能</string>
-    <string name="announcement_maybe_later">以后再说</string>
-    <string name="announcement_v5_title">Quill 5.0.0 新功能</string>
-    <string name="announcement_v5_message">全新的欢迎页和登录界面，重新设计的外观页面，更平和的加载效果，而且 Quill 现在支持十种语言。</string>
-    <string name="announcement_language_title">Quill 说你的语言</string>
-    <string name="announcement_language_message">随时在“设置” › “外观” › “语言”中从十种语言里选择。Quill 会立即切换。</string>
-    <string name="announcement_choose_language">选择语言</string>
+
+
+
+
+
+
+
     <string name="wn_5_languages_title">用你的语言使用 Quill</string>
     <string name="wn_5_languages_body">Quill 现在支持十种语言：英语、西班牙语、葡萄牙语、法语、德语、印地语、俄语、日语、韩语和中文。在“设置” › “外观” › “语言”中选择你的语言，整个应用会立即切换。</string>
     <string name="wn_5_welcome_title">全新的欢迎体验</string>

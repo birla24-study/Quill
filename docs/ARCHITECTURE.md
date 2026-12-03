@@ -28,7 +28,7 @@ Quill is a multi-module Android (Kotlin + Jetpack Compose) project using Gradle 
 
 | Module | Namespace | Responsibilities |
 | :--- | :--- | :--- |
-| `:app` | `com.yugentech.quill` | Application entry (`QuillApp`, `MainActivity`), Compose navigation (`AppNavHost` + feature graphs), feature ViewModels/Repositories (Library, Discover/Standard Ebooks OPDS, BookDetails, Insights, Storage, Categories, Announcements, Notifications, Settings), Koin DI wiring, WorkManager setup. |
+| `:app` | `com.yugentech.quill` | Application entry (`QuillApp`, `MainActivity`), Compose navigation (`AppNavHost` + feature graphs), feature ViewModels/Repositories (Library, Discover/Standard Ebooks OPDS, BookDetails, Insights, Storage, Categories, Notifications, Settings), Koin DI wiring, WorkManager setup. |
 | `:reader` | `com.yugentech.quill.reader` | `ReaderActivity`, Readium navigator wrapper (`ReadiumEngine`, `ReadiumFragmentHost`, `ReadiumActionMode`), `ReaderViewModel`, reader settings (`ReaderDataStore`), reading sessions, and ambient audio (`BackgroundSoundService` via Media3 ExoPlayer). |
 | `:database` | `com.yugentech.quill.database` | Room `AppDatabase` (version 5), migrations (`MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`), DAOs, Entities, `LibraryBookView`, mappers, and domain models (`Book`, `BookSource`, `Chapter`, `Category`, `UserData`). |
 | `:domain` | `com.yugentech.quill.domain` | Cross-module repository interfaces and shared models (`SettingsConfiguration`). |
@@ -56,7 +56,6 @@ Defined in [AppDatabase.kt](../database/src/main/java/com/yugentech/quill/databa
 * `theme`: Theme mode, color theme, AMOLED, font family (`ThemeService`).
 * `user`: Onboarding completion, haptics toggle (`UserDataStore`), notification/reminder config (`NotificationDataStore`).
 * `reader`: Typography, font size, margins, line height, reader theme (`ReaderDataStore`).
-* `announcements`: Seen release announcement IDs and last acknowledged version (`AnnouncementDataStore`).
 
 ---
 

@@ -65,7 +65,6 @@ import org.koin.androidx.compose.koinViewModel
 import com.yugentech.quill.R
 import androidx.compose.ui.res.stringResource
 import com.yugentech.quill.localization.AppStrings
-import com.yugentech.quill.ui.main.components.AnnouncementHost
 
 private val quillTabs = listOf(
     QuillTab.Library,
@@ -258,11 +257,6 @@ fun MainScreen(
                 message = toastMessage,
                 onDismiss = { toastMessage = null },
                 modifier = Modifier.align(Alignment.TopCenter)
-            )
-
-            // Centralized update announcements & dialogs (shown once per release)
-            AnnouncementHost(
-                onNavigateRoute = onNavigateRoute
             )
         }
     }

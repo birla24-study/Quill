@@ -753,14 +753,13 @@
     <string name="reminder_away_started_1">しおりは、はさんだところで待っています。今日は数ページだけでも？</string>
     <string name="reminder_book_quoted">『%1$s』</string>
     <string name="reminder_your_next_book">次の本</string>
-    <string name="announcement_got_it">OK</string>
-    <string name="announcement_see_whats_new">新機能を見る</string>
-    <string name="announcement_maybe_later">あとで</string>
-    <string name="announcement_v5_title">Quill 5.0.0 の新機能</string>
-    <string name="announcement_v5_message">ようこそ画面とログインを一新し、外観の画面を再デザイン。読み込みも穏やかになり、Quill は10の言語に対応しました。</string>
-    <string name="announcement_language_title">Quill があなたの言語に</string>
-    <string name="announcement_language_message">［設定］›［外観］›［言語］から、いつでも10の言語を選べます。Quill はすぐに切り替わります。</string>
-    <string name="announcement_choose_language">言語を選ぶ</string>
+
+
+
+
+
+
+
     <string name="wn_5_languages_title">あなたの言語で Quill を</string>
     <string name="wn_5_languages_body">Quill は10の言語に対応しました：英語、スペイン語、ポルトガル語、フランス語、ドイツ語、ヒンディー語、ロシア語、日本語、韓国語、中国語。［設定］›［外観］›［言語］で選ぶと、アプリ全体がすぐに切り替わります。</string>
     <string name="wn_5_welcome_title">新しいようこそ画面</string>

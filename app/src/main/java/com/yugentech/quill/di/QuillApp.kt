@@ -14,7 +14,6 @@ import com.yugentech.quill.di.modules.books.storageModule
 import com.yugentech.quill.di.modules.config.categoryModule
 import com.yugentech.quill.di.modules.config.themeModule
 import com.yugentech.quill.di.modules.config.settingsModule
-import com.yugentech.quill.di.modules.config.announcementModule
 import com.yugentech.quill.di.modules.notification.notificationModule
 import com.yugentech.quill.di.modules.core.dataStoreModule
 import com.yugentech.quill.di.modules.core.databaseModule
@@ -72,8 +71,7 @@ class QuillApp : Application(), Configuration.Provider, ImageLoaderFactory {
                 bookDetailsModule,
                 readerModule,
                 notificationModule,
-                settingsModule,
-                announcementModule
+                settingsModule
             )
         }
 

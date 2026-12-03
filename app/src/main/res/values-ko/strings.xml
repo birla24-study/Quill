@@ -753,14 +753,13 @@
     <string name="reminder_away_started_1">책갈피가 그대로 기다리고 있어요. 오늘 몇 페이지 어때요?</string>
     <string name="reminder_book_quoted">『%1$s』</string>
     <string name="reminder_your_next_book">다음 책</string>
-    <string name="announcement_got_it">확인</string>
-    <string name="announcement_see_whats_new">새로운 기능 보기</string>
-    <string name="announcement_maybe_later">나중에</string>
-    <string name="announcement_v5_title">Quill 5.0.0의 새로운 기능</string>
-    <string name="announcement_v5_message">새로워진 환영 화면과 로그인, 다시 디자인한 화면 설정, 더 차분해진 로딩, 그리고 이제 Quill은 10개 언어를 지원해요.</string>
-    <string name="announcement_language_title">Quill이 당신의 언어로</string>
-    <string name="announcement_language_message">설정 › 화면 스타일 › 언어에서 언제든 10개 언어 중에서 고를 수 있어요. Quill은 바로 전환됩니다.</string>
-    <string name="announcement_choose_language">언어 선택</string>
+
+
+
+
+
+
+
     <string name="wn_5_languages_title">내 언어로 쓰는 Quill</string>
     <string name="wn_5_languages_body">Quill이 이제 10개 언어를 지원합니다: 영어, 스페인어, 포르투갈어, 프랑스어, 독일어, 힌디어, 러시아어, 일본어, 한국어, 중국어. 설정 › 화면 스타일 › 언어에서 고르면 앱 전체가 바로 바뀌어요.</string>
     <string name="wn_5_welcome_title">새로워진 환영 화면</string>
