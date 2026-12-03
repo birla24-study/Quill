@@ -35,7 +35,7 @@ val LocalAuraBackground = staticCompositionLocalOf { AuraBackgroundState() }
  * The routes that sit on the shared aura: the onboarding (first run, and opened again from
  * Settings) and both sign-in screens.
  */
-val AuraRoutes = setOf("onboarding", "onboarding_replay", "sign_in", "sign_up")
+val AuraRoutes = setOf("onboarding", "onboarding_replay")
 
 /**
  * The app's own colours, kept while [AuraTheme] recolours the open background, so cards and

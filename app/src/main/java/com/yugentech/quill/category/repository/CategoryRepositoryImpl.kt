@@ -2,13 +2,11 @@ package com.yugentech.quill.category.repository
 
 import com.yugentech.quill.database.dao.CategoryDao
 import com.yugentech.quill.database.entity.CategoryEntity
-import com.yugentech.quill.cloud.repository.CloudSyncRepository
 import com.yugentech.theme.tokens.AppConstants.SHELF
 import kotlinx.coroutines.flow.Flow
 
 class CategoryRepositoryImpl(
-    private val categoryDao: CategoryDao,
-    private val cloudSyncRepository: CloudSyncRepository
+    private val categoryDao: CategoryDao
 ) : CategoryRepository {
 
     override fun getAllCategories(): Flow<List<CategoryEntity>> =
@@ -24,8 +22,7 @@ class CategoryRepositoryImpl(
         val systemShelf = CategoryEntity(
             name = SHELF,
             sortOrder = 99,
-            isSystem = true,
-            isSynced = true
+            isSystem = true
         )
         categoryDao.insertCategory(systemShelf)
     }
@@ -34,27 +31,21 @@ class CategoryRepositoryImpl(
         val entity = CategoryEntity(
             name = name,
             sortOrder = categoryDao.getCategoryCount(),
-            isSystem = false,
-            isSynced = false
+            isSystem = false
         )
         categoryDao.insertCategory(entity)
-        cloudSyncRepository.scheduleBackgroundSync()
     }
 
     override suspend fun updateCategory(category: CategoryEntity) {
-        categoryDao.updateCategory(category.copy(isSynced = false))
-        cloudSyncRepository.scheduleBackgroundSync()
+        categoryDao.updateCategory(category)
     }
 
     override suspend fun updateCategories(categories: List<CategoryEntity>) {
-        val unsyncedList = categories.map { it.copy(isSynced = false) }
-        categoryDao.updateCategories(unsyncedList)
-        cloudSyncRepository.scheduleBackgroundSync()
+        categoryDao.updateCategories(categories)
     }
 
 
     override suspend fun deleteCategory(category: CategoryEntity) {
         categoryDao.deleteCategory(category.name)
-        cloudSyncRepository.deleteCategoryFromCloud(category.id.toString())
     }
 }

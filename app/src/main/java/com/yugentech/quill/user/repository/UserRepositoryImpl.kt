@@ -1,30 +1,39 @@
 package com.yugentech.quill.user.repository
 
-import com.yugentech.quill.database.entity.UserEntity
-import com.yugentech.quill.domain.AuthRepository
-import com.yugentech.quill.database.model.UserData
-import com.yugentech.quill.user.service.SyncDataStore
 import com.yugentech.quill.database.dao.UserDao
-import com.yugentech.quill.user.result.UserResult
-import com.yugentech.quill.user.service.UserService
+import com.yugentech.quill.database.entity.UserEntity
+import com.yugentech.quill.database.model.UserData
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import timber.log.Timber
 
 class UserRepositoryImpl(
-    private val userDao: UserDao,
-    private val userService: UserService,
-    private val syncDataStore: SyncDataStore,
-    private val authRepository: AuthRepository
+    private val userDao: UserDao
 ) : UserRepository {
 
-    // A guest's profile stays on this phone: it's never uploaded
-    private val isGuest: Boolean
-        get() = authRepository.isGuest
+    override suspend fun getOrCreateLocalUser(): UserData {
+        userDao.getAnyUser()?.let { return it.toUserData() }
+        val defaultUser = UserData(
+            userId = UserRepository.LOCAL_USER_ID,
+            name = null,
+            email = null,
+            avatarId = (1..27).random()
+        )
+        userDao.saveUser(UserEntity.fromUserData(defaultUser))
+        return defaultUser
+    }
+
+    override suspend fun getLocalUserId(): String {
+        return getOrCreateLocalUser().userId
+    }
 
     override fun getUserFlow(userId: String): Flow<UserData?> {
         return userDao.getUserFlow(userId)
+            .map { entity -> entity?.toUserData() }
+    }
+
+    override fun getLocalUserFlow(): Flow<UserData?> {
+        return userDao.getAnyUserFlow()
             .map { entity -> entity?.toUserData() }
     }
 
@@ -40,56 +49,5 @@ class UserRepositoryImpl(
 
     override suspend fun getUser(userId: String): UserData? {
         return userDao.getUser(userId)?.toUserData()
-    }
-
-    override suspend fun syncUser(userData: UserData): UserResult<Unit> {
-        if (isGuest) return UserResult.Success(Unit)
-        return userService.uploadUser(userData)
-    }
-
-    override suspend fun fetchUserOnce(userId: String): UserResult<Unit> {
-        // A guest has no cloud profile: the one on this phone, or none yet (then it's created)
-        if (isGuest) {
-            return if (userDao.getUser(userId) != null) UserResult.Success(Unit)
-            else UserResult.Error("No guest profile on this device yet")
-        }
-        return try {
-            val alreadyFetched = syncDataStore.isUserFetchDone.first()
-
-            if (alreadyFetched) {
-                val localUser = userDao.getUser(userId)
-                if (localUser != null) {
-                    return UserResult.Success(Unit)
-                }
-                // Sync flag is set but local DB is empty — stale flag from a DB wipe.
-                // Reset it so we fall through to a fresh Firestore fetch.
-                Timber.w("Sync flag set but local user missing; re-fetching from cloud")
-                syncDataStore.setUserFetchDone(false)
-            }
-
-            when (val result = userService.fetchUser(userId)) {
-                is UserResult.Success -> {
-                    val userData = result.data
-
-                    val entity = UserEntity.fromUserData(userData)
-                    userDao.saveUser(entity)
-
-                    syncDataStore.setUserFetchDone(true)
-                    UserResult.Success(Unit)
-                }
-
-                is UserResult.Error -> {
-                    Timber.w("Failed to fetch user from cloud: ${result.message}")
-                    result
-                }
-
-                is UserResult.Loading -> {
-                    UserResult.Loading
-                }
-            }
-        } catch (e: Exception) {
-            Timber.e(e, "Exception during user fetch")
-            UserResult.Error(e.message ?: "Failed to fetch user")
-        }
     }
 }

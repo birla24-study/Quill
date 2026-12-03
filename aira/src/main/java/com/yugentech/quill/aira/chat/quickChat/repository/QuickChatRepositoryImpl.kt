@@ -2,7 +2,6 @@ package com.yugentech.quill.aira.chat.quickChat.repository
 
 import android.content.Context
 import android.util.Base64
-import com.google.firebase.functions.FirebaseFunctionsException
 import com.yugentech.quill.aira.chat.quickChat.model.QuickChatPayload
 import com.yugentech.quill.aira.chat.quickChat.model.QuickChatType
 import com.yugentech.quill.aira.chat.quickChat.prompt.QuickPrompt
@@ -249,12 +248,6 @@ class QuickChatRepositoryImpl(
                         AiraErrors.isContentBlocked(e) -> AiraStrings.get(R.string.airachat_blocked)
                         e.message?.contains("resource-exhausted") == true ->
                             AiraStrings.get(R.string.airachat_limit)
-                        // A clean model decline (nothing visual in the passage) rather than a
-                        // technical failure -- the function already puts a friendly, specific
-                        // message here, so just pass it through instead of the generic fallback.
-                        (e as? FirebaseFunctionsException)?.code ==
-                            FirebaseFunctionsException.Code.FAILED_PRECONDITION ->
-                            e.message ?: AiraStrings.get(R.string.airachat_image_no_detail)
                         else -> AiraStrings.get(R.string.airachat_image_error)
                     }
                     emit(AiraResponse.Error(errorMsg))

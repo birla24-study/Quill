@@ -1,6 +1,5 @@
 package com.yugentech.quill.aira.util
 
-import com.google.firebase.functions.FirebaseFunctionsException
 import timber.log.Timber
 
 /**
@@ -12,11 +11,7 @@ object AiraLog {
 
     fun w(message: String) = Timber.tag(TAG).w(message)
 
-    /** A failure, with the Cloud Function's error code and details when the call was what failed. */
     fun failure(where: String, e: Throwable) {
-        val functionError = (e as? FirebaseFunctionsException)?.let {
-            " [function code=${it.code} details=${it.details}]"
-        }.orEmpty()
-        Timber.tag(TAG).e(e, "$where failed: ${e.javaClass.simpleName}: ${e.message}$functionError")
+        Timber.tag(TAG).e(e, "$where failed: ${e.javaClass.simpleName}: ${e.message}")
     }
 }

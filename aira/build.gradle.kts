@@ -42,7 +42,6 @@ dependencies {
     implementation(project(":domain"))
 
     implementation(libs.androidx.work.runtime.ktx)
-    implementation(libs.firebase.functions.ktx)
     implementation(libs.onnxruntime.android)
     implementation(libs.readium.shared)
     implementation(libs.readium.streamer)

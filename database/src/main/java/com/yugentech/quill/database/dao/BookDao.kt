@@ -31,12 +31,6 @@ interface BookDao {
     @Query("SELECT COUNT(*) FROM books WHERE progressPercent >= 0.9")
     fun getFinishedBooksCountFlow(): Flow<Int>
 
-    @Query("SELECT * FROM books WHERE isSynced = 0")
-    suspend fun getUnsyncedBooks(): List<BookEntity>
-
-    @Query("UPDATE books SET isSynced = 1 WHERE isSynced = 0")
-    suspend fun markAllBooksAsSynced()
-
     @Query("DELETE FROM books")
     suspend fun deleteAllBooks()
 
@@ -49,7 +43,7 @@ interface BookDao {
     @Query("SELECT * FROM library_view WHERE lastReadTime > 0 ORDER BY lastReadTime DESC LIMIT 1")
     fun getLastReadBook(): Flow<LibraryBookView?>
 
-    @Query("UPDATE books SET lastReadTime = 0, isSynced = 0 WHERE id = :bookId")
+    @Query("UPDATE books SET lastReadTime = 0 WHERE id = :bookId")
     suspend fun removeFromRecent(bookId: String)
 
     @Query("SELECT * FROM library_view WHERE lastReadTime > 0 ORDER BY lastReadTime DESC")
@@ -96,10 +90,10 @@ interface BookDao {
         source: BookSource = BookSource.USER_IMPORTED
     ): BookEntity?
 
-    @Query("UPDATE books SET isFavorite = :isFavorite, isSynced = 0 WHERE id = :bookId")
+    @Query("UPDATE books SET isFavorite = :isFavorite WHERE id = :bookId")
     suspend fun updateFavorite(bookId: String, isFavorite: Boolean)
 
-    @Query("UPDATE books SET userCategory = :category, isSynced = 0 WHERE id = :bookId")
+    @Query("UPDATE books SET userCategory = :category WHERE id = :bookId")
     suspend fun updateCategory(bookId: String, category: String)
 
     @Query("UPDATE books SET downloadStatus = :status, downloadError = :error WHERE id = :bookId")
@@ -108,7 +102,7 @@ interface BookDao {
     @Query("UPDATE books SET spoilerLockEnabled = :enabled WHERE id = :bookId")
     suspend fun updateSpoilerLock(bookId: String, enabled: Boolean)
 
-    @Query("UPDATE books SET progressPercent = :progress, lastChapterTitle = :chapterTitle, lastChapterIndex = :chapterIndex, lastLocatorJson = :locatorJson, lastReadTime = :readTime, isSynced = 0 WHERE id = :bookId")
+    @Query("UPDATE books SET progressPercent = :progress, lastChapterTitle = :chapterTitle, lastChapterIndex = :chapterIndex, lastLocatorJson = :locatorJson, lastReadTime = :readTime WHERE id = :bookId")
     suspend fun updateReadingProgress(
         bookId: String,
         progress: Float,
@@ -126,8 +120,7 @@ interface BookDao {
             lastChapterIndex = 0, 
             lastScrollPosition = 0, 
             lastLocatorJson = NULL, 
-            lastReadTime = 0,
-            isSynced = 0 
+            lastReadTime = 0
         WHERE id = :bookId
     """
     )

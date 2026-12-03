@@ -16,7 +16,12 @@ interface UserDao {
     @Query("SELECT * FROM users WHERE userId = :userId")
     fun getUserFlow(userId: String): Flow<UserEntity?>
 
-    // Removes a user profile (a guest's, when they leave guest mode)
+    @Query("SELECT * FROM users LIMIT 1")
+    suspend fun getAnyUser(): UserEntity?
+
+    @Query("SELECT * FROM users LIMIT 1")
+    fun getAnyUserFlow(): Flow<UserEntity?>
+
     @Query("DELETE FROM users WHERE userId = :userId")
     suspend fun deleteUser(userId: String)
 }

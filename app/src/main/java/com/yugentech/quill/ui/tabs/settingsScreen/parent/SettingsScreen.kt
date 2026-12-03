@@ -62,7 +62,6 @@ import com.yugentech.quill.ui.common.components.SettingsListItem
 import com.yugentech.quill.ui.tabs.settingsScreen.components.SettingsSwitchItem
 import com.yugentech.quill.ui.tabs.settingsScreen.components.dialogs.AlarmPermissionDialog
 import com.yugentech.quill.ui.tabs.settingsScreen.components.dialogs.BackupResultDialog
-import com.yugentech.quill.ui.tabs.settingsScreen.components.dialogs.ExitGuestDialog
 import com.yugentech.quill.ui.tabs.settingsScreen.components.dialogs.TimerPickerDialog
 import com.yugentech.quill.notification.viewmodel.NotificationViewModel
 import com.yugentech.quill.ui.tabs.settingsScreen.viewmodel.SettingsViewModel
@@ -82,7 +81,6 @@ fun SettingsScreen(
     userData: UserData,
     streakCount: Int,
     isIndexingActive: Boolean,
-    onSignOut: () -> Unit,
     onExit: () -> Unit,
     onUpdateName: (String) -> Unit,
     onUpdateAvatar: (Int) -> Unit,
@@ -92,14 +90,11 @@ fun SettingsScreen(
     onManageCategories: () -> Unit,
     onManageStorage: () -> Unit,
     onAboutAira: () -> Unit,
-    onSubscriptions: () -> Unit,
     onViewIndexingQueue: () -> Unit,
     onWhatsNew: () -> Unit,
     onMoreApps: () -> Unit,
     onReplayOnboarding: () -> Unit,
     onLanguage: () -> Unit,
-    isGuest: Boolean = false,
-    onExitGuest: () -> Unit = {},
     notificationViewModel: NotificationViewModel = koinViewModel(),
     settingsViewModel: SettingsViewModel = koinViewModel(),
     guestBackupViewModel: GuestBackupViewModel = koinViewModel()
@@ -135,27 +130,10 @@ fun SettingsScreen(
     // A guest's backup file: saved where they choose, and read back from any file they pick
     // (file managers don't all call .json files JSON, hence the wider list)
     val backupState by guestBackupViewModel.state.collectAsStateWithLifecycle()
-    // Set by "Export and exit" in the exit-guest dialog: once the file is saved, guest mode ends.
-    // Cancelling the save or a failed export keeps them in guest mode. Plain remember, not
-    // rememberSaveable: the tabs restore saved state, so leaving Settings mid-export would bring
-    // this back later and sign them out by surprise. Dropping it there just shows "Backup saved".
-    var exitAfterExport by remember { mutableStateOf(false) }
     val exportLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.CreateDocument("application/json")
     ) { uri ->
-        if (uri != null) guestBackupViewModel.export(uri) else exitAfterExport = false
-    }
-    LaunchedEffect(backupState.result, exitAfterExport) {
-        if (!exitAfterExport) return@LaunchedEffect
-        when (backupState.result) {
-            GuestBackupViewModel.Result.Exported -> {
-                exitAfterExport = false
-                guestBackupViewModel.dismissResult()
-                onExitGuest()
-            }
-            GuestBackupViewModel.Result.ExportFailed -> exitAfterExport = false
-            else -> {}
-        }
+        uri?.let(guestBackupViewModel::export)
     }
     val importLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
@@ -167,11 +145,8 @@ fun SettingsScreen(
     fun launchImport() {
         importLauncher.launch(arrayOf("application/json", "text/plain", "application/octet-stream"))
     }
-    var showExitGuestDialog by remember { mutableStateOf(false) }
 
-    // A guest has no name until they pick one, so they're shown as "Guest"
-    val guestName = stringResource(R.string.guest_name)
-    val shownUser = if (isGuest && userData.name.isNullOrBlank()) userData.copy(name = guestName) else userData
+    val shownUser = userData
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val listState = rememberLazyListState()
@@ -238,41 +213,24 @@ fun SettingsScreen(
             }
 
             // AI section
-            // Aira needs an account, so a guest has one row: Meet Aira, which opens her introduction
-            // in place of the subscription screen and says what an account brings
-            val aiItemCount = when {
-                isGuest -> 1
-                isIndexingActive -> 3
-                else -> 2
-            }
+            val aiItemCount = if (isIndexingActive) 2 else 1
             item { SectionHeader(icon = Icons.Default.AutoAwesome, title = stringResource(R.string.more_section_ai)) }
-            if (!isGuest) {
-                item {
-                    SettingsListItem(
-                        title = stringResource(R.string.more_meet_aira),
-                        subtitle = stringResource(R.string.more_meet_aira_subtitle),
-                        index = 0,
-                        totalCount = aiItemCount,
-                        onClick = onAboutAira,
-                    )
-                }
-            }
             item {
                 SettingsListItem(
-                    title = stringResource(if (isGuest) R.string.more_meet_aira else R.string.more_subscriptions),
-                    subtitle = stringResource(if (isGuest) R.string.more_meet_aira_subtitle else R.string.more_subscriptions_subtitle),
-                    index = if (isGuest) 0 else 1,
+                    title = stringResource(R.string.more_meet_aira),
+                    subtitle = stringResource(R.string.more_meet_aira_subtitle),
+                    index = 0,
                     totalCount = aiItemCount,
-                    onClick = onSubscriptions,
+                    onClick = onAboutAira,
                 )
             }
-            if (isIndexingActive && !isGuest) {
+            if (isIndexingActive) {
                 item(key = "indexing_queue") {
                     SettingsListItem(
                         modifier = Modifier.animateItem(),
                         title = stringResource(R.string.more_indexing),
                         subtitle = stringResource(R.string.more_indexing_subtitle),
-                        index = 2,
+                        index = 1,
                         totalCount = aiItemCount,
                         onClick = onViewIndexingQueue,
                     )
@@ -459,7 +417,7 @@ fun SettingsScreen(
             item {
                 SettingsListItem(
                     title = stringResource(R.string.guest_export_title),
-                    subtitle = stringResource(if (isGuest) R.string.guest_export_subtitle else R.string.account_export_subtitle),
+                    subtitle = stringResource(R.string.guest_export_subtitle),
                     index = 0,
                     totalCount = 2,
                     onClick = { if (!backupState.busy) launchExport() },
@@ -468,7 +426,7 @@ fun SettingsScreen(
             item {
                 SettingsListItem(
                     title = stringResource(R.string.guest_import_title),
-                    subtitle = stringResource(if (isGuest) R.string.guest_import_subtitle else R.string.account_import_subtitle),
+                    subtitle = stringResource(R.string.guest_import_subtitle),
                     index = 1,
                     totalCount = 2,
                     onClick = { if (!backupState.busy) launchImport() },
@@ -482,18 +440,8 @@ fun SettingsScreen(
                     title = stringResource(R.string.more_exit),
                     subtitle = stringResource(R.string.more_exit_subtitle),
                     index = 0,
-                    totalCount = 2,
+                    totalCount = 1,
                     onClick = onExit,
-                )
-            }
-            // For a guest, signing out becomes leaving guest mode, which says what it costs
-            item {
-                SettingsListItem(
-                    title = stringResource(if (isGuest) R.string.guest_exit_title else R.string.more_sign_out),
-                    subtitle = stringResource(if (isGuest) R.string.guest_exit_subtitle else R.string.more_sign_out_subtitle),
-                    index = 1,
-                    totalCount = 2,
-                    onClick = { if (isGuest) showExitGuestDialog = true else onSignOut() },
                 )
             }
         }
@@ -531,25 +479,7 @@ fun SettingsScreen(
         )
     }
 
-    if (showExitGuestDialog) {
-        ExitGuestDialog(
-            onConfirm = {
-                showExitGuestDialog = false
-                onExitGuest()
-            },
-            onExportAndExit = {
-                showExitGuestDialog = false
-                if (!backupState.busy) {
-                    exitAfterExport = true
-                    launchExport()
-                }
-            },
-            onDismiss = { showExitGuestDialog = false }
-        )
-    }
-
-    // After "Export and exit" a successful save leads straight out, so no "Backup saved" first
-    backupState.result?.takeUnless { exitAfterExport && it == GuestBackupViewModel.Result.Exported }?.let { result ->
+    backupState.result?.let { result ->
         val dismiss = { guestBackupViewModel.dismissResult() }
         when (result) {
             GuestBackupViewModel.Result.Exported -> BackupResultDialog(

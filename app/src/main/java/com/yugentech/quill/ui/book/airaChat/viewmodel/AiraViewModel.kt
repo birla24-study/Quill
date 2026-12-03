@@ -13,9 +13,6 @@ import com.yugentech.quill.aira.rag.BookEmbeddingWorker
 import com.yugentech.quill.aira.response.AiraResponse
 import com.yugentech.quill.aira.util.AiraLog
 import kotlinx.coroutines.CancellationException
-import com.yugentech.quill.domain.AuthRepository
-import com.yugentech.quill.domain.BillingRepository
-import com.yugentech.quill.domain.QuotaRepository
 import com.yugentech.theme.tokens.AppConstants.EMPTY
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -34,10 +31,7 @@ class AiraViewModel(
     val bookId: String,
     private val airaChatRepository: AiraChatRepository,
     private val bookRepository: BookDetailsRepository,
-    private val quotaRepository: QuotaRepository,
-    private val authRepository: AuthRepository,
-    private val workManager: WorkManager,
-    private val billingRepository: BillingRepository
+    private val workManager: WorkManager
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(AiraUiState())
@@ -46,21 +40,9 @@ class AiraViewModel(
     private var isCurrentlyStreaming = false
     private var generationJob: Job? = null
 
-    private val currentUserId: String? get() = authRepository.currentUser
-
     init {
-        observeQuota()
-        observeBilling()
         observeBookAndIndexing()
         observeChatHistory()
-    }
-
-    private fun observeBilling() {
-        viewModelScope.launch {
-            billingRepository.isPro.collectLatest { proStatus ->
-                _uiState.update { it.copy(isPro = proStatus) }
-            }
-        }
     }
 
     private fun observeBookAndIndexing() {
@@ -145,11 +127,6 @@ class AiraViewModel(
     fun ask(question: String) {
         if (question.isBlank() || _uiState.value.isLoading) return
 
-        if (!_uiState.value.canSendQuery) {
-            _uiState.update { it.copy(showPaywall = true) }
-            return
-        }
-
         val userMessage = AiraMessage(AiraMessage.Role.USER, question.trim())
         val initialAiraMessage = AiraMessage(AiraMessage.Role.AIRA, "")
 
@@ -164,18 +141,8 @@ class AiraViewModel(
         }
 
         generationJob = viewModelScope.launch {
-            var hasConsumedQuota = false
-
             try {
                 airaChatRepository.ask(bookId = bookId, query = question).collect { response ->
-
-                    if (!hasConsumedQuota && response is AiraResponse.Success) {
-                        hasConsumedQuota = true
-                        currentUserId?.let { uid ->
-                            viewModelScope.launch { quotaRepository.consumeQuery(uid) }
-                        }
-                    }
-
                     handleStreamResponse(response)
                 }
             } catch (e: Exception) {
@@ -223,27 +190,6 @@ class AiraViewModel(
             airaUiState.copy(
                 error = null
             )
-        }
-    }
-
-    private fun observeQuota() {
-        viewModelScope.launch {
-            quotaRepository.canSendQuery.collectLatest { canSend ->
-                _uiState.update { airaUiState ->
-                    airaUiState.copy(
-                        canSendQuery = canSend
-                    )
-                }
-            }
-        }
-        viewModelScope.launch {
-            quotaRepository.remainingQueries.collectLatest { remaining ->
-                _uiState.update { airaUiState ->
-                    airaUiState.copy(
-                        remainingQueries = remaining
-                    )
-                }
-            }
         }
     }
 

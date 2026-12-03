@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
     Keeps app data out of Google cloud backups and device-to-device transfers
-    (Android 12+). Signed-in data syncs through the account; guests carry
-    their data with a backup file.
+    (Android 12+). Local library data can be exported/imported via JSON backup.
 -->
 <data-extraction-rules>
     <cloud-backup>

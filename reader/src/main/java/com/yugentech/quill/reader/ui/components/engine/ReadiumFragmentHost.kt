@@ -27,7 +27,6 @@ fun ReadiumFragmentHost(
     initialLocation: Locator?,
     preferences: EpubPreferences,
     onTap: () -> Unit,
-    isPro: Boolean = false,
     isAiraReady: Boolean = false,
     onAskAira: (selectedText: String, locator: Locator?) -> Unit = { _, _ -> },
     onHighlightRequest: (Locator) -> Unit = {},
@@ -47,7 +46,6 @@ fun ReadiumFragmentHost(
     val currentOnSelectionEnded by rememberUpdatedState(onSelectionEnded)
     val currentOnSelectionChanged by rememberUpdatedState(onSelectionChanged)
     val currentOnClearSelection by rememberUpdatedState(onClearSelection)
-    val currentIsPro by rememberUpdatedState(isPro)
     val currentIsAiraReady by rememberUpdatedState(isAiraReady)
 
     androidx.compose.runtime.key(fragmentTag) {
@@ -58,7 +56,6 @@ fun ReadiumFragmentHost(
                     container.id = View.generateViewId()
                     clipToPadding = false
                     fitsSystemWindows = false
-                    this.isPro = currentIsPro
                     this.isAiraReady = currentIsAiraReady
                     this.onSelectionChanged = currentOnSelectionChanged
                     this.scrollMode = preferences.scroll == true
@@ -87,7 +84,6 @@ fun ReadiumFragmentHost(
                 }
             },
             update = { view ->
-                view.isPro = currentIsPro
                 view.isAiraReady = currentIsAiraReady
                 view.scrollMode = preferences.scroll == true
                 view.onAskAira = currentOnAskAira

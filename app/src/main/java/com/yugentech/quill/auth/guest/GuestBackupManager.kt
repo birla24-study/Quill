@@ -182,8 +182,7 @@ class GuestBackupManager(
             added += CategoryEntity(
                 name = name,
                 sortOrder = nextOrder++,
-                isSystem = false,
-                isSynced = false
+                isSystem = false
             )
             names += name
         }
@@ -251,9 +250,7 @@ class GuestBackupManager(
             lastChapterIndex = optInt("lastChapterIndex", 0).coerceAtLeast(0),
             lastLocatorJson = optText("lastLocatorJson", MAX_LONG_TEXT),
             lastReadTime = optLong("lastReadTime", 0L).takeIf { it in 0..(now + DAY_MS) } ?: 0L,
-            spoilerLockEnabled = optBoolean("spoilerLockEnabled", true),
-            // Unsynced, so a signed-in import uploads it (a guest's never leaves the phone)
-            isSynced = false
+            spoilerLockEnabled = optBoolean("spoilerLockEnabled", true)
         )
     }
 

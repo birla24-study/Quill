@@ -16,8 +16,7 @@ val bookDetailsModule = module {
             categoryDao = get(),
             bookDao = get(),
             indexingStateDao = get(),
-            workManager = get(),
-            cloudSyncRepository = get()
+            workManager = get()
         )
     }
 
@@ -26,10 +25,7 @@ val bookDetailsModule = module {
             bookId = params.get(),
             airaChatRepository = get(),
             bookRepository = get(),
-            quotaRepository = get(),
-            authRepository = get(),
-            workManager = get(),
-            billingRepository = get()
+            workManager = get()
         )
     }
 

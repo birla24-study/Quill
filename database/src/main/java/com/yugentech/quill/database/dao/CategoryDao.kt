@@ -12,12 +12,6 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 abstract class CategoryDao {
 
-    @Query("SELECT * FROM user_categories WHERE isSynced = 0")
-    abstract suspend fun getUnsyncedCategories(): List<CategoryEntity>
-
-    @Query("UPDATE user_categories SET isSynced = 1 WHERE isSynced = 0")
-    abstract suspend fun markAllAsSynced()
-
     @Query("SELECT * FROM user_categories ORDER BY sortOrder ASC")
     abstract fun getAllCategories(): Flow<List<CategoryEntity>>
 

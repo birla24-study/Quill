@@ -150,31 +150,16 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.duration(): Int {
     val to = section(targetState)
     return when {
         replayHop() -> DURATION_MS
-        from == Section.AUTH && to == Section.AUTH -> AUTH_DURATION_MS
         from == Section.ONBOARDING && to == Section.APP -> ONBOARDING_DONE_MS
-        from == Section.ONBOARDING && to == Section.AUTH -> AUTH_ONBOARDING_MS
-        from == Section.AUTH && to == Section.ONBOARDING -> AUTH_ONBOARDING_MS
-        from == Section.AUTH && to == Section.APP -> AUTH_ONBOARDING_MS
         else -> DURATION_MS
     }
 }
 
-/**
- * Shared axis Y for the steps of the first-run journey: 1 moving on (onboarding to the auth
- * screens, and from either into the app, so the library rises in just as sign-in does rather
- * than zooming), -1 back from the auth screens to onboarding, null for any other move.
- */
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.verticalDirection(): Int? {
     if (replayHop()) return null
     val from = section(initialState)
     val to = section(targetState)
-    return when {
-        from == Section.ONBOARDING && to == Section.AUTH -> 1
-        from == Section.AUTH && to == Section.ONBOARDING -> -1
-        from == Section.ONBOARDING && to == Section.APP -> 1
-        from == Section.AUTH && to == Section.APP -> 1
-        else -> null
-    }
+    return if (from == Section.ONBOARDING && to == Section.APP) 1 else null
 }
 
 /**
@@ -188,14 +173,13 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.replayHop(): Boole
         (targetState.destination.route == replay && section(initialState) == Section.APP)
 }
 
-/** Sign-in, onboarding and the app are separate sections; moving between them fades through. */
+/** Onboarding and the app are separate sections; moving between them fades through. */
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.switchesSection(): Boolean =
     section(initialState) != section(targetState)
 
-private enum class Section { AUTH, ONBOARDING, APP }
+private enum class Section { ONBOARDING, APP }
 
 private fun section(entry: NavBackStackEntry): Section = when (entry.destination.route) {
-    AppScreen.SignIn.route, AppScreen.SignUp.route -> Section.AUTH
     AppScreen.Onboarding.route, AppScreen.OnboardingReplay.route -> Section.ONBOARDING
     else -> Section.APP
 }

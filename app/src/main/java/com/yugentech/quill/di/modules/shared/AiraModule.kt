@@ -45,14 +45,14 @@ val airaModule = module {
 
 
     // Intent detection
-    single { IntentDetectionService(functions = get()) }
+    single { IntentDetectionService() }
     single { IntentDetectionRepository(detectionService = get()) }
 
     // Services
-    single { GeneralChatService(functions = get()) }
-    single { BookChatService(functions = get()) }
-    single { QuickChatService(functions = get()) }
-    single { VisualizeService(functions = get()) }
+    single { GeneralChatService() }
+    single { BookChatService() }
+    single { QuickChatService() }
+    single { VisualizeService() }
 
     // Repositories
     single<BookChatRepository> { 
@@ -90,7 +90,6 @@ val airaModule = module {
             bookChatRepository = get(),
             bookDao = get(),
             airaMessageDao = get(),
-            authRepository = get(),
             userDao = get()
         )
     }

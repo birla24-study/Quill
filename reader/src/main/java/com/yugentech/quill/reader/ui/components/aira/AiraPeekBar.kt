@@ -66,7 +66,6 @@ import com.yugentech.quill.reader.ui.components.aira.components.AiraPeekHeader
 import com.yugentech.quill.reader.ui.components.aira.components.InputBar
 import com.yugentech.quill.reader.ui.components.aira.components.PeekDragHandle
 import com.yugentech.quill.reader.ui.components.aira.components.PeekResponseArea
-import com.yugentech.quill.reader.ui.components.aira.components.QuotaLimitBar
 import com.yugentech.quill.reader.ui.components.aira.components.resolveChips
 import com.yugentech.theme.tokens.dimensions.AppAnimations
 import org.readium.r2.shared.publication.Locator
@@ -119,8 +118,6 @@ fun AiraPeekBar(
         resolveChips(shownSelectedText, shownChapterIndex, shownSelectedTextLocator)
     }
 
-    var enforceLimitUi by remember { mutableStateOf(!shownUiState.canSendQuery) }
-
     // null = automatic, content-driven height. Once the user drags the handle, this becomes
     // an explicit override for the reply on screen. It's cleared when the next question is
     // sent (below) and when the bar closes, so a short answer after a long, hand-resized one
@@ -150,10 +147,6 @@ fun AiraPeekBar(
 
     val visibleState = remember { MutableTransitionState(isVisible) }
     visibleState.targetState = isVisible
-
-    LaunchedEffect(isVisible) {
-        if (isVisible) enforceLimitUi = !shownUiState.canSendQuery
-    }
 
     // Reset only once the exit slide has fully finished -- clearing manualHeightPx while still
     // sliding out would snap a hand-resized sheet back to its automatic height mid-animation.
@@ -223,10 +216,6 @@ fun AiraPeekBar(
 
     fun send(text: String) {
         if (text.isBlank()) return
-        if (!shownUiState.canSendQuery) {
-            enforceLimitUi = true
-            return
-        }
         if (shownSelectedText != null) {
             onQuickAction(QuickPrompt.CustomQuestion(shownSelectedText, text))
         } else {
@@ -269,7 +258,6 @@ fun AiraPeekBar(
                     // offset from whatever was previously showing.
                     val contentKind = when {
                         shownUiState.isLoading -> 0
-                        enforceLimitUi -> 1
                         shownUiState.error != null -> 2
                         shownUiState.response != null -> 3
                         else -> 4
@@ -380,7 +368,7 @@ fun AiraPeekBar(
                                 ) {
                                     PeekResponseArea(
                                         airaUiState = shownUiState,
-                                        showLimitReached = enforceLimitUi,
+                                        showLimitReached = false,
                                         selectedText = shownSelectedText,
                                         activeChips = activeChips,
                                         startRevealed = shownUiState.response != null &&
@@ -388,14 +376,10 @@ fun AiraPeekBar(
                                         onResponseRevealed = { lastRevealedResponse = it },
                                         onChipClick = { intent ->
                                             haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                            if (!shownUiState.canSendQuery) {
-                                                enforceLimitUi = true
-                                            } else {
-                                                onQuickAction(intent)
-                                                inputText = ""
-                                                focusManager.clearFocus()
-                                                onClearSelection()
-                                            }
+                                            onQuickAction(intent)
+                                            inputText = ""
+                                            focusManager.clearFocus()
+                                            onClearSelection()
                                         }
                                     )
                                 }
@@ -515,46 +499,32 @@ fun AiraPeekBar(
                                 }
                             }
 
-                            AnimatedContent(
-                                modifier = Modifier.onSizeChanged { inputRowHeightPx = it.height.toFloat() },
-                                targetState = enforceLimitUi,
-                                transitionSpec = { fadeThrough() },
-                                label = "InputBarSwap"
-                            ) { isLimitReached ->
-                                if (!isLimitReached) {
-                                    // The pill sits above the nav bar; the limit bar instead
-                                    // takes the inset as its own padding and fills to the edge.
-                                    Box(
-                                        modifier = Modifier
-                                            .fillMaxWidth()
-                                            .windowInsetsPadding(WindowInsets.navigationBars)
-                                            .padding(bottom = INPUT_BOTTOM_GAP)
-                                    ) {
-                                        InputBar(
-                                            inputText = inputText,
-                                            onInputChange = { inputText = it },
-                                            airaUiState = shownUiState,
-                                            canSend = canSend,
-                                            buttonContainerColor = buttonContainerColor,
-                                            buttonContentColor = buttonContentColor,
-                                            horizontalPadding = horizontalPadding,
-                                            focusRequester = focusRequester,
-                                            onFocusChanged = { isFocused = it },
-                                            onSend = {
-                                                haptic.performHapticFeedback(HapticFeedbackType.Confirm)
-                                                send(it)
-                                            },
-                                            onStop = {
-                                                haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                                onStop()
-                                            }
-                                        )
+                            Box(
+                                modifier = Modifier
+                                    .onSizeChanged { inputRowHeightPx = it.height.toFloat() }
+                                    .fillMaxWidth()
+                                    .windowInsetsPadding(WindowInsets.navigationBars)
+                                    .padding(bottom = INPUT_BOTTOM_GAP)
+                            ) {
+                                InputBar(
+                                    inputText = inputText,
+                                    onInputChange = { inputText = it },
+                                    airaUiState = shownUiState,
+                                    canSend = canSend,
+                                    buttonContainerColor = buttonContainerColor,
+                                    buttonContentColor = buttonContentColor,
+                                    horizontalPadding = horizontalPadding,
+                                    focusRequester = focusRequester,
+                                    onFocusChanged = { isFocused = it },
+                                    onSend = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.Confirm)
+                                        send(it)
+                                    },
+                                    onStop = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                                        onStop()
                                     }
-                                } else {
-                                    QuotaLimitBar(
-                                        isPro = shownUiState.isPro
-                                    )
-                                }
+                                )
                             }
                         }
                     }

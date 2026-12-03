@@ -20,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.Public
-import androidx.compose.material.icons.filled.ShoppingBag
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -48,8 +47,6 @@ import androidx.compose.ui.res.stringResource
 @Composable
 fun DonationDialog(
     onDismiss: () -> Unit,
-    onCoffeeClick: () -> Unit,
-    onLunchClick: () -> Unit,
     onWebClick: () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
@@ -119,18 +116,6 @@ fun DonationDialog(
                     verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.sm),
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    PaymentOptionButton(
-                        text = stringResource(R.string.donate_coffee),
-                        icon = Icons.Default.Coffee,
-                        onClick = onCoffeeClick
-                    )
-
-                    PaymentOptionButton(
-                        text = stringResource(R.string.donate_lunch),
-                        icon = Icons.Default.ShoppingBag,
-                        onClick = onLunchClick
-                    )
-
                     PaymentOptionButton(
                         text = stringResource(R.string.donate_kofi),
                         icon = Icons.Default.Public,

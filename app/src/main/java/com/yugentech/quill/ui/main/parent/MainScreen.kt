@@ -46,7 +46,6 @@ import com.yugentech.quill.database.model.UserData
 import com.yugentech.quill.library.viewmodel.LibraryViewModel
 import com.yugentech.quill.ui.main.components.BottomBar
 import com.yugentech.quill.ui.main.components.ExitConfirmationDialog
-import com.yugentech.quill.ui.main.components.LogoutConfirmationDialog
 import com.yugentech.quill.ui.main.components.QuillTab
 import com.yugentech.quill.ui.common.components.ResumeFab
 import com.yugentech.quill.ui.common.components.ToastMessage
@@ -91,29 +90,20 @@ fun MainScreen(
     onAiraSettings: () -> Unit = {},
     onViewInsights: () -> Unit = {},
     onExitApp: () -> Unit = {},
-    onSignOut: () -> Unit = {},
     libraryViewModel: LibraryViewModel,
     userViewModel: UserViewModel = koinViewModel(),
     importViewModel: ImportViewModel = koinViewModel(),
     // Shared with the Discover tab (the same screen scope), so its Subjects button knows them
     discoverViewModel: DiscoverViewModel = koinViewModel(),
-    onSubscriptions: () -> Unit,
     onViewIndexingQueue: () -> Unit,
     onWhatsNew: () -> Unit,
     onMoreApps: () -> Unit,
     onReplayOnboarding: () -> Unit,
     onLanguage: () -> Unit,
     onNavigateRoute: (String) -> Unit,
-    // The signed-in account's ID or the local guest's
-    userId: String,
-    isGuest: Boolean = false,
     indexingViewModel: IndexingViewModel = koinViewModel()
 ) {
     val haptic = LocalHapticFeedback.current
-
-    LaunchedEffect(userId) {
-        if (userId.isNotEmpty()) userViewModel.loadUser(userId)
-    }
 
     val context = LocalContext.current
     var toastMessage by remember { mutableStateOf<String?>(null) }
@@ -156,7 +146,6 @@ fun MainScreen(
     var scrollLibraryToBottom by remember { mutableStateOf(false) }
     var isScrollingDown by remember { mutableStateOf(false) }
     var showExitDialog by remember { mutableStateOf(false) }
-    var showSignOutDialog by remember { mutableStateOf(false) }
 
     var isLibraryEmpty by remember { mutableStateOf(false) }
     var showFilePickerSheet by remember { mutableStateOf(false) }
@@ -282,8 +271,6 @@ fun MainScreen(
                             onManageCategories = onManageCategories,
                             onManageStorage = onManageStorage,
                             onAboutAira = onAiraSettings,
-                            onSignOut = { showSignOutDialog = true },
-                            onSubscriptions = onSubscriptions,
                             onExit = { showExitDialog = true },
                             isIndexingActive = isIndexingActive,
                             onViewIndexingQueue = onViewIndexingQueue,
@@ -291,9 +278,6 @@ fun MainScreen(
                             onMoreApps = onMoreApps,
                             onReplayOnboarding = onReplayOnboarding,
                             onLanguage = onLanguage,
-                            isGuest = isGuest,
-                            // A guest has no account to come back to, so leaving removes their library
-                            onExitGuest = onSignOut,
                         )
                     }
                 }
@@ -362,16 +346,6 @@ fun MainScreen(
                 onExitApp()
             },
             onDismiss = { showExitDialog = false },
-        )
-    }
-
-    if (showSignOutDialog) {
-        LogoutConfirmationDialog(
-            onConfirm = {
-                showSignOutDialog = false
-                onSignOut()
-            },
-            onDismiss = { showSignOutDialog = false },
         )
     }
 }

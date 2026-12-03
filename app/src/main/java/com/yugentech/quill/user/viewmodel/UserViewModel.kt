@@ -25,15 +25,27 @@ class UserViewModel(
     private val _uiState = MutableStateFlow(UserUiState())
     val uiState: StateFlow<UserUiState> = _uiState.asStateFlow()
 
-    private var currentUserId: String? = null
+    private var initialized = false
 
-    fun loadUser(userId: String) {
-        if (currentUserId == userId && _uiState.value.user != null) return
-        currentUserId = userId
+    init {
+        loadLocalUser()
+    }
+
+    fun loadLocalUser() {
+        if (initialized) return
+        initialized = true
 
         _uiState.update { it.copy(isLoading = true) }
 
-        userRepository.getUserFlow(userId)
+        viewModelScope.launch {
+            try {
+                userRepository.getOrCreateLocalUser()
+            } catch (e: Exception) {
+                Timber.e(e, "Error initializing local user")
+            }
+        }
+
+        userRepository.getLocalUserFlow()
             .filterNotNull()
             .onEach { user ->
                 _uiState.update { it.copy(user = user, isLoading = false) }
@@ -69,7 +81,6 @@ class UserViewModel(
         try {
             _uiState.update { it.copy(isSaving = true, errorMessage = null) }
             userRepository.upsertUser(userData)
-            userRepository.syncUser(userData)
             _uiState.update { it.copy(isSaving = false) }
         } catch (e: Exception) {
             Timber.e(e, "Error saving user")

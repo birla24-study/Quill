@@ -1,7 +1,6 @@
 package com.yugentech.quill.ui.book.airaChat.state
 
 import com.yugentech.quill.aira.message.AiraMessage
-import com.yugentech.quill.quota.model.QuotaLimits
 import com.yugentech.theme.tokens.AppConstants.EMPTY
 
 data class AiraUiState(
@@ -19,10 +18,6 @@ data class AiraUiState(
     val isStreaming: Boolean = false,
     val spoilerLockEnabled: Boolean = true,
     val error: String? = null,
-    val canSendQuery: Boolean = true,
-    val remainingQueries: Int = QuotaLimits.FREE,
-    val showPaywall: Boolean = false,
-    val isPro: Boolean = false,
     // Each of these is filled by its own async lookup when the screen opens. Until all three have
     // answered, the screen holds its content back instead of showing guessed defaults.
     val isBookLoaded: Boolean = false,

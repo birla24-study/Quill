@@ -85,7 +85,6 @@ fun ReadiumEngine(
     modifier: Modifier = Modifier,
     publication: Publication,
     bookId: String,
-    isPro: Boolean = false,
     initialLocation: Locator?,
     targetJumpHref: String?,
     targetSeekProgress: Double?,
@@ -222,7 +221,6 @@ fun ReadiumEngine(
             fragmentTag = fragmentTag,
             initialLocation = initialLocation,
             preferences = preferences,
-            isPro = isPro,
             isAiraReady = isAiraReady,
             onAskAira = { text, locator ->
                 onAskAira(text, locator)

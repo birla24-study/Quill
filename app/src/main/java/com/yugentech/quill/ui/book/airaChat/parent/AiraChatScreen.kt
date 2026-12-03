@@ -56,7 +56,6 @@ import com.yugentech.quill.ui.book.airaChat.components.AiraChatHistory
 import com.yugentech.quill.ui.book.airaChat.components.AiraEmptyState
 import com.yugentech.quill.ui.book.airaChat.components.AiraResetDialog
 import com.yugentech.quill.ui.book.airaChat.components.InputBar
-import com.yugentech.quill.ui.book.airaChat.components.QuotaLimitBar
 import com.yugentech.quill.ui.book.airaChat.components.StatusBanner
 import com.yugentech.theme.tokens.AppConstants.EMPTY
 import com.yugentech.theme.tokens.dimensions.AppAnimations
@@ -71,21 +70,10 @@ private val ChatInputGap = 16.dp
 @Composable
 fun AiraChatScreen(
     viewModel: AiraViewModel,
-    onBackClick: () -> Unit,
-    navigateToSubscriptions: () -> Unit
+    onBackClick: () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
     val uiState by viewModel.uiState.collectAsState()
-    val fadeThrough = AppAnimations.Transitions.rememberExpressiveFadeThrough()
-
-    // The limit bar takes the input bar's place when the screen opens out of queries, or when a
-    // question is sent with none left. It isn't put up the moment the last one is used, so the
-    // answer to it finishes with its stop button. It goes as soon as queries are back: Pro
-    // bought, Play confirming Pro, or a new day.
-    var enforceLimitUi by remember { mutableStateOf(!uiState.canSendQuery) }
-    LaunchedEffect(uiState.canSendQuery) {
-        if (uiState.canSendQuery) enforceLimitUi = false
-    }
 
     val isChatEmpty = uiState.messages.isEmpty()
 
@@ -256,54 +244,33 @@ fun AiraChatScreen(
                 }
             }
 
-            AnimatedContent(
-                targetState = enforceLimitUi,
-                transitionSpec = { fadeThrough() },
+            AnimatedVisibility(
+                // Only once Aira can answer: her index of the book is finished and the
+                // reader has started it. Never while it's being read or waiting its turn.
+                visible = uiState.canChat,
                 modifier = Modifier
                     .align(Alignment.BottomCenter)
+                    .imePadding()
                     .fillMaxWidth(),
-                label = "BottomAreaTransition"
-            ) { isLimitReached ->
-                if (!isLimitReached) {
-                    AnimatedVisibility(
-                        // Only once Aira can answer: her index of the book is finished and the
-                        // reader has started it. Never while it's being read or waiting its turn.
-                        visible = uiState.canChat,
-                        modifier = Modifier
-                            .imePadding()
-                            .fillMaxWidth(),
-                        enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
-                        exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
-                    ) {
-                        InputBar(
-                            modifier = Modifier.onSizeChanged { bottomBarHeightPx = it.height },
-                            inputText = inputText,
-                            onInputChange = { inputText = it },
-                            isEnabled = !uiState.isLoading && uiState.isReady,
-                            isStreaming = uiState.isStreaming || uiState.isLoading,
-                            onSend = {
-                                if (inputText.isNotBlank()) {
-                                    if (!uiState.canSendQuery) {
-                                        enforceLimitUi = true
-                                    } else {
-                                        viewModel.ask(inputText)
-                                        inputText = EMPTY
-                                    }
-                                }
-                            },
-                            onStop = {
-                                viewModel.stopGeneration()
-                            }
-                        )
+                enter = slideInVertically(initialOffsetY = { it }) + fadeIn(),
+                exit = slideOutVertically(targetOffsetY = { it }) + fadeOut()
+            ) {
+                InputBar(
+                    modifier = Modifier.onSizeChanged { bottomBarHeightPx = it.height },
+                    inputText = inputText,
+                    onInputChange = { inputText = it },
+                    isEnabled = !uiState.isLoading && uiState.isReady,
+                    isStreaming = uiState.isStreaming || uiState.isLoading,
+                    onSend = {
+                        if (inputText.isNotBlank()) {
+                            viewModel.ask(inputText)
+                            inputText = EMPTY
+                        }
+                    },
+                    onStop = {
+                        viewModel.stopGeneration()
                     }
-                } else {
-                    Box(modifier = Modifier.onSizeChanged { bottomBarHeightPx = it.height }) {
-                        QuotaLimitBar(
-                            isPro = uiState.isPro,
-                            onUpgradeClick = { navigateToSubscriptions() }
-                        )
-                    }
-                }
+                )
             }
         }
     }

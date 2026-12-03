@@ -40,50 +40,32 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
-import com.yugentech.quill.domain.BillingEvent
 import com.yugentech.quill.ui.about.about.components.AppInfoCard
 import com.yugentech.quill.ui.about.about.components.DonationDialog
-import com.yugentech.quill.ui.about.about.components.ThankYouDialog
 import com.yugentech.quill.ui.about.about.components.AboutContent
 import com.yugentech.quill.ui.common.components.SectionHeader
 import com.yugentech.quill.ui.common.components.ToastMessage
 import com.yugentech.quill.ui.common.components.SettingsListItem
 import com.yugentech.theme.tokens.AppConstants
 import com.yugentech.theme.tokens.spacing
-import org.koin.androidx.compose.koinViewModel
 import com.yugentech.quill.R
 import androidx.compose.ui.res.stringResource
 import com.yugentech.quill.localization.AppStrings
-import com.yugentech.quill.ui.about.about.viewmodel.AboutViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AboutScreen(
     onNavigateBack: () -> Unit,
     onNavigateToLicenses: () -> Unit,
-    onNavigateToMoreApps: () -> Unit,
-    viewModel: AboutViewModel = koinViewModel()
+    onNavigateToMoreApps: () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
     val context = LocalContext.current
 
     var toastMessage by remember { mutableStateOf<String?>(null) }
     var showDonationDialog by remember { mutableStateOf(false) }
-    var showThankYouDialog by remember { mutableStateOf(false) }
     val scrollBehavior =
         TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
-
-    val pendingMessage = stringResource(R.string.billing_payment_pending)
-    LaunchedEffect(Unit) {
-        viewModel.events.collect { event ->
-            when (event) {
-                is BillingEvent.TipThankYou -> showThankYouDialog = true
-                is BillingEvent.PurchasePending -> toastMessage = pendingMessage
-                is BillingEvent.Error -> toastMessage = event.message
-                else -> Unit
-            }
-        }
-    }
 
     val supportItems = remember(context) {
         AboutContent.getSupportItems(
@@ -220,16 +202,6 @@ fun AboutScreen(
         if (showDonationDialog) {
             DonationDialog(
                 onDismiss = { showDonationDialog = false },
-                onCoffeeClick = {
-                    val activity = context.findActivity()
-                    viewModel.buyCoffee(activity)
-                    showDonationDialog = false
-                },
-                onLunchClick = {
-                    val activity = context.findActivity()
-                    viewModel.buyLunch(activity)
-                    showDonationDialog = false
-                },
                 onWebClick = {
                     try {
                         val intent = Intent(Intent.ACTION_VIEW, AppConstants.KOFI_URL.toUri())
@@ -241,20 +213,5 @@ fun AboutScreen(
                 }
             )
         }
-
-        if (showThankYouDialog) {
-            ThankYouDialog(
-                onDismiss = { showThankYouDialog = false }
-            )
-        }
     }
-}
-
-fun Context.findActivity(): Activity {
-    var ctx = this
-    while (ctx is ContextWrapper) {
-        if (ctx is Activity) return ctx
-        ctx = ctx.baseContext
-    }
-    error("No Activity found in context chain")
 }

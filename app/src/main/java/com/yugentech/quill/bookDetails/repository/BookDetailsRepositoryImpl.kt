@@ -7,7 +7,6 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import androidx.work.workDataOf
 import com.yugentech.quill.bookDetails.worker.BookDownloadWorker
-import com.yugentech.quill.cloud.repository.CloudSyncRepository
 import com.yugentech.quill.database.dao.BookDao
 import com.yugentech.quill.database.dao.BookIndexingStateDao
 import com.yugentech.quill.database.dao.CategoryDao
@@ -29,8 +28,7 @@ class BookDetailsRepositoryImpl(
     private val bookDao: BookDao,
     private val categoryDao: CategoryDao,
     private val indexingStateDao: BookIndexingStateDao,
-    private val workManager: WorkManager,
-    private val cloudSyncRepository: CloudSyncRepository
+    private val workManager: WorkManager
 ) : BookDetailsRepository {
 
     override fun getBook(bookId: String): Flow<BookEntity?> =
@@ -63,7 +61,6 @@ class BookDetailsRepositoryImpl(
             language = book.language,
             downloadStatus = DownloadStatus.DOWNLOADING,
             isFavorite = existingBook?.isFavorite ?: false,
-            isSynced = false,
             userCategory = existingBook?.userCategory ?: SHELF,
             addedAt = existingBook?.addedAt ?: System.currentTimeMillis(),
             progressPercent = existingBook?.progressPercent ?: 0f,
@@ -98,8 +95,6 @@ class BookDetailsRepositoryImpl(
             ExistingWorkPolicy.REPLACE,
             downloadRequest
         )
-
-        cloudSyncRepository.scheduleBackgroundSync()
     }
 
     override fun observeDownloadProgress(bookId: String): Flow<Float?> =
@@ -131,7 +126,6 @@ class BookDetailsRepositoryImpl(
         workManager.cancelAllWorkByTag(BookEmbeddingWorker.tagFor(bookId))
         indexingStateDao.deleteState(bookId)
         bookDao.deleteBook(bookId)
-        cloudSyncRepository.deleteBookFromCloud(bookId)
     }
 
     override suspend fun updateFavorite(book: Book, isFavorite: Boolean) {
@@ -142,10 +136,9 @@ class BookDetailsRepositoryImpl(
                 book.toEntity(
                     isFavorite = isFavorite,
                     status = DownloadStatus.NOT_DOWNLOADED
-                ).copy(isSynced = false)
+                )
             )
         }
-        cloudSyncRepository.scheduleBackgroundSync()
     }
 
     override suspend fun updateCategory(book: Book, newCategory: String) {
@@ -156,10 +149,9 @@ class BookDetailsRepositoryImpl(
                 book.toEntity(
                     category = newCategory,
                     status = DownloadStatus.NOT_DOWNLOADED
-                ).copy(isSynced = false)
+                )
             )
         }
-        cloudSyncRepository.scheduleBackgroundSync()
     }
 
     override suspend fun updateProgress(bookId: String, progressPercent: Float, chapterIndex: Int) {
@@ -173,13 +165,11 @@ class BookDetailsRepositoryImpl(
                 locatorJson = existing.lastLocatorJson,
                 readTime = System.currentTimeMillis()
             )
-            cloudSyncRepository.scheduleBackgroundSync()
         }
     }
 
     override suspend fun resetReadingProgress(bookId: String) {
         bookDao.resetReadingProgress(bookId)
-        cloudSyncRepository.scheduleBackgroundSync()
     }
 
     override suspend fun removeFromRecent(bookId: String) {

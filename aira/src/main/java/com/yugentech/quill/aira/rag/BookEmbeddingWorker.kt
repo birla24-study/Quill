@@ -14,7 +14,6 @@ import com.yugentech.quill.database.dao.BookDao
 import com.yugentech.quill.database.dao.BookIndexingStateDao
 import com.yugentech.quill.database.entity.BookChunkEntity
 import com.yugentech.quill.database.entity.BookIndexingStateEntity
-import com.yugentech.quill.domain.AuthRepository
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.collect
@@ -36,14 +35,10 @@ class BookEmbeddingWorker(
     private val bookDao: BookDao,
     private val chunkDao: BookChunkDao,
     private val indexingStateDao: BookIndexingStateDao,
-    private val embeddingEngine: EmbeddingEngine,
-    private val authRepository: AuthRepository
+    private val embeddingEngine: EmbeddingEngine
 ) : CoroutineWorker(context, params) {
 
     override suspend fun doWork(): Result = withContext(Dispatchers.Default) {
-        // Indexing only feeds Aira, who needs an account: a guest's books aren't indexed (their
-        // library is deleted on the way out, so nothing is left half-done for an account)
-        if (authRepository.isGuest) return@withContext Result.success()
         val bookId = inputData.getString(KEY_BOOK_ID)
             ?: return@withContext Result.failure()
 

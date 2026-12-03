@@ -41,7 +41,6 @@ import kotlin.math.roundToInt
 fun ReaderMenuOverlay(
     modifier: Modifier = Modifier,
     isVisible: Boolean,
-    isPro: Boolean,
     showBottomControls: Boolean = true,
     showAiraPeek: Boolean = false,
     readerOverlayState: ReaderOverlayState,

@@ -72,10 +72,7 @@ val readerModule = module {
         QuickViewModel(
             airaChatRepository = get(),
             quickRepository = get(),
-            quotaRepository = get(),
-            authRepository = get(),
-            readerRepository = get(),
-            billingRepository = get()
+            readerRepository = get()
         )
     }
 }

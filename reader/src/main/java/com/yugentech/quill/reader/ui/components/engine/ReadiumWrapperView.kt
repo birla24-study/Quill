@@ -37,7 +37,6 @@ class ReadiumWrapperView @JvmOverloads constructor(
     var onSelectionChanged: (text: String) -> Unit = {}
     var currentSelectedText: String? = null
     var currentSelectionLocator: Locator? = null
-    var isPro: Boolean = false
     var isAiraReady: Boolean = false
 
     /** Whether the book is in scroll mode, where sideways swipes change the chapter. */
@@ -130,12 +129,12 @@ class ReadiumWrapperView @JvmOverloads constructor(
 
         val wrapped = if (callback is ActionMode.Callback2) {
             WrappedCallback2(
-                callback, onAskAira, onHighlightRequest, isPro, isAiraReady,
+                callback, onAskAira, onHighlightRequest, isAiraReady,
                 { currentSelectedText }, { currentSelectionLocator }, onDestroy
             )
         } else {
             WrappedCallback(
-                callback, onAskAira, onHighlightRequest, isPro, isAiraReady,
+                callback, onAskAira, onHighlightRequest, isAiraReady,
                 { currentSelectedText }, { currentSelectionLocator }, onDestroy
             )
         }

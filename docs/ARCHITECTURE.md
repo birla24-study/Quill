@@ -33,21 +33,21 @@ Quill is a multi-module Android (Kotlin + Jetpack Compose) project using Gradle 
 | `:app` | `com.yugentech.quill` | Application entry (`QuillApp`, `MainActivity`), Compose navigation (`AppNavHost` + feature graphs), feature ViewModels/Repositories (Library, Discover/Standard Ebooks OPDS, BookDetails, Insights, Storage, Categories, Announcements, Notifications, Settings), Koin DI wiring, WorkManager setup. |
 | `:reader` | `com.yugentech.quill.reader` | `ReaderActivity`, Readium navigator wrapper (`ReadiumEngine`, `ReadiumFragmentHost`, `ReadiumActionMode`), `ReaderViewModel`, `QuickViewModel`, reader settings (`ReaderDataStore`), reading sessions, ambient audio (`BackgroundSoundService` via Media3 ExoPlayer), and `AiraPeekBar`. |
 | `:aira` | `com.yugentech.quill.aira` | On-device RAG indexing (`BookEmbeddingWorker`, `EpubTextExtractor`, `ChunkingStrategy`, `WordPieceTokenizer`, `EmbeddingEngine` using `model.onnx` + `tokenizer.json`), hybrid retrieval (`RagRetriever` combining SQLite FTS + cosine similarity), intent routing (`IntentDetectionRepository`), chat orchestration (`AiraChatService`, `BookChatRepository`, `GeneralChatRepository`, `QuickChatRepository`), and AI API services. |
-| `:database` | `com.yugentech.quill.database` | Room `AppDatabase` (version 4), migrations (`MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`), DAOs, Entities, `LibraryBookView`, mappers, and domain models (`Book`, `BookSource`, `Chapter`, `Category`, `UserData`, `RetrievedChunk`). |
-| `:domain` | `com.yugentech.quill.domain` | Cross-module repository interfaces and shared models (`SettingsConfiguration`, plus legacy Auth/Billing/Quota interfaces being removed in Phase 1). |
+| `:database` | `com.yugentech.quill.database` | Room `AppDatabase` (version 5), migrations (`MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`), DAOs, Entities, `LibraryBookView`, mappers, and domain models (`Book`, `BookSource`, `Chapter`, `Category`, `UserData`, `RetrievedChunk`). |
+| `:domain` | `com.yugentech.quill.domain` | Cross-module repository interfaces and shared models (`SettingsConfiguration`). |
 | `:theme` | `com.yugentech.theme` | Material 3 expressive theme (`QuillTheme`, `SheetTheme`), dynamic theme reveal (`ThemeRevealHost`), design tokens (`spacing`, `corners`, `components`, `icons`, `elevation`), `LocaleContext`, `AiraBeam`, and `AppConstants`. |
 
 ---
 
 ## 2. Persistence Layer (`:database` & DataStores)
 
-### Room Database (`AppDatabase`, v4)
+### Room Database (`AppDatabase`, v5)
 Defined in [AppDatabase.kt](../database/src/main/java/com/yugentech/quill/database/database/AppDatabase.kt):
 
 | Entity / View | Table | Purpose | Phase 1 Status |
 | :--- | :--- | :--- | :--- |
-| `BookEntity` | `books` | Library metadata, download state, reading progress (`progressPercent`, `lastChapterIndex`, `lastLocatorJson`), `spoilerLockEnabled`, `chapters`. | Keep (`isSynced` column deprecated/removed) |
-| `CategoryEntity` | `user_categories` | Custom shelves and system `Shelf` category. | Keep (`isSynced` column deprecated/removed) |
+| `BookEntity` | `books` | Library metadata, download state, reading progress (`progressPercent`, `lastChapterIndex`, `lastLocatorJson`), `spoilerLockEnabled`, `chapters`. | Active (`isSynced` removed in v5) |
+| `CategoryEntity` | `user_categories` | Custom shelves and system `Shelf` category. | Active (`isSynced` removed in v5) |
 | `CatalogCacheEntity` | `catalog_cache` | Cached Standard Ebooks OPDS feeds. | Keep |
 | `CategoryCacheEntity` | `category_cache` | Cached OPDS subjects/categories. | Keep |
 | `BookChunkEntity` | `book_chunks` | Chunked chapter text + normalized float embeddings for RAG. | Keep |
@@ -57,8 +57,7 @@ Defined in [AppDatabase.kt](../database/src/main/java/com/yugentech/quill/databa
 | `HighlightEntity` | `highlights` | User book highlights (foreign key cascade to `books`). | Keep |
 | `VisualEntity` | `visuals` | Generated scene illustrations metadata & local file path (`filesDir/visuals/`). | Keep |
 | `ReadingSessionEntity` | `reading_sessions` | Timed reading sessions for Insights & streaks. | Keep |
-| `UserEntity` | `users` | Local user profile (`userId`, `name`, `email`, `avatarId`). | Keep for single local profile |
-| `QuotaEntity` | `quotas` | Daily query usage counter tied to Play/Firestore quota. | Remove (Phase 1) |
+| `UserEntity` | `users` | Single permanent local user profile (`userId`, `name`, `email`, `avatarId`). | Active |
 | `LibraryBookView` | view | Read-optimized projection for Library UI. | Keep |
 
 ### Preferences DataStores (`DatastoreModule`)
@@ -66,7 +65,6 @@ Defined in [AppDatabase.kt](../database/src/main/java/com/yugentech/quill/databa
 * `user`: Onboarding completion, haptics toggle (`UserDataStore`), notification/reminder config (`NotificationDataStore`).
 * `reader`: Typography, font size, margins, line height, reader theme (`ReaderDataStore`).
 * `announcements`: Seen release announcement IDs and last acknowledged version (`AnnouncementDataStore`).
-* `sync`: `user_fetch_done` flag (`SyncDataStore`) — **removed in Phase 1**.
 * `ai_settings` (planned in Phase 2): Runtime Gemini API key and optional model configuration.
 
 ---
@@ -93,11 +91,10 @@ Defined in [AppDatabase.kt](../database/src/main/java/com/yugentech/quill/databa
      * FTS narrowing + multi-query vector expansion + ±1 neighbor chunk expansion (`PLOT_EVENT`, `RELATIONSHIP`, `QUOTE_LOOKUP`, general book questions).
 
 ### 3.3 AI Execution Layer (Current vs Target)
-* **Current (Legacy — being replaced across Phases 1 & 2)**:
-  * `:aira` services (`IntentDetectionService`, `BookChatService`, `GeneralChatService`, `QuickChatService`, `VisualizeService`) call `FirebaseFunctions` (`functions/src/`), which check `request.auth`, apply prompts, and call Gemini with a server-side key.
-  * Access is gated by Firebase Auth, Play Billing `isPro`, and Firestore `QuotaService`.
-* **Target (Post-Phase 1 & Phase 2)**:
+* **Current (Post-Phase 1 — Phase 2 pending)**:
   * Zero accounts, zero Firebase, zero Play Billing, zero remote quota.
+  * `:aira` services (`IntentDetectionService`, `BookChatService`, `GeneralChatService`, `QuickChatService`, `VisualizeService`) are stubbed in `:aira` until Phase 2 wires them to the Gemini REST API.
+* **Target (Post-Phase 2)**:
   * Prompts & history sanitization live in `:aira` (ported from `functions/src/`).
   * `:aira` services call the Gemini REST API directly via Ktor using the user's runtime API key configured in Settings.
 
@@ -105,5 +102,4 @@ Defined in [AppDatabase.kt](../database/src/main/java/com/yugentech/quill/databa
 
 ## 4. Navigation & Startup Flow
 
-* **Current**: `MainActivity` waits on `authViewModel.authState.isInitializing` and `showOnboarding` → `AppNavHost` routes to `Onboarding`, `AuthGraph` (`SignIn`/`SignUp`), or `MainGraph` (`MainScreen` with `Library`, `Discover`, `Settings` tabs).
-* **Target (Post-Phase 1)**: `MainActivity` waits only on `showOnboarding` (`UserDataStore`) → `AppNavHost` routes directly to `Onboarding` (first launch) or `Main` (no `AuthGraph`, no `Subscriptions` paywall).
+* **Current (Post-Phase 1)**: `MainActivity` waits only on `showOnboarding` (`UserDataStore`) → `AppNavHost` routes directly to `Onboarding` (first launch) or `Main` (no `AuthGraph`, no `Subscriptions` paywall).

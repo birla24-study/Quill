@@ -102,7 +102,6 @@ private fun ReaderSuccess(
     val haptic = LocalHapticFeedback.current
     val quickViewModel: QuickViewModel = koinViewModel()
     val airaUiState by quickViewModel.uiState.collectAsState()
-    val isPro = airaUiState.isPro
     val isReady = airaUiState.isReady
 
     val screenState = rememberReaderScreenState(
@@ -230,7 +229,6 @@ private fun ReaderSuccess(
                 allPositions = state.allPositions,
                 preferences = preferences.epub.copy(scroll = engineScrollMode),
                 commands = viewModel.commands,
-                isPro = isPro,
                 isAiraReady = isReady,
                 decorations = activeDecorations,
                 onTap = { screenState.toggleMenu() },
@@ -267,7 +265,6 @@ private fun ReaderSuccess(
 
         ReaderMenuOverlay(
             modifier = Modifier.zIndex(1f),
-            isPro = isPro,
             isVisible = screenState.isMenuVisible || screenState.showAiraPeek,
             showBottomControls = !screenState.showAiraPeek,
             showAiraPeek = screenState.showAiraPeek,

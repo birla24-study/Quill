@@ -24,37 +24,29 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
-import com.yugentech.quill.auth.viewmodel.AuthViewModel
-import com.yugentech.quill.domain.BillingRepository
 import com.yugentech.quill.localization.AppLocale
 import com.yugentech.quill.navigation.host.AppNavHost
 import com.yugentech.quill.theme.viewmodel.ThemeViewModel
+import com.yugentech.quill.user.datastore.UserDataStore
 import com.yugentech.theme.QuillTheme
 import com.yugentech.theme.ThemeRevealHost
 import com.yugentech.theme.models.ThemeMode
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import org.koin.android.ext.android.get
+import org.koin.android.ext.android.inject
 import org.koin.androidx.compose.koinViewModel
-import org.koin.androidx.viewmodel.ext.android.viewModel
 import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : FragmentActivity() {
 
-    private val authViewModel: AuthViewModel by viewModel()
+    private val userDataStore: UserDataStore by inject()
+    private val showOnboardingState = MutableStateFlow<Boolean?>(null)
     private var shouldNavigateToHome by mutableStateOf(false)
 
     // Below Android 13, the language picked in the app (see AppLocale); from 13 the system's
     override fun attachBaseContext(newBase: Context) {
         super.attachBaseContext(AppLocale.wrap(newBase))
-    }
-
-    // Something may have been bought, redeemed or cancelled in the Play Store while the app
-    // was in the background, so Play is asked again each time it comes back to the front
-    override fun onResume() {
-        super.onResume()
-        lifecycleScope.launch { get<BillingRepository>().refreshPurchases() }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -75,17 +67,19 @@ class MainActivity : FragmentActivity() {
         }
 
         super.onCreate(savedInstanceState)
+        lifecycleScope.launch {
+            userDataStore.isOnboardingCompleted.collect { completed ->
+                showOnboardingState.value = !completed
+            }
+        }
         splashScreen.setKeepOnScreenCondition {
-            !animationReady.value ||
-                    authViewModel.authState.value.isInitializing ||
-                    authViewModel.showOnboarding.value == null
+            !animationReady.value || showOnboardingState.value == null
         }
 
         setContent {
             val navController = rememberNavController()
 
-            val showOnboarding by authViewModel.showOnboarding.collectAsStateWithLifecycle()
-            val authState by authViewModel.authState.collectAsStateWithLifecycle()
+            val showOnboarding by showOnboardingState.collectAsStateWithLifecycle()
 
             val themeViewModel: ThemeViewModel = koinViewModel()
             val themeConfiguration by themeViewModel.themeConfiguration.collectAsStateWithLifecycle()
@@ -125,17 +119,15 @@ class MainActivity : FragmentActivity() {
                         modifier = Modifier.fillMaxSize(),
                         color = MaterialTheme.colorScheme.background
                     ) {
-                        val authState by authViewModel.authState.collectAsStateWithLifecycle()
-
-                        if (showOnboarding != null && !authState.isInitializing) {
+                        if (showOnboarding != null) {
                             AppNavHost(
                                 navController = navController,
-                                webClientId = BuildConfig.WEB_CLIENT_ID,
-                                authViewModel = authViewModel,
                                 themeViewModel = themeViewModel,
                                 showOnboarding = showOnboarding!!,
                                 onOnboardingComplete = {
-                                    authViewModel.completeOnboarding()
+                                    lifecycleScope.launch {
+                                        userDataStore.saveOnboardingCompleted(true)
+                                    }
                                 },
                                 shouldNavigateToHome = shouldNavigateToHome,
                                 onNavigatedToHome = {

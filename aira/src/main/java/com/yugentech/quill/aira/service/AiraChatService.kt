@@ -14,7 +14,6 @@ import com.yugentech.quill.database.dao.BookDao
 import com.yugentech.quill.database.dao.UserDao
 import com.yugentech.quill.database.entity.AiraMessageEntity
 import com.yugentech.quill.database.entity.AiraMessageRole
-import com.yugentech.quill.domain.AuthRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 
@@ -24,7 +23,6 @@ class AiraChatService(
     private val bookChatRepository: BookChatRepository,
     private val bookDao: BookDao,
     private val airaMessageDao: AiraMessageDao,
-    private val authRepository: AuthRepository,
     private val userDao: UserDao
 ) {
 
@@ -36,10 +34,7 @@ class AiraChatService(
             return@flow
         }
         val recentHistory = airaMessageDao.getRecentMessagesForBook(bookId)
-        val currentUserId = authRepository.currentUser
-        val userName = currentUserId?.let { userId ->
-            userDao.getUser(userId)?.name?.takeIf { it.isNotBlank() }
-        } ?: authRepository.currentUserName
+        val userName = userDao.getAnyUser()?.name?.takeIf { it.isNotBlank() }
 
         // The latest question and Aira's reply to it, for resolving a follow-up's references
         val lastAnswerIndex = recentHistory.indexOfLast { it.role == AiraMessageRole.AIRA }

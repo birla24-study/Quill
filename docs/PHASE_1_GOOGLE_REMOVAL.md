@@ -1,5 +1,7 @@
 # Phase 1: Remove Accounts & Google Services Dependencies
 
+**Status:** Completed (Steps 1.1 → 1.6 verified with `./gradlew assembleDebug testDebugUnitTest` and zero-match grep gate).
+
 **Goal:** Systematically strip all Google Play Services, Firebase SDKs, Play Billing, user accounts, Firestore Cloud Sync, and remote Quota dependencies so the app compiles, boots, and functions cleanly offline without `google-services.json` or Google Play.
 
 **Execution Order:** Complete Steps 1.1 → 1.6 in order. Verify compilation after Step 1.5 and run full debug build + unit tests at Step 1.6.
