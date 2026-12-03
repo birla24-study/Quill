@@ -23,7 +23,6 @@ import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.yugentech.quill.R
-import com.yugentech.quill.navigation.navgraph.aboutGraph
 import com.yugentech.quill.navigation.navgraph.accountGraph
 import com.yugentech.quill.navigation.navgraph.bookFeatureGraph
 import com.yugentech.quill.navigation.navgraph.mainGraph
@@ -123,13 +122,6 @@ fun AppNavHost(
                     )
                 }
 
-                composable(AppScreen.OnboardingReplay.route) {
-                    OnboardingScreen(
-                        onFinish = { navController.popBackStack() },
-                        finishLabel = stringResource(R.string.onboarding_done)
-                    )
-                }
-
                 mainGraph(
                     navController = navController,
                     context = context
@@ -140,7 +132,6 @@ fun AppNavHost(
                 bookFeatureGraph(navController, context)
                 accountGraph(navController)
                 settingsGraph(navController, themeViewModel)
-                aboutGraph(navController)
             }
         }
     }

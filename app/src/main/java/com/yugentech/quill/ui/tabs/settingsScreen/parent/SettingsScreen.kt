@@ -52,7 +52,6 @@ import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.yugentech.quill.auth.guest.GuestBackupViewModel
 import com.yugentech.quill.database.model.UserData
-import com.yugentech.quill.ui.about.moreApps.components.MoreFromUsSheet
 import com.yugentech.quill.ui.common.components.SectionHeader
 import com.yugentech.quill.ui.common.components.rememberSmoothScrimBrush
 import com.yugentech.quill.ui.tabs.settingsScreen.components.AvatarPickerSheet
@@ -84,13 +83,9 @@ fun SettingsScreen(
     onUpdateName: (String) -> Unit,
     onUpdateAvatar: (Int) -> Unit,
     onViewInsights: () -> Unit,
-    onAbout: () -> Unit,
     onAppearance: () -> Unit,
     onManageCategories: () -> Unit,
     onManageStorage: () -> Unit,
-    onWhatsNew: () -> Unit,
-    onMoreApps: () -> Unit,
-    onReplayOnboarding: () -> Unit,
     onLanguage: () -> Unit,
     notificationViewModel: NotificationViewModel = koinViewModel(),
     settingsViewModel: SettingsViewModel = koinViewModel(),
@@ -101,7 +96,6 @@ fun SettingsScreen(
     val hapticsEnabled by settingsViewModel.hapticsEnabled.collectAsState(initial = true)
 
     var showTimePickerDialog by remember { mutableStateOf(false) }
-    var showMoreApps by rememberSaveable { mutableStateOf(false) }
     // The name and avatar are edited in sheets right here (there's no Edit Profile screen).
     var showNameSheet by rememberSaveable { mutableStateOf(false) }
     var showAvatarSheet by rememberSaveable { mutableStateOf(false) }
@@ -337,45 +331,6 @@ fun SettingsScreen(
                 )
             }
 
-            // About section
-            item { SectionHeader(icon = Icons.Default.Info, title = stringResource(R.string.more_section_about)) }
-            item {
-                SettingsListItem(
-                    title = stringResource(R.string.more_about_quill),
-                    subtitle = stringResource(R.string.more_version, com.yugentech.quill.BuildConfig.VERSION_NAME),
-                    index = 0,
-                    totalCount = 4,
-                    onClick = onAbout,
-                )
-            }
-            item {
-                SettingsListItem(
-                    title = stringResource(R.string.more_whats_new),
-                    subtitle = stringResource(R.string.more_whats_new_subtitle),
-                    index = 1,
-                    totalCount = 4,
-                    onClick = onWhatsNew,
-                )
-            }
-            item {
-                SettingsListItem(
-                    title = stringResource(R.string.more_replay_onboarding),
-                    subtitle = stringResource(R.string.more_replay_onboarding_subtitle),
-                    index = 2,
-                    totalCount = 4,
-                    onClick = onReplayOnboarding,
-                )
-            }
-            item {
-                SettingsListItem(
-                    title = stringResource(R.string.more_more_from_us),
-                    subtitle = stringResource(R.string.more_more_from_us_subtitle),
-                    index = 3,
-                    totalCount = 4,
-                    onClick = { showMoreApps = true },
-                )
-            }
-
             // Backup section
             // A library saved to a file and brought back. A guest's lives only on this phone, so
             // it's their way to keep it; a signed-in user's file also holds what the cloud copy
@@ -479,13 +434,6 @@ fun SettingsScreen(
                 onDismiss = dismiss
             )
         }
-    }
-
-    if (showMoreApps) {
-        MoreFromUsSheet(
-            onDismiss = { showMoreApps = false },
-            onSeeAll = onMoreApps
-        )
     }
 
     if (showPermissionDialog) {

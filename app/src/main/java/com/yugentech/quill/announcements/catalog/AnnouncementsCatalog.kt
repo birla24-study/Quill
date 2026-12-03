@@ -2,7 +2,6 @@ package com.yugentech.quill.announcements.catalog
 
 import com.yugentech.quill.R
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.AutoAwesome
 import androidx.compose.material.icons.filled.Translate
 import com.yugentech.quill.announcements.model.Announcement
 import com.yugentech.quill.announcements.model.AnnouncementAction
@@ -27,19 +26,6 @@ object AnnouncementsCatalog {
      */
     val ALL_ANNOUNCEMENTS: List<Announcement> = listOf(
         // Version 5.0.0 (versionCode 15)
-        Announcement(
-            id = "v5_0_0_whats_new",
-            minVersionCode = 15,
-            maxVersionCode = 15,
-            priority = 100,
-            style = AnnouncementStyle.DIALOG,
-            title = R.string.announcement_v5_title,
-            message = R.string.announcement_v5_message,
-            icon = Icons.Default.AutoAwesome,
-            primaryAction = AnnouncementAction.OpenWhatsNew,
-            primaryActionLabel = R.string.announcement_see_whats_new,
-            dismissLabel = R.string.announcement_maybe_later
-        ),
         Announcement(
             id = "v5_0_0_language_tip",
             minVersionCode = 15,

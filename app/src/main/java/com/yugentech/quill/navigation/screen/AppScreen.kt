@@ -10,7 +10,6 @@ import java.nio.charset.StandardCharsets
 
 sealed class AppScreen(val route: String) {
     data object Onboarding : AppScreen("onboarding")
-    data object OnboardingReplay : AppScreen("onboarding_replay")
     data object Main : AppScreen("main")
     data object AllBooks : AppScreen("all_books")
     /** A whole Discover shelf: New Arrivals or one subject, by its English name. */
@@ -32,10 +31,6 @@ sealed class AppScreen(val route: String) {
         )
     }
     data object Storage : AppScreen("storage")
-    data object About : AppScreen("about")
-    data object MoreApps : AppScreen("more_apps")
-    data object Licenses : AppScreen("licenses")
-    data object WhatsNew : AppScreen("whats_new")
     data object Insights : AppScreen("insights")
     data object HighlightsScreen : AppScreen("highlights")
 

@@ -21,9 +21,6 @@ sealed interface AnnouncementAction {
     /** Simply dismiss and mark seen. */
     data object Dismiss : AnnouncementAction
 
-    /** Navigate to the full What's New screen. */
-    data object OpenWhatsNew : AnnouncementAction
-
     /** Open the app's Google Play Store listing. */
     data object OpenPlayStore : AnnouncementAction
 

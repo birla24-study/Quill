@@ -32,12 +32,10 @@ import timber.log.Timber
 /**
  * Host composable that listens for pending update announcements and renders them appropriately.
  *
- * @param onOpenWhatsNew Callback to navigate to the What's New screen.
  * @param onNavigateRoute Callback to navigate to an arbitrary in-app route.
  */
 @Composable
 fun AnnouncementHost(
-    onOpenWhatsNew: () -> Unit,
     onNavigateRoute: (String) -> Unit,
     viewModel: AnnouncementViewModel = koinViewModel()
 ) {
@@ -69,7 +67,6 @@ fun AnnouncementHost(
                     handleAction(
                         action = current.primaryAction,
                         context = context,
-                        onOpenWhatsNew = onOpenWhatsNew,
                         onNavigateRoute = onNavigateRoute
                     )
                     viewModel.dismissCurrent()
@@ -99,13 +96,10 @@ fun AnnouncementHost(
 private fun handleAction(
     action: AnnouncementAction,
     context: Context,
-    onOpenWhatsNew: () -> Unit,
     onNavigateRoute: (String) -> Unit
 ) {
     when (action) {
         AnnouncementAction.Dismiss -> Unit
-
-        AnnouncementAction.OpenWhatsNew -> onOpenWhatsNew()
 
         AnnouncementAction.OpenPlayStore -> openPlayStore(context)
 

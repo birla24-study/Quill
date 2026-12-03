@@ -75,24 +75,23 @@ class NavTransitions(private val slideDistancePx: Int) {
 
     fun enter(scope: AnimatedContentTransitionScope<NavBackStackEntry>): EnterTransition =
         scope.verticalDirection()?.let { sharedAxisYIn(it, scope.duration()) }
-            ?: if (scope.switchesSection() && !scope.replayHop()) fadeThroughIn(scope.duration())
+            ?: if (scope.switchesSection()) fadeThroughIn(scope.duration())
             else sharedAxisIn(forward = true, scope.duration())
 
     fun exit(scope: AnimatedContentTransitionScope<NavBackStackEntry>): ExitTransition =
         scope.verticalDirection()?.let { sharedAxisYOut(it, scope.duration()) }
-            ?: if (scope.switchesSection() && !scope.replayHop()) fadeThroughOut(scope.duration())
+            ?: if (scope.switchesSection()) fadeThroughOut(scope.duration())
             else sharedAxisOut(forward = true, scope.duration())
 
     fun popEnter(scope: AnimatedContentTransitionScope<NavBackStackEntry>): EnterTransition =
         scope.verticalDirection()?.let { sharedAxisYIn(it, scope.duration()) }
-            ?: if (scope.switchesSection() && !scope.replayHop()) fadeThroughIn(scope.duration())
-            // Finishing the replay moves on to Settings, so it reads forward rather than back
-            else sharedAxisIn(forward = scope.replayHop(), scope.duration())
+            ?: if (scope.switchesSection()) fadeThroughIn(scope.duration())
+            else sharedAxisIn(forward = false, scope.duration())
 
     fun popExit(scope: AnimatedContentTransitionScope<NavBackStackEntry>): ExitTransition =
         scope.verticalDirection()?.let { sharedAxisYOut(it, scope.duration()) }
-            ?: if (scope.switchesSection() && !scope.replayHop()) fadeThroughOut(scope.duration())
-            else sharedAxisOut(forward = scope.replayHop(), scope.duration())
+            ?: if (scope.switchesSection()) fadeThroughOut(scope.duration())
+            else sharedAxisOut(forward = false, scope.duration())
 
     /** [direction] 1: up into the next step, from below. -1: back down to onboarding, from above. */
     private fun sharedAxisYIn(direction: Int, durationMs: Int): EnterTransition =
@@ -148,29 +147,13 @@ private fun fadeOutSpec(durationMs: Int) = tween<Float>(fadeOutMs(durationMs), e
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.duration(): Int {
     val from = section(initialState)
     val to = section(targetState)
-    return when {
-        replayHop() -> DURATION_MS
-        from == Section.ONBOARDING && to == Section.APP -> ONBOARDING_DONE_MS
-        else -> DURATION_MS
-    }
+    return if (from == Section.ONBOARDING && to == Section.APP) ONBOARDING_DONE_MS else DURATION_MS
 }
 
 private fun AnimatedContentTransitionScope<NavBackStackEntry>.verticalDirection(): Int? {
-    if (replayHop()) return null
     val from = section(initialState)
     val to = section(targetState)
     return if (from == Section.ONBOARDING && to == Section.APP) 1 else null
-}
-
-/**
- * Opening the onboarding replay from Settings, or going back from it to the app. It moves like any
- * other screen, with the standard shared axis X at 300 ms (forward both ways), rather than the
- * section fade through and its zoom that first-run onboarding uses on its way into the app.
- */
-private fun AnimatedContentTransitionScope<NavBackStackEntry>.replayHop(): Boolean {
-    val replay = AppScreen.OnboardingReplay.route
-    return (initialState.destination.route == replay && section(targetState) == Section.APP) ||
-        (targetState.destination.route == replay && section(initialState) == Section.APP)
 }
 
 /** Onboarding and the app are separate sections; moving between them fades through. */
@@ -180,6 +163,6 @@ private fun AnimatedContentTransitionScope<NavBackStackEntry>.switchesSection():
 private enum class Section { ONBOARDING, APP }
 
 private fun section(entry: NavBackStackEntry): Section = when (entry.destination.route) {
-    AppScreen.Onboarding.route, AppScreen.OnboardingReplay.route -> Section.ONBOARDING
+    AppScreen.Onboarding.route -> Section.ONBOARDING
     else -> Section.APP
 }

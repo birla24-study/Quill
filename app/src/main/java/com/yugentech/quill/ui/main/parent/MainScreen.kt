@@ -82,7 +82,6 @@ fun MainScreen(
     // A whole Discover shelf: New Arrivals, or a subject by its English name
     onShelfClick: (String) -> Unit,
     onSeeAllClick: (title: String) -> Unit,
-    onAboutClick: () -> Unit = {},
     onAppearanceClick: () -> Unit = {},
     onManageCategories: () -> Unit = {},
     onManageStorage: () -> Unit = {},
@@ -93,9 +92,6 @@ fun MainScreen(
     importViewModel: ImportViewModel = koinViewModel(),
     // Shared with the Discover tab (the same screen scope), so its Subjects button knows them
     discoverViewModel: DiscoverViewModel = koinViewModel(),
-    onWhatsNew: () -> Unit,
-    onMoreApps: () -> Unit,
-    onReplayOnboarding: () -> Unit,
     onLanguage: () -> Unit,
     onNavigateRoute: (String) -> Unit
 ) {
@@ -238,14 +234,10 @@ fun MainScreen(
                             onUpdateName = userViewModel::updateName,
                             onUpdateAvatar = userViewModel::updateAvatar,
                             onViewInsights = onViewInsights,
-                            onAbout = onAboutClick,
                             onAppearance = onAppearanceClick,
                             onManageCategories = onManageCategories,
                             onManageStorage = onManageStorage,
                             onExit = { showExitDialog = true },
-                            onWhatsNew = onWhatsNew,
-                            onMoreApps = onMoreApps,
-                            onReplayOnboarding = onReplayOnboarding,
                             onLanguage = onLanguage,
                         )
                     }
@@ -270,7 +262,6 @@ fun MainScreen(
 
             // Centralized update announcements & dialogs (shown once per release)
             AnnouncementHost(
-                onOpenWhatsNew = onWhatsNew,
                 onNavigateRoute = onNavigateRoute
             )
         }

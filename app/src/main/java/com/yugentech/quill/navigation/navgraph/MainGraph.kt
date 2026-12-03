@@ -45,9 +45,6 @@ fun NavGraphBuilder.mainGraph(
             onShelfClick = { shelf ->
                 navController.navigate(AppScreen.Shelf.createRoute(shelf)) { launchSingleTop = true }
             },
-            onAboutClick = {
-                navController.navigate(AppScreen.About.route) { launchSingleTop = true }
-            },
             onAppearanceClick = {
                 navController.navigate(AppScreen.Appearance.route) { launchSingleTop = true }
             },
@@ -62,15 +59,6 @@ fun NavGraphBuilder.mainGraph(
             },
             onExitApp = {
                 (context as? Activity)?.finishAffinity()
-            },
-            onWhatsNew = {
-                navController.navigate(AppScreen.WhatsNew.route) { launchSingleTop = true }
-            },
-            onMoreApps = {
-                navController.navigate(AppScreen.MoreApps.route) { launchSingleTop = true }
-            },
-            onReplayOnboarding = {
-                navController.navigate(AppScreen.OnboardingReplay.route) { launchSingleTop = true }
             },
             onLanguage = {
                 navController.navigate(AppScreen.Language.route) { launchSingleTop = true }
