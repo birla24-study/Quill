@@ -91,8 +91,14 @@ fun ColorScheme.toAmoled(): ColorScheme {
     return this.copy(
         background = Color.Black,
         surface = Color.Black,
+        surfaceDim = Color.Black,
+        surfaceBright = Color(0xFF1E1E1E),
         surfaceContainerLowest = Color.Black,
-        surfaceContainerLow = Color(0xFF101010),
+        surfaceContainerLow = Color(0xFF0E0E0E),
+        surfaceContainer = Color(0xFF151515),
+        surfaceContainerHigh = Color(0xFF1D1D1D),
+        surfaceContainerHighest = Color(0xFF252525),
+        surfaceVariant = Color(0xFF1D1D1D),
         scrim = Color.Black
     )
 }

@@ -265,7 +265,7 @@ fun BookDetailsScreen(
                             haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
                             onReadClick(book.id, href)
                         },
-                        modifier = Modifier.padding(horizontal = 24.dp)
+                        modifier = Modifier.padding(horizontal = 16.dp)
                     )
                 }
             }

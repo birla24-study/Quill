@@ -53,6 +53,7 @@ import com.yugentech.quill.ui.common.components.SectionHeader
 import com.yugentech.quill.R
 import androidx.compose.ui.res.stringResource
 import com.yugentech.quill.ui.common.components.selectionOutline
+import com.yugentech.theme.tokens.corners
 
 /**
  * Light, Dark and System as three tiny phones drawn in the colours each would give, System split
@@ -78,7 +79,7 @@ fun ThemeModeSelector(
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             ThemeMode.entries.forEach { mode ->
                 val selected = themeConfig.themeMode == mode
-                val shape = RoundedCornerShape(20.dp)
+                val shape = RoundedCornerShape(MaterialTheme.corners.large)
                 val (icon, label) = when (mode) {
                     ThemeMode.LIGHT -> Icons.Default.LightMode to stringResource(R.string.light)
                     ThemeMode.DARK -> Icons.Default.DarkMode to stringResource(R.string.dark)

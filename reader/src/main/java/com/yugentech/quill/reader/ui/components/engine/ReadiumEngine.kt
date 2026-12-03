@@ -38,6 +38,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import com.yugentech.quill.reader.ui.components.highlightSheet.luminance
 import com.yugentech.quill.reader.viewmodel.reader.ReaderCommand
+import com.yugentech.theme.LocalBlurEnabled
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.NonCancellable
@@ -214,6 +215,7 @@ fun ReadiumEngine(
     val clipboardManager = LocalClipboardManager.current
     val context = LocalContext.current
     val hazeState = remember { HazeState() }
+    val blurEnabled = LocalBlurEnabled.current
 
     Box(modifier = modifier.fillMaxSize()) {
         ReadiumFragmentHost(
@@ -266,7 +268,7 @@ fun ReadiumEngine(
                     }
                 )
             },
-            modifier = Modifier.hazeSource(hazeState)
+            modifier = if (blurEnabled) Modifier.hazeSource(hazeState) else Modifier
         )
 
         val currentSelection = selectionInfo

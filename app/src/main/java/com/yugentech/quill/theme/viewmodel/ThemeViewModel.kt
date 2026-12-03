@@ -70,4 +70,14 @@ class ThemeViewModel(
         val newConfig = current.copy(appFont = font)
         updateTheme(newConfig)
     }
+
+    fun setDisableBlur(disable: Boolean) {
+        val current = _themeConfiguration.value
+        updateTheme(current.copy(disableBlur = disable))
+    }
+
+    fun setCornerRadius(cornerRadiusDp: Int) {
+        val current = _themeConfiguration.value
+        updateTheme(current.copy(cornerRadiusDp = cornerRadiusDp.coerceIn(0, 36)))
+    }
 }

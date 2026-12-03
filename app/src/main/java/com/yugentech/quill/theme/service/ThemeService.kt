@@ -5,6 +5,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.emptyPreferences
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.yugentech.theme.AppFont
 import com.yugentech.theme.models.ColorTheme
@@ -24,6 +25,8 @@ class ThemeService(
         private val USE_DYNAMIC_COLORS_KEY = booleanPreferencesKey("use_dynamic_colors")
         private val IS_AMOLED_MODE_KEY = booleanPreferencesKey("is_amoled_mode")
         private val APP_FONT_KEY = stringPreferencesKey("app_font")
+        private val DISABLE_BLUR_KEY = booleanPreferencesKey("disable_blur")
+        private val CORNER_RADIUS_DP_KEY = intPreferencesKey("corner_radius_dp")
     }
 
     val themeConfiguration: Flow<ThemeConfiguration> = dataStore.data
@@ -58,7 +61,9 @@ class ThemeService(
                 colorTheme = colorTheme,
                 useDynamicColors = prefs[USE_DYNAMIC_COLORS_KEY] ?: false,
                 isAmoledMode = prefs[IS_AMOLED_MODE_KEY] ?: false,
-                appFont = appFont
+                appFont = appFont,
+                disableBlur = prefs[DISABLE_BLUR_KEY] ?: false,
+                cornerRadiusDp = (prefs[CORNER_RADIUS_DP_KEY] ?: 24).coerceIn(0, 36)
             )
         }
 
@@ -69,6 +74,8 @@ class ThemeService(
             prefs[USE_DYNAMIC_COLORS_KEY] = config.useDynamicColors
             prefs[IS_AMOLED_MODE_KEY] = config.isAmoledMode
             prefs[APP_FONT_KEY] = config.appFont.name
+            prefs[DISABLE_BLUR_KEY] = config.disableBlur
+            prefs[CORNER_RADIUS_DP_KEY] = config.cornerRadiusDp.coerceIn(0, 36)
         }
     }
 

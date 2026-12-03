@@ -124,6 +124,12 @@
     <string name="amoled_title">AMOLED Black</string>
     <string name="amoled_subtitle">Pure black background</string>
     <string name="amoled_unavailable">Available in dark mode</string>
+    <string name="disable_blur_title">Disable Blur Effects</string>
+    <string name="disable_blur_subtitle">Turn off frosted glass and background blur</string>
+    <string name="corner_radius_title">Corner Radius</string>
+    <string name="corner_radius_label">Card corner radius</string>
+    <string name="corner_radius_value_dp">%1$d dp</string>
+    <string name="corner_radius_reset">Reset</string>
     <string name="font_title">App Font</string>
     <string name="color_theme">Color Theme</string>
     <string name="selected">Selected</string>

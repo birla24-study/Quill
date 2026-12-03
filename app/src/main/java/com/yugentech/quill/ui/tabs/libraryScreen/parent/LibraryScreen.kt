@@ -32,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import com.yugentech.theme.LocalBlurEnabled
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import androidx.compose.ui.Alignment
@@ -160,6 +161,7 @@ fun LibraryScreen(
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val hazeState = remember { HazeState() }
+    val blurEnabled = LocalBlurEnabled.current
     val riseDistancePx = with(LocalDensity.current) { LIBRARY_RISE_DISTANCE.roundToPx() }
 
     Scaffold(
@@ -278,7 +280,11 @@ fun LibraryScreen(
                     modifier = Modifier.fillMaxSize()
                 ) {
                     if (parallaxCoverUrl != null) {
-                        Box(modifier = Modifier.fillMaxSize().hazeSource(hazeState)) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .then(if (blurEnabled) Modifier.hazeSource(hazeState) else Modifier)
+                        ) {
                             LibraryParallaxBackground(
                                 coverUrl = parallaxCoverUrl?.toCoverThumbnailUrl(),
                                 scrollOffset = scrollState.value,

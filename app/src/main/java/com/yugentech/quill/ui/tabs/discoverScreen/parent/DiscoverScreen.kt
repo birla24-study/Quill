@@ -72,6 +72,7 @@ import com.yugentech.quill.ui.tabs.discoverScreen.components.HeroCarousel
 import com.yugentech.quill.ui.common.components.HeroCarouselSkeleton
 import com.yugentech.quill.ui.common.util.toCoverThumbnailUrl
 import com.yugentech.quill.ui.common.components.LibraryParallaxBackground
+import com.yugentech.theme.LocalBlurEnabled
 import dev.chrisbanes.haze.HazeDefaults
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
@@ -114,6 +115,7 @@ fun DiscoverScreen(
     val statusBarHeight = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
 
     val hazeState = remember { HazeState() }
+    val blurEnabled = LocalBlurEnabled.current
 
     val listState = rememberLazyListState()
     val scrollAlpha by remember {
@@ -178,7 +180,7 @@ fun DiscoverScreen(
             state = listState,
             modifier = Modifier
                 .fillMaxSize()
-                .hazeSource(hazeState),
+                .then(if (blurEnabled) Modifier.hazeSource(hazeState) else Modifier),
             contentPadding = PaddingValues(
                 top = statusBarHeight + 80.dp,
                 // 16dp above the dock, as Sessions' tabs: 8 here plus the 8dp every section (the
@@ -257,10 +259,10 @@ fun DiscoverScreen(
             // Faded in and out from a see-through copy of the same colour: fading from
             // Color.Transparent (see-through black) passes through dark grey, a flash in light mode
             val animatedContainerColor by animateColorAsState(
-                targetValue = if (searchExpanded) {
-                    MaterialTheme.colorScheme.surfaceContainer
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0f)
+                targetValue = when {
+                    searchExpanded -> MaterialTheme.colorScheme.surfaceContainer
+                    !blurEnabled -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.94f)
+                    else -> MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0f)
                 },
                 label = "container_color"
             )
@@ -327,14 +329,20 @@ fun DiscoverScreen(
                         // for a moment: the flicker on tap).
                         modifier = Modifier
                             .clip(RoundedCornerShape(28.dp))
-                            .hazeEffect(
-                                state = hazeState,
-                                style = HazeDefaults.style(
-                                    backgroundColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.6f),
-                                    blurRadius = 20.dp,
-                                    noiseFactor = 0.05f
-                                )
-                            ) { alpha = hazeAlpha }
+                            .then(
+                                if (blurEnabled) {
+                                    Modifier.hazeEffect(
+                                        state = hazeState,
+                                        style = HazeDefaults.style(
+                                            backgroundColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 0.6f),
+                                            blurRadius = 20.dp,
+                                            noiseFactor = 0.05f
+                                        )
+                                    ) { alpha = hazeAlpha }
+                                } else {
+                                    Modifier
+                                }
+                            )
                             .border(
                                 width = 1.dp,
                                 color = animatedBorderColor,

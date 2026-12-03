@@ -33,6 +33,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import com.yugentech.theme.tokens.spacing
 import com.yugentech.quill.theme.viewmodel.ThemeViewModel
 import com.yugentech.quill.ui.config.appearance.components.AmoledThemeSelector
+import com.yugentech.quill.ui.config.appearance.components.BlurEffectSelector
+import com.yugentech.quill.ui.config.appearance.components.CornerRadiusSelector
 import com.yugentech.quill.ui.config.appearance.components.FontSelector
 import com.yugentech.quill.ui.config.appearance.components.ThemeColorSelector
 import com.yugentech.quill.ui.config.appearance.components.ThemeModeSelector
@@ -105,6 +107,12 @@ fun AppearanceScreen(
                     viewModel = themeViewModel,
                     modifier = Modifier.padding(top = MaterialTheme.spacing.s)
                 )
+            }
+            item {
+                BlurEffectSelector(viewModel = themeViewModel)
+            }
+            item {
+                CornerRadiusSelector(viewModel = themeViewModel)
             }
             item { FontSelector(viewModel = themeViewModel) }
             item { ThemeColorSelector(viewModel = themeViewModel) }

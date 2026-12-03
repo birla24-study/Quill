@@ -19,6 +19,7 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
+import com.yugentech.theme.LocalBlurEnabled
 
 @Composable
 fun LibraryParallaxBackground(
@@ -27,6 +28,7 @@ fun LibraryParallaxBackground(
     headerHeight: Dp
 ) {
     val bgColor = MaterialTheme.colorScheme.background
+    val blurEnabled = LocalBlurEnabled.current
 
     Box(
         modifier = Modifier
@@ -55,7 +57,13 @@ fun LibraryParallaxBackground(
                 contentScale = ContentScale.Crop,
                 modifier = Modifier
                     .fillMaxSize()
-                    .blur(radius = 10.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                    .then(
+                        if (blurEnabled) {
+                            Modifier.blur(radius = 10.dp, edgeTreatment = BlurredEdgeTreatment.Unbounded)
+                        } else {
+                            Modifier
+                        }
+                    )
                     .alpha(0.5f)
             )
         }

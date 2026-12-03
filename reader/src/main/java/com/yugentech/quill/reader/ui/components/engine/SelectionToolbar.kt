@@ -49,6 +49,7 @@ import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
 import com.yugentech.quill.reader.R
 import androidx.compose.ui.res.stringResource
+import com.yugentech.theme.LocalBlurEnabled
 
 @Composable
 fun SelectionToolbar(
@@ -64,6 +65,7 @@ fun SelectionToolbar(
 ) {
     val haptic = LocalHapticFeedback.current
     val primaryColor = MaterialTheme.colorScheme.primary
+    val blurEnabled = LocalBlurEnabled.current
 
     // On light ebook backgrounds the frosted glass blurs to near-white and disappears.
     // Use a more opaque, slightly darker surface so the toolbar stays readable on any theme.
@@ -72,21 +74,32 @@ fun SelectionToolbar(
     } else {
         MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.3f)
     }
+    val solidBackgroundColor = if (readerBgIsLight) {
+        MaterialTheme.colorScheme.surfaceContainerHighest
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerHigh
+    }
 
     Surface(
         shape = RoundedCornerShape(28.dp),
-        color = Color.Transparent,
+        color = if (blurEnabled) Color.Transparent else solidBackgroundColor,
         modifier = modifier
             .padding(horizontal = 24.dp)
             .widthIn(max = 360.dp)
             .clip(RoundedCornerShape(28.dp))
-            .hazeEffect(
-                state = hazeState,
-                style = HazeDefaults.style(
-                    backgroundColor = hazeBackgroundColor,
-                    blurRadius = 14.dp,
-                    noiseFactor = 0.05f
-                )
+            .then(
+                if (blurEnabled) {
+                    Modifier.hazeEffect(
+                        state = hazeState,
+                        style = HazeDefaults.style(
+                            backgroundColor = hazeBackgroundColor,
+                            blurRadius = 14.dp,
+                            noiseFactor = 0.05f
+                        )
+                    )
+                } else {
+                    Modifier
+                }
             )
     ) {
         Row(

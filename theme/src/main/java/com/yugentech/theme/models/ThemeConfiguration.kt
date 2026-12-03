@@ -10,5 +10,7 @@ data class ThemeConfiguration(
     val colorTheme: ColorTheme = ColorTheme.QUILL,
     val useDynamicColors: Boolean = false,
     val isAmoledMode: Boolean = false,
-    val appFont: AppFont = AppFont.Google
+    val appFont: AppFont = AppFont.Google,
+    val disableBlur: Boolean = false,
+    val cornerRadiusDp: Int = 24
 ) : Parcelable
