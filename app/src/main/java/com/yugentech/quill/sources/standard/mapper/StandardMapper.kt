@@ -57,7 +57,9 @@ object StandardMapper {
                                         }
 
                                         rel.contains("acquisition") && type?.contains("epub") == true -> {
-                                            currentBook["downloadUrl"] = href
+                                            if (type.contains("epub+zip") || currentBook["downloadUrl"] == null) {
+                                                currentBook["downloadUrl"] = href
+                                            }
                                         }
                                     }
                                 }
@@ -258,16 +260,16 @@ object StandardMapper {
             title = title,
             author = data["author"] ?: "Unknown Author",
             description = data["description"],
-            coverUrl = resolveCoverUrl(data["coverUrl"]),
-            downloadUrl = data["downloadUrl"] ?: "",
+            coverUrl = resolveUrl(data["coverUrl"]),
+            downloadUrl = resolveUrl(data["downloadUrl"]) ?: "",
             source = BookSource.STANDARD_EBOOKS,
             subjects = data["subjects"]?.split(",") ?: emptyList(),
             language = "en"
         )
     }
 
-    private fun resolveCoverUrl(url: String?): String? {
-        if (url == null) return null
+    private fun resolveUrl(url: String?): String? {
+        if (url.isNullOrBlank()) return null
         return if (url.startsWith("http")) url else "https://standardebooks.org$url"
     }
 }

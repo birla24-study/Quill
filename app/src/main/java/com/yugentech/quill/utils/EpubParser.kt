@@ -13,7 +13,6 @@ import org.readium.r2.shared.util.getOrElse
 import org.readium.r2.shared.util.http.DefaultHttpClient
 import org.readium.r2.streamer.PublicationOpener
 import org.readium.r2.streamer.parser.DefaultPublicationParser
-import timber.log.Timber
 import java.io.File
 import java.util.Locale
 
@@ -34,18 +33,21 @@ class EpubParser(private val context: Context) {
     suspend fun parse(filePath: String, bookTitle: String): ParsedEpub =
         withContext(Dispatchers.IO) {
             val file = File(filePath)
-            if (!file.exists()) return@withContext ParsedEpub(0, emptyList())
+            if (!file.exists()) {
+                throw IllegalStateException("EPUB file does not exist: $filePath")
+            }
+
+            val httpClient = DefaultHttpClient()
+            val assetRetriever = AssetRetriever(context.contentResolver, httpClient)
+            val parser = DefaultPublicationParser(context, httpClient, assetRetriever, null)
+            val publicationOpener =
+                PublicationOpener(parser, emptyList(), onCreatePublication = {})
+
+            val asset = assetRetriever.retrieve(file).getOrElse { throw Exception("$it") }
+            val publication = publicationOpener.open(asset, allowUserInteraction = false)
+                .getOrElse { throw Exception("$it") }
 
             try {
-                val httpClient = DefaultHttpClient()
-                val assetRetriever = AssetRetriever(context.contentResolver, httpClient)
-                val parser = DefaultPublicationParser(context, httpClient, assetRetriever, null)
-                val publicationOpener =
-                    PublicationOpener(parser, emptyList(), onCreatePublication = {})
-
-                val asset = assetRetriever.retrieve(file).getOrElse { throw Exception("$it") }
-                val publication = publicationOpener.open(asset, allowUserInteraction = false)
-                    .getOrElse { throw Exception("$it") }
 
                 val positions: List<Locator> = publication.positions()
                 val totalPages = positions.size.coerceAtLeast(1)
@@ -90,13 +92,9 @@ class EpubParser(private val context: Context) {
                     entity.copy(depth = newDepth)
                 }
 
-                publication.close()
-
                 return@withContext ParsedEpub(totalPages, refinedChapters)
-
-            } catch (e: Exception) {
-                Timber.e(e, "EpubParser failed")
-                return@withContext ParsedEpub(0, emptyList())
+            } finally {
+                publication.close()
             }
         }
 

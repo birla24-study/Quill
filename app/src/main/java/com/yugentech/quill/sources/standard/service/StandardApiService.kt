@@ -16,7 +16,7 @@ class StandardApiService(
     companion object {
         // Feeds live under /feeds/opds; the old /opds paths only redirect there, costing a round trip.
         private const val BASE_URL = "https://standardebooks.org"
-        private const val USER_AGENT = "Quill/UMA21131 (Android; yugentech.kazuki@gmail.com)"
+        const val USER_AGENT = "Quill/UMA21131 (Android; yugentech.kazuki@gmail.com)"
     }
 
     /**
