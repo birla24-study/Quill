@@ -50,6 +50,7 @@ import com.yugentech.quill.localization.currentLocale
 import com.yugentech.quill.R
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
+import com.yugentech.theme.tokens.corners
 
 @Composable
 fun LastReadBookCard(
@@ -119,7 +120,7 @@ fun LastReadBookCard(
             modifier = Modifier
                 .weight(1f)
                 .fillMaxHeight(),
-            shape = RoundedCornerShape(32.dp),
+            shape = RoundedCornerShape(MaterialTheme.corners.extraLarge),
             border = BorderStroke(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)

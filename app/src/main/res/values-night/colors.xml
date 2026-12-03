@@ -2,5 +2,6 @@
 <resources>
     <color name="splash_background">#FF121212</color>
     <color name="splash_icon_primary">#FFB8C978</color>
+    <color name="splash_icon_outline">#FFDCE8AC</color>
     <color name="splash_icon_accent">#FFE0B01C</color>
 </resources>
