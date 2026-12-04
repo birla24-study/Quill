@@ -520,15 +520,12 @@ fun ReadiumEngine(
                 ImageTone.INVERT_DARK -> if (isDarkBg) "filter: invert(100%) hue-rotate(180deg) !important;" else ""
                 ImageTone.BOTH -> if (isDarkBg) "filter: grayscale(100%) invert(100%) !important;" else "filter: grayscale(100%) !important;"
             }
-            val sizeCss = if (imageSizePercent < 100) {
-                "max-width: ${imageSizePercent}% !important; width: auto !important; height: auto !important; display: block !important; margin-left: auto !important; margin-right: auto !important;"
-            } else ""
+            val sizeCss = "max-width: ${imageSizePercent}% !important; width: auto !important; height: auto !important;"
             val radiusCss = if (imageBorderRadiusDp > 0) {
                 "border-radius: ${imageBorderRadiusDp}px !important;"
             } else ""
-            val imgRule = if (filterCss.isNotEmpty() || sizeCss.isNotEmpty() || radiusCss.isNotEmpty()) {
-                "img, svg image { $filterCss $sizeCss $radiusCss }"
-            } else ""
+            val imgRule = "img, svg image { $filterCss $sizeCss $radiusCss } " +
+                "p > img:only-child, div > img:only-child, section > img:only-child, figure img, p > svg:only-child, div > svg:only-child { display: block !important; margin-left: auto !important; margin-right: auto !important; }"
 
             val publisherPaddingRule = if (ignorePublisherPadding) {
                 "body *:not(ul):not(ol):not(img) { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; margin-right: 0 !important; max-width: 100% !important; } "
