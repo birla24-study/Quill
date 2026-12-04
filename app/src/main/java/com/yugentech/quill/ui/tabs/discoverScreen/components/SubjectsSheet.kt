@@ -38,6 +38,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import com.yugentech.theme.tokens.corners
 import androidx.compose.ui.unit.dp
 import com.yugentech.quill.R
 import com.yugentech.theme.SheetTheme
@@ -156,7 +157,7 @@ private fun SubjectItem(
 
     Surface(
         onClick = onClick,
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(MaterialTheme.corners.medium),
         color = colors.surfaceContainerHigh,
         contentColor = colors.onSurface,
         modifier = Modifier

@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import com.yugentech.theme.tokens.corners
 
 @Composable
 fun ThemeOption(
@@ -40,7 +41,7 @@ fun ThemeOption(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
         modifier = modifier
-            .clip(RoundedCornerShape(12.dp))
+            .clip(RoundedCornerShape(MaterialTheme.corners.smallMedium))
             .clickable {
                 haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
                 onClick()

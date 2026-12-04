@@ -27,6 +27,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.yugentech.quill.R
 import com.yugentech.quill.ui.common.components.rememberBackAfterText
+import com.yugentech.theme.tokens.corners
 import java.time.Instant
 
 /**
@@ -94,7 +95,7 @@ fun DiscoverMaintenanceCard(
 ) {
     val backAt = rememberBackAfterText(backAfter)
     Surface(
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(MaterialTheme.corners.large),
         color = MaterialTheme.colorScheme.tertiaryContainer,
         contentColor = MaterialTheme.colorScheme.onTertiaryContainer,
         modifier = modifier.fillMaxWidth()

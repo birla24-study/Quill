@@ -34,6 +34,7 @@ import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.unit.dp
 import com.yugentech.quill.R
 import com.yugentech.quill.database.entity.HighlightEntity
+import com.yugentech.theme.tokens.corners
 import com.yugentech.quill.localization.currentLocale
 import java.text.DateFormat
 import java.util.Date
@@ -82,7 +83,7 @@ fun HighlightCard(
             haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
             onCardClick()
         },
-        shape = RoundedCornerShape(12.dp),
+        shape = RoundedCornerShape(MaterialTheme.corners.smallMedium),
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainerLow
         ),

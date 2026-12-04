@@ -40,6 +40,7 @@ import com.yugentech.quill.reader.dictionary.DictionaryHtmlParser
 import com.yugentech.quill.reader.dictionary.EnglishWordNormalizer
 import com.yugentech.quill.reader.dictionary.WordLookupState
 import com.yugentech.theme.LocalBlurEnabled
+import com.yugentech.theme.tokens.corners
 import dev.chrisbanes.haze.HazeDefaults
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeEffect
@@ -73,7 +74,7 @@ fun SelectionToolbar(
         MaterialTheme.colorScheme.surfaceContainerHigh
     }
 
-    val shape = RoundedCornerShape(24.dp)
+    val shape = RoundedCornerShape(MaterialTheme.corners.large)
 
     Surface(
         shape = shape,
@@ -244,7 +245,7 @@ private fun HighlightOnlyPill(
 ) {
     Column(
         modifier = Modifier
-            .clip(RoundedCornerShape(16.dp))
+            .clip(RoundedCornerShape(MaterialTheme.corners.medium))
             .clickable(onClick = onHighlight, role = Role.Button)
             .padding(horizontal = 24.dp, vertical = 10.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

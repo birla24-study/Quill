@@ -21,6 +21,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.yugentech.quill.R
 import androidx.compose.ui.res.stringResource
+import com.yugentech.theme.tokens.corners
 
 @Composable
 fun DeleteCategoryDialog(
@@ -45,7 +46,7 @@ fun DeleteCategoryDialog(
             ) {
                 Surface(
                     color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                    shape = RoundedCornerShape(12.dp),
+                    shape = RoundedCornerShape(MaterialTheme.corners.smallMedium),
                     modifier = Modifier.fillMaxWidth()
                 ) {
                     Text(
@@ -65,7 +66,7 @@ fun DeleteCategoryDialog(
                 )
             }
         },
-        shape = RoundedCornerShape(28.dp),
+        shape = RoundedCornerShape(MaterialTheme.corners.extraLarge),
         containerColor = MaterialTheme.colorScheme.surfaceContainer,
         confirmButton = {
             Button(

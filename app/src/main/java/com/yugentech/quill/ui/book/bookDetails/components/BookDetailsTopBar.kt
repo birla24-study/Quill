@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.dp
 import com.yugentech.quill.ui.common.components.rememberSmoothScrimBrush
 import com.yugentech.quill.R
 import androidx.compose.ui.res.stringResource
+import com.yugentech.theme.tokens.corners
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -154,7 +155,7 @@ fun BookDetailsTopBar(
                         DropdownMenu(
                             expanded = menuExpanded,
                             onDismissRequest = { menuExpanded = false },
-                            shape = RoundedCornerShape(24.dp),
+                            shape = RoundedCornerShape(MaterialTheme.corners.large),
                             containerColor = MaterialTheme.colorScheme.surfaceContainer,
                             tonalElevation = 8.dp,
                             shadowElevation = 8.dp

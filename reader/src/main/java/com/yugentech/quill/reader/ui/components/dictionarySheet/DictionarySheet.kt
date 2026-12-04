@@ -43,6 +43,7 @@ import com.yugentech.quill.domain.dictionary.DictionaryEntry
 import com.yugentech.quill.reader.R
 import com.yugentech.quill.reader.dictionary.DictionaryHtmlParser
 import com.yugentech.quill.reader.dictionary.DictionaryThemePalette
+import com.yugentech.theme.tokens.corners
 import com.yugentech.theme.SheetTheme
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -126,7 +127,7 @@ fun DictionarySheet(
                         ) {
                             if (showInflected) {
                                 Surface(
-                                    shape = RoundedCornerShape(8.dp),
+                                    shape = RoundedCornerShape(MaterialTheme.corners.small),
                                     color = colorScheme.secondaryContainer
                                 ) {
                                     Text(
@@ -169,7 +170,7 @@ fun DictionarySheet(
                         Box(
                             modifier = Modifier
                                 .fillMaxWidth()
-                                .clip(RoundedCornerShape(16.dp))
+                                .clip(RoundedCornerShape(MaterialTheme.corners.medium))
                                 .background(colorScheme.surfaceContainer)
                                 .padding(horizontal = 16.dp, vertical = 14.dp)
                         ) {

@@ -32,6 +32,7 @@ import com.yugentech.quill.database.model.Chapter
 import com.yugentech.theme.shapes.itemShape
 import com.yugentech.quill.R
 import androidx.compose.ui.res.stringResource
+import com.yugentech.theme.tokens.corners
 
 /** The chapter list, as items of the book screen's own lazy list. */
 fun LazyListScope.chaptersListSection(
@@ -156,7 +157,7 @@ private fun HeaderChapterItem(
 ) {
     Surface(
         modifier = Modifier.fillMaxWidth(),
-        shape = if (chapter.depth == 0) CircleShape else RoundedCornerShape(12.dp),
+        shape = if (chapter.depth == 0) CircleShape else RoundedCornerShape(MaterialTheme.corners.smallMedium),
         color = styling.backgroundColor,
         tonalElevation = if (chapter.depth == 0) 2.dp else 1.dp
     ) {

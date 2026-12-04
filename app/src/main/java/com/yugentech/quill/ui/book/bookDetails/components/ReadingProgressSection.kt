@@ -43,6 +43,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import com.yugentech.theme.tokens.corners
 import com.yugentech.quill.R
 import com.yugentech.quill.database.model.Book
 import com.yugentech.quill.database.model.DownloadStatus
@@ -125,7 +126,7 @@ fun ReadingProgressSection(
     Surface(
         onClick = onContinueClick,
         enabled = isDownloaded,
-        shape = RoundedCornerShape(24.dp),
+        shape = RoundedCornerShape(MaterialTheme.corners.large),
         color = colors.surfaceContainerHigh,
         contentColor = colors.onSurface,
         modifier = Modifier
