@@ -62,6 +62,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.yugentech.quill.reader.settings.model.ImageTone
 import com.yugentech.quill.reader.settings.model.ReaderSettings
 import com.yugentech.quill.reader.ui.components.engine.ReaderDefaults
 import com.yugentech.quill.reader.ui.components.settingsSheet.components.CustomSettingsSlider
@@ -92,6 +93,11 @@ fun SettingsSheet(
     onPreferencesChange: (EpubPreferences) -> Unit,
     onVolumeNavigationChange: (Boolean) -> Unit,
     onNightLightChange: (Boolean) -> Unit,
+    onImageToneChange: (ImageTone) -> Unit = {},
+    onImageSizePercentChange: (Int) -> Unit = {},
+    onImageBorderRadiusChange: (Int) -> Unit = {},
+    ignorePublisherPadding: Boolean = false,
+    onIgnorePublisherPaddingChange: (Boolean) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
@@ -469,6 +475,80 @@ fun SettingsSheet(
                         }
                     }
 
+                    // Images settings
+                    item {
+                        Column(
+                            modifier = Modifier.graphicsLayer { alpha = nonSliderAlpha },
+                            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.s)
+                        ) {
+                            SectionLabel("Images")
+
+                            SingleChoiceSegmentedButtonRow(modifier = Modifier.fillMaxWidth()) {
+                                val toneOptions = listOf(
+                                    ImageTone.NONE to "Original",
+                                    ImageTone.GRAYSCALE to "Gray",
+                                    ImageTone.INVERT_DARK to "Invert",
+                                    ImageTone.BOTH to "Both"
+                                )
+                                toneOptions.forEachIndexed { index, (tone, label) ->
+                                    SegmentedButton(
+                                        selected = preferences.imageTone == tone,
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                                            onImageToneChange(tone)
+                                        },
+                                        shape = SegmentedButtonDefaults.itemShape(
+                                            index = index,
+                                            count = toneOptions.size
+                                        )
+                                    ) {
+                                        Text(
+                                            text = label,
+                                            maxLines = 1
+                                        )
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    item {
+                        Column(
+                            modifier = Modifier.fillMaxWidth(),
+                            verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)
+                        ) {
+                            CustomSettingsSlider(
+                                label = "Image Size",
+                                value = preferences.imageSizePercent.toFloat(),
+                                valueString = if (preferences.imageSizePercent == 100) {
+                                    stringResource(R.string.reader_default)
+                                } else {
+                                    "${preferences.imageSizePercent}%"
+                                },
+                                onValueChange = { onImageSizePercentChange(it.roundToInt()) },
+                                valueRange = 40f..100f,
+                                steps = 5,
+                                activeSlider = activeSlider,
+                                onDraggingChanged = onDraggingChanged
+                            )
+
+                            CustomSettingsSlider(
+                                label = "Image Corner Radius",
+                                value = preferences.imageBorderRadiusDp.toFloat(),
+                                valueString = if (preferences.imageBorderRadiusDp == 0) {
+                                    stringResource(R.string.reader_default)
+                                } else {
+                                    "${preferences.imageBorderRadiusDp} dp"
+                                },
+                                onValueChange = { onImageBorderRadiusChange(it.roundToInt()) },
+                                valueRange = 0f..32f,
+                                steps = 7,
+                                activeSlider = activeSlider,
+                                onDraggingChanged = onDraggingChanged
+                            )
+                        }
+                    }
+
                     // System & advanced settings
                     item {
                         Column(
@@ -491,6 +571,13 @@ fun SettingsSheet(
                                 checked = preferences.volumeNavigation,
                                 checkedIcon = Icons.AutoMirrored.Filled.VolumeUp,
                                 onCheckedChange = onVolumeNavigationChange
+                            )
+
+                            SettingsSwitchItem(
+                                title = "Ignore Publisher Width",
+                                subtitle = "Remove forced horizontal padding in this book",
+                                checked = ignorePublisherPadding,
+                                onCheckedChange = onIgnorePublisherPaddingChange
                             )
                         }
                     }
@@ -535,6 +622,9 @@ fun SettingsSheet(
                         onPreferencesChange(ReaderDefaults.getPreferences())
                         onVolumeNavigationChange(false)
                         onNightLightChange(false)
+                        onImageToneChange(ImageTone.NONE)
+                        onImageSizePercentChange(100)
+                        onImageBorderRadiusChange(0)
                         showResetDialog = false
                     },
                     colors = ButtonDefaults.buttonColors(

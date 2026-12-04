@@ -2,6 +2,7 @@ package com.yugentech.quill.reader.settings.repository
 
 import com.yugentech.quill.reader.sound.model.BackgroundSound
 import com.yugentech.quill.reader.settings.datastore.ReaderDataStore
+import com.yugentech.quill.reader.settings.model.ImageTone
 import com.yugentech.quill.reader.settings.model.ReaderSettings
 import com.yugentech.quill.reader.ui.components.engine.ReaderDefaults
 import kotlinx.coroutines.flow.Flow
@@ -16,13 +17,19 @@ class ReaderSettingsRepositoryImpl(
 
     private val serializer = EpubPreferencesSerializer()
 
+    override val ignorePublisherPaddingBooks: Flow<Set<String>> =
+        readerDataStore.ignorePublisherPaddingBooksFlow
+
     override val readerSettings: Flow<ReaderSettings> = combine<Any?, ReaderSettings>(
         readerDataStore.preferencesJsonFlow,
         readerDataStore.volumeNavFlow,
         readerDataStore.nightLightFlow,
         readerDataStore.autoPlaySoundFlow,
         readerDataStore.lastSelectedSoundFlow,
-        readerDataStore.soundEnabledFlow
+        readerDataStore.soundEnabledFlow,
+        readerDataStore.imageToneFlow,
+        readerDataStore.imageSizePercentFlow,
+        readerDataStore.imageBorderRadiusDpFlow
     ) { args ->
         val jsonString = args[0] as? String
         val volumeNav = args[1] as Boolean
@@ -30,6 +37,9 @@ class ReaderSettingsRepositoryImpl(
         val autoPlay = args[3] as Boolean
         val lastSoundId = args[4] as? String
         val soundEnabled = args[5] as Boolean
+        val imageToneName = args[6] as? String
+        val imageSizePercent = args[7] as Int
+        val imageBorderRadiusDp = args[8] as Int
 
         val epub = if (jsonString != null) {
             try {
@@ -42,7 +52,20 @@ class ReaderSettingsRepositoryImpl(
             ReaderDefaults.getPreferences()
         }
         val lastSound = BackgroundSound.fromId(lastSoundId)
-        ReaderSettings(epub, volumeNav, nightLight, autoPlay, lastSound, soundEnabled)
+        val imageTone = imageToneName?.let {
+            runCatching { ImageTone.valueOf(it) }.getOrNull()
+        } ?: ImageTone.NONE
+        ReaderSettings(
+            epub = epub,
+            volumeNavigation = volumeNav,
+            nightLight = nightLight,
+            autoPlaySound = autoPlay,
+            lastSelectedSound = lastSound,
+            soundEnabled = soundEnabled,
+            imageTone = imageTone,
+            imageSizePercent = imageSizePercent,
+            imageBorderRadiusDp = imageBorderRadiusDp
+        )
     }
 
     override suspend fun saveEpubPreferences(preferences: EpubPreferences) {
@@ -72,5 +95,21 @@ class ReaderSettingsRepositoryImpl(
 
     override suspend fun saveSoundEnabled(enabled: Boolean) {
         readerDataStore.saveSoundEnabled(enabled)
+    }
+
+    override suspend fun saveImageTone(tone: ImageTone) {
+        readerDataStore.saveImageTone(tone.name)
+    }
+
+    override suspend fun saveImageSizePercent(percent: Int) {
+        readerDataStore.saveImageSizePercent(percent)
+    }
+
+    override suspend fun saveImageBorderRadiusDp(radiusDp: Int) {
+        readerDataStore.saveImageBorderRadiusDp(radiusDp)
+    }
+
+    override suspend fun setIgnorePublisherPadding(bookId: String, ignore: Boolean) {
+        readerDataStore.setIgnorePublisherPadding(bookId, ignore)
     }
 }

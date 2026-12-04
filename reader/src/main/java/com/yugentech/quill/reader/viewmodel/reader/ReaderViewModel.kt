@@ -14,6 +14,7 @@ import com.yugentech.quill.reader.sound.repository.BackgroundSoundRepository
 import com.yugentech.quill.reader.repository.session.ReadingSessionRepository
 import com.yugentech.quill.reader.ui.components.engine.ReaderDefaults
 import com.yugentech.quill.reader.sound.model.BackgroundSound
+import com.yugentech.quill.reader.settings.model.ImageTone
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -75,6 +76,12 @@ class ReaderViewModel(
         scope = viewModelScope,
         started = SharingStarted.WhileSubscribed(5000),
         initialValue = ReaderSettings(ReaderDefaults.getPreferences())
+    )
+
+    val ignorePublisherPaddingBooks = preferencesRepository.ignorePublisherPaddingBooks.stateIn(
+        scope = viewModelScope,
+        started = SharingStarted.WhileSubscribed(5000),
+        initialValue = emptySet()
     )
 
     private val _commands = Channel<ReaderCommand>(Channel.BUFFERED)
@@ -292,6 +299,30 @@ class ReaderViewModel(
     fun updateAutoPlaySound(enabled: Boolean) {
         viewModelScope.launch {
             preferencesRepository.saveAutoPlaySound(enabled)
+        }
+    }
+
+    fun updateImageTone(tone: ImageTone) {
+        viewModelScope.launch {
+            preferencesRepository.saveImageTone(tone)
+        }
+    }
+
+    fun updateImageSizePercent(percent: Int) {
+        viewModelScope.launch {
+            preferencesRepository.saveImageSizePercent(percent)
+        }
+    }
+
+    fun updateImageBorderRadiusDp(radiusDp: Int) {
+        viewModelScope.launch {
+            preferencesRepository.saveImageBorderRadiusDp(radiusDp)
+        }
+    }
+
+    fun updateIgnorePublisherPadding(bookId: String, ignore: Boolean) {
+        viewModelScope.launch {
+            preferencesRepository.setIgnorePublisherPadding(bookId, ignore)
         }
     }
 

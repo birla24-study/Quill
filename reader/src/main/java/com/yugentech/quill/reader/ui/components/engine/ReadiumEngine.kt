@@ -36,6 +36,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import com.yugentech.quill.domain.dictionary.DictionaryEntry
 import com.yugentech.quill.reader.dictionary.EnglishWordNormalizer
 import com.yugentech.quill.reader.dictionary.WordLookupState
+import com.yugentech.quill.reader.settings.model.ImageTone
 import com.yugentech.quill.reader.ui.components.highlightSheet.luminance
 import com.yugentech.quill.reader.viewmodel.reader.ReaderCommand
 import com.yugentech.theme.LocalBlurEnabled
@@ -93,6 +94,10 @@ fun ReadiumEngine(
     targetLocator: Locator? = null,
     allPositions: List<Locator>,
     preferences: EpubPreferences,
+    imageTone: ImageTone = ImageTone.NONE,
+    imageSizePercent: Int = 100,
+    imageBorderRadiusDp: Int = 0,
+    ignorePublisherPadding: Boolean = false,
     decorations: List<Decoration> = emptyList(),
     commands: Flow<ReaderCommand>? = null,
     wordLookupState: WordLookupState = WordLookupState.Idle,
@@ -548,24 +553,57 @@ fun ReadiumEngine(
         }
     }
 
-    LaunchedEffect(navigator, cssColorString) {
+    LaunchedEffect(
+        navigator,
+        cssColorString,
+        imageTone,
+        imageSizePercent,
+        imageBorderRadiusDp,
+        ignorePublisherPadding,
+        readerBgIsLight
+    ) {
         val nav = navigator ?: return@LaunchedEffect
 
         suspend fun injectSelectionStyles() {
             // Restore the native selection highlight for zero-lag visual feedback.
             // We use the CSS ::selection selector to apply our brand color snappy.
             val bgColor = cssColorString
+            val isDarkBg = !readerBgIsLight
+            val filterCss = when (imageTone) {
+                ImageTone.NONE -> ""
+                ImageTone.GRAYSCALE -> "filter: grayscale(100%) !important;"
+                ImageTone.INVERT_DARK -> if (isDarkBg) "filter: invert(100%) hue-rotate(180deg) !important;" else ""
+                ImageTone.BOTH -> if (isDarkBg) "filter: grayscale(100%) invert(100%) !important;" else "filter: grayscale(100%) !important;"
+            }
+            val sizeCss = if (imageSizePercent < 100) {
+                "max-width: ${imageSizePercent}% !important; width: auto !important; height: auto !important; display: block !important; margin-left: auto !important; margin-right: auto !important;"
+            } else ""
+            val radiusCss = if (imageBorderRadiusDp > 0) {
+                "border-radius: ${imageBorderRadiusDp}px !important;"
+            } else ""
+            val imgRule = if (filterCss.isNotEmpty() || sizeCss.isNotEmpty() || radiusCss.isNotEmpty()) {
+                "img, svg image { $filterCss $sizeCss $radiusCss }"
+            } else ""
+
+            val publisherPaddingRule = if (ignorePublisherPadding) {
+                "body *:not(ul):not(ol):not(img) { padding-left: 0 !important; padding-right: 0 !important; margin-left: 0 !important; margin-right: 0 !important; max-width: 100% !important; } "
+            } else ""
+
+            val css = "::selection { background-color: $bgColor !important; } " +
+                "body::before { content: ''; display: block; height: 72px !important; pointer-events: none; } " +
+                publisherPaddingRule +
+                imgRule
             val js = """
                 (function() {
                     var id = 'quill-selection-style';
                     var existing = document.getElementById(id);
                     if (existing) {
-                        existing.textContent = '::selection { background-color: $bgColor !important; }';
+                        existing.textContent = "$css";
                         return;
                     }
                     var s = document.createElement('style');
                     s.id = id;
-                    s.textContent = '::selection { background-color: $bgColor !important; }';
+                    s.textContent = "$css";
                     document.head.appendChild(s);
                 })();
             """.trimIndent()

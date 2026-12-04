@@ -4,7 +4,9 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
+import androidx.datastore.preferences.core.stringSetPreferencesKey
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -19,6 +21,10 @@ class ReaderDataStore(
         private val AUTO_PLAY_SOUND_KEY = booleanPreferencesKey("auto_play_sound")
         private val LAST_SELECTED_SOUND_KEY = stringPreferencesKey("last_selected_sound")
         private val SOUND_ENABLED_KEY = booleanPreferencesKey("sound_enabled")
+        private val IMAGE_TONE_KEY = stringPreferencesKey("image_tone")
+        private val IMAGE_SIZE_PERCENT_KEY = intPreferencesKey("image_size_percent")
+        private val IMAGE_BORDER_RADIUS_DP_KEY = intPreferencesKey("image_border_radius_dp")
+        private val IGNORE_PUBLISHER_PADDING_BOOKS_KEY = stringSetPreferencesKey("ignore_publisher_padding_books")
     }
 
     val preferencesJsonFlow: Flow<String?> = dataStore.data.map { it[EPUB_PREFS_KEY] }
@@ -27,6 +33,10 @@ class ReaderDataStore(
     val autoPlaySoundFlow: Flow<Boolean> = dataStore.data.map { it[AUTO_PLAY_SOUND_KEY] ?: false }
     val lastSelectedSoundFlow: Flow<String?> = dataStore.data.map { it[LAST_SELECTED_SOUND_KEY] }
     val soundEnabledFlow: Flow<Boolean> = dataStore.data.map { it[SOUND_ENABLED_KEY] ?: true }
+    val imageToneFlow: Flow<String?> = dataStore.data.map { it[IMAGE_TONE_KEY] }
+    val imageSizePercentFlow: Flow<Int> = dataStore.data.map { (it[IMAGE_SIZE_PERCENT_KEY] ?: 100).coerceIn(40, 100) }
+    val imageBorderRadiusDpFlow: Flow<Int> = dataStore.data.map { (it[IMAGE_BORDER_RADIUS_DP_KEY] ?: 0).coerceIn(0, 32) }
+    val ignorePublisherPaddingBooksFlow: Flow<Set<String>> = dataStore.data.map { it[IGNORE_PUBLISHER_PADDING_BOOKS_KEY] ?: emptySet() }
 
     suspend fun savePreferencesJson(jsonString: String) {
         dataStore.edit { prefs -> prefs[EPUB_PREFS_KEY] = jsonString }
@@ -50,5 +60,24 @@ class ReaderDataStore(
 
     suspend fun saveLastSelectedSound(soundId: String) {
         dataStore.edit { prefs -> prefs[LAST_SELECTED_SOUND_KEY] = soundId }
+    }
+
+    suspend fun saveImageTone(tone: String) {
+        dataStore.edit { prefs -> prefs[IMAGE_TONE_KEY] = tone }
+    }
+
+    suspend fun saveImageSizePercent(percent: Int) {
+        dataStore.edit { prefs -> prefs[IMAGE_SIZE_PERCENT_KEY] = percent.coerceIn(40, 100) }
+    }
+
+    suspend fun saveImageBorderRadiusDp(radiusDp: Int) {
+        dataStore.edit { prefs -> prefs[IMAGE_BORDER_RADIUS_DP_KEY] = radiusDp.coerceIn(0, 32) }
+    }
+
+    suspend fun setIgnorePublisherPadding(bookId: String, ignore: Boolean) {
+        dataStore.edit { prefs ->
+            val current = prefs[IGNORE_PUBLISHER_PADDING_BOOKS_KEY] ?: emptySet()
+            prefs[IGNORE_PUBLISHER_PADDING_BOOKS_KEY] = if (ignore) current + bookId else current - bookId
+        }
     }
 }

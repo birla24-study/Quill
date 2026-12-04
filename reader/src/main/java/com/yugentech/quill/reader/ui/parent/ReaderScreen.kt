@@ -129,6 +129,8 @@ private fun ReaderSuccess(
     )
 
     val dbHighlights by viewModel.highlights.collectAsState()
+    val ignorePublisherPaddingBooks by viewModel.ignorePublisherPaddingBooks.collectAsState()
+    val ignorePublisherPadding = state.bookId in ignorePublisherPaddingBooks
     val wordLookupState by viewModel.wordLookupState.collectAsState()
 
     val activeDecorations = remember(dbHighlights) {
@@ -292,6 +294,10 @@ private fun ReaderSuccess(
                 targetLocator = screenState.targetLocator,
                 allPositions = state.allPositions,
                 preferences = preferences.epub.copy(scroll = engineScrollMode),
+                imageTone = preferences.imageTone,
+                imageSizePercent = preferences.imageSizePercent,
+                imageBorderRadiusDp = preferences.imageBorderRadiusDp,
+                ignorePublisherPadding = ignorePublisherPadding,
                 commands = viewModel.commands,
                 wordLookupState = wordLookupState,
                 decorations = activeDecorations,
@@ -559,6 +565,11 @@ private fun ReaderSuccess(
             },
             onVolumeNavigationChange = { viewModel.updateVolumeNavigation(it) },
             onNightLightChange = { viewModel.updateNightLight(it) },
+            onImageToneChange = { viewModel.updateImageTone(it) },
+            onImageSizePercentChange = { viewModel.updateImageSizePercent(it) },
+            onImageBorderRadiusChange = { viewModel.updateImageBorderRadiusDp(it) },
+            ignorePublisherPadding = ignorePublisherPadding,
+            onIgnorePublisherPaddingChange = { viewModel.updateIgnorePublisherPadding(state.bookId, it) },
             onDismiss = { screenState.showSettingsSheet = false }
         )
     }
