@@ -31,6 +31,7 @@ fun ReadiumFragmentHost(
     onSelectionStarted: () -> Unit = {},
     onSelectionEnded: () -> Unit = {},
     onSelectionChanged: (text: String) -> Unit = {},
+    onSelectionState: (payload: String?) -> Unit = {},
     onNextChapterRequested: () -> Unit = {},
     onPreviousChapterRequested: () -> Unit = {},
     onClearSelection: (() -> Unit) -> Unit = { it() },
@@ -44,6 +45,7 @@ fun ReadiumFragmentHost(
     val currentOnSelectionStarted by rememberUpdatedState(onSelectionStarted)
     val currentOnSelectionEnded by rememberUpdatedState(onSelectionEnded)
     val currentOnSelectionChanged by rememberUpdatedState(onSelectionChanged)
+    val currentOnSelectionState by rememberUpdatedState(onSelectionState)
     val currentOnNextChapterRequested by rememberUpdatedState(onNextChapterRequested)
     val currentOnPreviousChapterRequested by rememberUpdatedState(onPreviousChapterRequested)
     val currentOnClearSelection by rememberUpdatedState(onClearSelection)
@@ -57,6 +59,7 @@ fun ReadiumFragmentHost(
                     clipToPadding = false
                     fitsSystemWindows = false
                     this.onSelectionChanged = currentOnSelectionChanged
+                    this.onSelectionState = currentOnSelectionState
                     this.scrollMode = preferences.scroll == true
 
                     ViewCompat.setOnApplyWindowInsetsListener(this) { _, _ -> WindowInsetsCompat.CONSUMED }
@@ -88,6 +91,7 @@ fun ReadiumFragmentHost(
                 view.onSelectionStarted = currentOnSelectionStarted
                 view.onSelectionEnded = currentOnSelectionEnded
                 view.onSelectionChanged = currentOnSelectionChanged
+                view.onSelectionState = currentOnSelectionState
                 view.onNextChapterRequested = currentOnNextChapterRequested
                 view.onPreviousChapterRequested = currentOnPreviousChapterRequested
                 currentOnClearSelection { view.finishActionMode() }

@@ -14,6 +14,7 @@ import com.yugentech.quill.library.repository.LibraryRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
@@ -30,17 +31,22 @@ class LibraryViewModel(
     // (Eagerly, not WhileSubscribed): leaving the tab and coming back shows them as they were,
     // instead of starting from empty lists and filling in again.
     val userCategories: StateFlow<List<CategoryEntity>> = categoryRepository.getUserCategories()
+        .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
     // The main sections' queries, each run once and shared: the sections below show them, and
     // sectionsLoaded() waits for their first answers, without querying the database twice
     private val lastReadSource = libraryRepository.getLastReadBook()
+        .distinctUntilChanged()
         .shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
     private val historySource = libraryRepository.getReadingHistory()
+        .distinctUntilChanged()
         .shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
     private val favoritesSource = libraryRepository.getFavoriteBooks()
+        .distinctUntilChanged()
         .shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
     private val shelfSource = libraryRepository.getBookShelf()
+        .distinctUntilChanged()
         .shareIn(viewModelScope, SharingStarted.Eagerly, replay = 1)
 
     val lastReadBook: StateFlow<LibraryBookView?> = lastReadSource
@@ -51,7 +57,8 @@ class LibraryViewModel(
 
     val allHistoryBooks: StateFlow<List<LibraryBookView>> =
         libraryRepository.getCompleteReadingHistory()
-            .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
+            .distinctUntilChanged()
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val favoriteBooks: StateFlow<List<LibraryBookView>> = favoritesSource
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -66,7 +73,7 @@ class LibraryViewModel(
      * [LibraryState.Content], following the books from there on.
      */
     val libraryState: StateFlow<LibraryState> = combine(
-        libraryRepository.hasLibraryBooks(),
+        libraryRepository.hasLibraryBooks().distinctUntilChanged(),
         sectionsLoaded()
     ) { hasBooks, loaded ->
         when {
@@ -102,7 +109,9 @@ class LibraryViewModel(
             val scope = CoroutineScope(viewModelScope.coroutineContext + SupervisorJob(viewModelScope.coroutineContext[Job]))
             CategoryFlow(
                 scope,
-                libraryRepository.getBooksByCategory(category).stateIn(scope, SharingStarted.Eagerly, emptyList())
+                libraryRepository.getBooksByCategory(category)
+                    .distinctUntilChanged()
+                    .stateIn(scope, SharingStarted.Eagerly, emptyList())
             )
         }.books
 

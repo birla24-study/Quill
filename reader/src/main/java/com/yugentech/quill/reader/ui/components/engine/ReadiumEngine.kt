@@ -43,13 +43,13 @@ import com.yugentech.theme.LocalBlurEnabled
 import dev.chrisbanes.haze.HazeState
 import dev.chrisbanes.haze.hazeSource
 import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.json.JSONObject
-import org.json.JSONTokener
 import org.readium.r2.navigator.DecorableNavigator
 import org.readium.r2.navigator.Decoration
 import org.readium.r2.navigator.epub.EpubNavigatorFragment
@@ -81,6 +81,7 @@ private const val SCREEN_EDGE_MARGIN = 8f
 // its first line.
 private const val TOOLBAR_HEIGHT_DP = 78f
 private const val WORD_CARD_HEIGHT_DP = 122f
+private val WHITESPACE_REGEX = Regex("\\s+")
 
 @OptIn(ExperimentalReadiumApi::class)
 @Composable
@@ -134,6 +135,9 @@ fun ReadiumEngine(
     var isClearingSelection by remember { mutableStateOf(false) }
     var clearNativeSelectionRequest by remember { mutableStateOf<(() -> Unit)?>(null) }
     var toolbarY by remember { mutableStateOf(0.dp) }
+    val selectionEvents = remember(fragmentTag) { Channel<String?>(Channel.UNLIMITED) }
+    val initialPrefsOnAttach = remember(fragmentTag) { preferences }
+    var hasSkippedInitialPrefs by remember(fragmentTag) { mutableStateOf(false) }
 
     val screenHeightDp = LocalConfiguration.current.screenHeightDp.toFloat()
     val scope = rememberCoroutineScope()
@@ -193,7 +197,7 @@ fun ReadiumEngine(
             val text = obj.optString("text")
                 .replace('\n', ' ')
                 .replace('\r', ' ')
-                .replace(Regex("\\s+"), " ")
+                .replace(WHITESPACE_REGEX, " ")
                 .trim()
             val rects = obj.optJSONArray("rects")
             val locator = nav.currentSelection()?.locator
@@ -259,6 +263,9 @@ fun ReadiumEngine(
                     haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
                     lastBridgeText = text
                 }
+            },
+            onSelectionState = { payload ->
+                selectionEvents.trySend(payload)
             },
             onNextChapterRequested = {
                 scope.launch { navigator?.goForward(animated = false) }
@@ -413,6 +420,10 @@ fun ReadiumEngine(
 
     LaunchedEffect(preferences, navigator) {
         val nav = navigator ?: return@LaunchedEffect
+        if (!hasSkippedInitialPrefs) {
+            hasSkippedInitialPrefs = true
+            if (preferences == initialPrefsOnAttach) return@LaunchedEffect
+        }
         // Inject the new background colour directly into the WebView before Readium's
         // own preference update reaches the renderer. This closes the timing gap that
         // causes a "two-piece" flicker in paged mode: the Compose outer Box repaints
@@ -455,103 +466,37 @@ fun ReadiumEngine(
         }
     }
 
-    // Polling Loop for Selection Info (Transparent native selection tracking)
+    // Event-driven selection updates pushed by the JS selectionchange listener via SelectionBridge.
     LaunchedEffect(navigator) {
-        val nav = navigator ?: return@LaunchedEffect
-        // The payload the toolbar was last built from, so it's only rebuilt when that changes
+        navigator ?: return@LaunchedEffect
         var lastSyncedJson: String? = null
 
-        while (true) {
-            // Checked often, so a settled selection gets its toolbar without a noticeable wait
-            delay(50)
-            val json = try {
-                nav.evaluateJavascript("""
-                    (function() {
-                        // The selection is still changing. A run of changes is a handle being
-                        // dragged: the toolbar steps aside. One or two is the system adjusting a
-                        // fresh selection (Smart Text Selection widening it to a phrase): the
-                        // toolbar holds still instead of vanishing and coming straight back.
-                        if (window.__quillSelChanging) {
-                            return (window.__quillSelChangeCount || 0) >= $DRAG_CHANGE_COUNT ? 'dragging' : 'settling';
-                        }
-
-                        var sel = window.getSelection();
-                        var liveActive = sel && !sel.isCollapsed && sel.rangeCount > 0 && sel.toString();
-                        if (liveActive) {
-                            var range = sel.getRangeAt(0);
-                            var rects = range.getClientRects();
-                            var filteredRects = [];
-                            var pageTol = window.innerWidth * 0.1;
-                            for (var i = 0; i < rects.length; i++) {
-                                var r = rects[i];
-                                if (r.left >= -pageTol && r.left < window.innerWidth + pageTol) {
-                                    filteredRects.push({top: r.top, bottom: r.bottom, left: r.left, right: r.right});
-                                }
-                            }
-                            // Fallback: focus is always on the current page
-                            if (filteredRects.length === 0 && sel.focusNode) {
-                                try {
-                                    var fr = document.createRange();
-                                    var fo = Math.min(sel.focusOffset, sel.focusNode.nodeType === 3 ? sel.focusNode.length : sel.focusNode.childNodes.length);
-                                    fr.setStart(sel.focusNode, fo);
-                                    fr.collapse(true);
-                                    var fRect = fr.getBoundingClientRect();
-                                    if (fRect.height > 0) {
-                                        filteredRects.push({top: fRect.top, bottom: fRect.bottom, left: fRect.left, right: fRect.right});
-                                    }
-                                } catch(e) {}
-                            }
-                            if (filteredRects.length > 0) {
-                                var liveData = JSON.stringify({ text: sel.toString(), rects: filteredRects });
-                                window.__quillSelData = liveData;
-                                return liveData;
-                            }
-                        }
-                        // If live selection is gone or produced no rects, use stored capture from
-                        // selectionchange — handles the case where Readium collapsed the selection
-                        // before the poll ran (cross-page anchor on a continuation paragraph).
-                        var captured = window.__quillSelData;
-                        return (typeof captured === 'string') ? captured : JSON.stringify(captured) || null;
-                    })()
-                """.trimIndent())
-            } catch (_: Exception) { null }
-
-            // evaluateJavascript hands back the script's result JSON-encoded, so the payload
-            // (itself JSON) arrives as a JSON string literal. Decode it properly: stripping the
-            // outer quotes and un-escaping \" by hand broke on any selection holding a straight
-            // quote (the toolbar never appeared) and left \n and \\ escaped in copied text.
-            val processedJson = json?.let { raw ->
-                runCatching { JSONTokener(raw).nextValue() as? String }.getOrNull()
-            }
-
-            if (isClearingSelection) {
-                // Ignore poll results while a manual clear is in progress
-                continue
-            }
+        for (payload in selectionEvents) {
+            if (isClearingSelection) continue
 
             when {
                 // A handle is being dragged: hide until it's let go
-                processedJson == "dragging" -> {
+                payload == "dragging" -> {
                     selectionInfo = null
                     lastSyncedJson = null
                     onClearWordLookup()
                 }
-                // A brief adjustment: keep whatever is showing (or not yet showing) as it is
-                processedJson == "settling" -> Unit
-                processedJson == null || processedJson == "null" || processedJson == "undefined" || processedJson == "{}" -> {
+                payload == null || payload == "null" || payload == "undefined" || payload == "{}" -> {
                     selectionInfo = null
                     lastSyncedJson = null
                     onClearWordLookup()
                 }
                 // A new or changed stable selection: show the toolbar, or bring the one showing
                 // up to date (its text and place) when the selection settled differently.
-                processedJson != lastSyncedJson -> {
-                    syncSelection(processedJson)
-                    lastSyncedJson = if (selectionInfo != null) processedJson else null
+                payload != lastSyncedJson -> {
+                    syncSelection(payload)
+                    lastSyncedJson = if (selectionInfo != null) payload else null
                 }
             }
         }
     }
+
+    var lastInjectedHref by remember(navigator) { mutableStateOf<String?>(null) }
 
     LaunchedEffect(
         navigator,
@@ -618,17 +563,15 @@ fun ReadiumEngine(
         suspend fun injectSelectionHandler() {
             val js = """
                 (function() {
-                    var scrollEl = document.scrollingElement || document.documentElement;
+                    function refreshPageState() {
+                        // Clear stored selection data on every page navigation so stale data
+                        // from the previous page never leaks into the new page's toolbar.
+                        window.__quillSelData = null;
 
-                    // Clear stored selection data on every page navigation so stale data
-                    // from the previous page never leaks into the new page's toolbar.
-                    window.__quillSelData = null;
-
-                    // Always refresh page-start fallback on every page render/navigation.
-                    // Prefer a node whose offset-0 is on the current page (not a continuation from the
-                    // previous column), because Readium resolves the locator from the node start.
-                    // If all visible text is a continuation, fall back to the caret position.
-                    (function() {
+                        // Always refresh page-start fallback on every page render/navigation.
+                        // Prefer a node whose offset-0 is on the current page (not a continuation from the
+                        // previous column), because Readium resolves the locator from the node start.
+                        // If all visible text is a continuation, fall back to the caret position.
                         var tol = window.innerWidth * 0.1;
                         function nodeStartOnPage(node) {
                             if (!node || node.nodeType !== 3) return false;
@@ -655,18 +598,66 @@ fun ReadiumEngine(
                             window.__quillPageStartNode   = found.node;
                             window.__quillPageStartOffset = found.offset;
                         }
-                    })();
+                    }
+
+                    window.__quillRefreshPageState = refreshPageState;
+                    refreshPageState();
 
                     if (window.__quillScrollLockInstalled) return;
                     window.__quillScrollLockInstalled = true;
                     window.__quillSelectionActive = false;
                     window.__quillSelChanging = false;
 
+                    var scrollEl         = document.scrollingElement || document.documentElement;
                     var lockedScrollLeft = 0;
                     var rafId            = null;
                     var selChangeTimer   = null;
                     var lastCapture      = 0;
                     var lastBridgeText   = "";
+                    var draggingNotified = false;
+
+                    function emitSelectionState(payload) {
+                        if (window.quillSelection && window.quillSelection.onSelectionState) {
+                            window.quillSelection.onSelectionState(payload);
+                        }
+                    }
+
+                    function computeSelectionPayload() {
+                        var sel = window.getSelection();
+                        var liveActive = sel && !sel.isCollapsed && sel.rangeCount > 0 && sel.toString();
+                        if (liveActive) {
+                            var range = sel.getRangeAt(0);
+                            var rects = range.getClientRects();
+                            var filteredRects = [];
+                            var pageTol = window.innerWidth * 0.1;
+                            for (var i = 0; i < rects.length; i++) {
+                                var r = rects[i];
+                                if (r.left >= -pageTol && r.left < window.innerWidth + pageTol) {
+                                    filteredRects.push({top: r.top, bottom: r.bottom, left: r.left, right: r.right});
+                                }
+                            }
+                            if (filteredRects.length === 0 && sel.focusNode) {
+                                try {
+                                    var fr = document.createRange();
+                                    var fo = Math.min(sel.focusOffset, sel.focusNode.nodeType === 3 ? sel.focusNode.length : sel.focusNode.childNodes.length);
+                                    fr.setStart(sel.focusNode, fo);
+                                    fr.collapse(true);
+                                    var fRect = fr.getBoundingClientRect();
+                                    if (fRect.height > 0) {
+                                        filteredRects.push({top: fRect.top, bottom: fRect.bottom, left: fRect.left, right: fRect.right});
+                                    }
+                                } catch(e) {}
+                            }
+                            if (filteredRects.length > 0) {
+                                var liveData = JSON.stringify({ text: sel.toString(), rects: filteredRects });
+                                window.__quillSelData = liveData;
+                                return liveData;
+                            }
+                        }
+                        var captured = window.__quillSelData;
+                        if (!captured) return "null";
+                        return (typeof captured === 'string') ? captured : JSON.stringify(captured) || "null";
+                    }
 
                     // Use the raw descriptor to bypass any overrides and avoid triggering
                     // Readium's own scroll listeners when we restore position.
@@ -720,11 +711,13 @@ fun ReadiumEngine(
                             window.__quillSelChanging = false;
                             window.__quillSelChangeCount = 0;
                             lastBridgeText = "";
+                            draggingNotified = false;
                             if (selChangeTimer) { clearTimeout(selChangeTimer); selChangeTimer = null; }
                             if (window.__quillSelectionActive) {
                                 window.__quillSelectionActive = false;
                                 setInstantScroll(false);
                             }
+                            emitSelectionState("null");
                             return;
                         }
 
@@ -790,6 +783,10 @@ fun ReadiumEngine(
                         if (!window.__quillSelChanging) window.__quillSelChangeCount = 0;
                         window.__quillSelChangeCount = (window.__quillSelChangeCount || 0) + 1;
                         window.__quillSelChanging = true;
+                        if (window.__quillSelChangeCount >= $DRAG_CHANGE_COUNT && !draggingNotified) {
+                            draggingNotified = true;
+                            emitSelectionState("dragging");
+                        }
                         // How long the selection must hold still to count as settled. A fresh
                         // selection (a change or two) settles quickly, so the toolbar comes up
                         // promptly; a handle drag (a run of changes) waits longer, so a brief pause
@@ -799,6 +796,8 @@ fun ReadiumEngine(
                         selChangeTimer = setTimeout(function() {
                             window.__quillSelChanging = false;
                             window.__quillSelChangeCount = 0;
+                            draggingNotified = false;
+                            emitSelectionState(computeSelectionPayload());
                         }, settleMs);
                     });
                 })();
@@ -807,12 +806,22 @@ fun ReadiumEngine(
         }
 
         injectSelectionStyles()
-        injectSelectionHandler()
+        if (lastInjectedHref == null) {
+            injectSelectionHandler()
+        }
 
         lifecycleOwner.lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             nav.currentLocator.collectLatest { locator ->
-                injectSelectionStyles()
-                injectSelectionHandler()
+                val cleanHref = locator.href.toString().substringBefore("#")
+                if (cleanHref != lastInjectedHref) {
+                    lastInjectedHref = cleanHref
+                    injectSelectionStyles()
+                    injectSelectionHandler()
+                } else {
+                    try {
+                        nav.evaluateJavascript("window.__quillRefreshPageState && window.__quillRefreshPageState();")
+                    } catch (_: Exception) {}
+                }
                 onLocatorChange(locator)
             }
         }

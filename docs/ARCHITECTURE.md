@@ -30,7 +30,7 @@ Quill is a multi-module Android (Kotlin + Jetpack Compose) project using Gradle 
 | :--- | :--- | :--- |
 | `:app` | `com.yugentech.quill` | Application entry (`QuillApp`, `MainActivity`), Compose navigation (`AppNavHost` + feature graphs), feature ViewModels/Repositories (Library, Discover/Standard Ebooks OPDS, BookDetails, Insights, Storage, Categories, Notifications, Settings), Koin DI wiring, WorkManager setup. |
 | `:reader` | `com.yugentech.quill.reader` | `ReaderActivity`, Readium navigator wrapper (`ReadiumEngine`, `ReadiumFragmentHost`, `ReadiumActionMode`), `ReaderViewModel`, reader settings (`ReaderDataStore`), reading sessions, offline StarDict dictionary engine (`DictZipReader`, `StarDictDictionary`, `EnglishWordNormalizer`, `DictionarySheet`), and ambient audio (`BackgroundSoundService` via Media3 ExoPlayer). |
-| `:database` | `com.yugentech.quill.database` | Room `AppDatabase` (version 5), migrations (`MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`), DAOs, Entities, `LibraryBookView`, mappers, and domain models (`Book`, `BookSource`, `Chapter`, `Category`, `UserData`). |
+| `:database` | `com.yugentech.quill.database` | Room `AppDatabase` (version 1), DAOs, Entities, `LibraryBookView`, mappers, and domain models (`Book`, `BookSource`, `Chapter`, `Category`, `UserData`). |
 | `:domain` | `com.yugentech.quill.domain` | Cross-module repository interfaces (`DictionaryRepository`) and shared models (`SettingsConfiguration`, `DictionaryEntry`). |
 | `:theme` | `com.yugentech.theme` | Material 3 expressive theme (`QuillTheme`, `SheetTheme`), dynamic theme reveal (`ThemeRevealHost`), design tokens (`spacing`, `corners`, `components`, `icons`, `elevation`), `LocaleContext`, and `AppConstants`. |
 
@@ -38,7 +38,7 @@ Quill is a multi-module Android (Kotlin + Jetpack Compose) project using Gradle 
 
 ## 2. Persistence Layer (`:database` & DataStores)
 
-### Room Database (`AppDatabase`, v5)
+### Room Database (`AppDatabase`, v1)
 Defined in [AppDatabase.kt](../database/src/main/java/com/yugentech/quill/database/database/AppDatabase.kt):
 
 | Entity / View | Table | Purpose | Phase 1 Status |

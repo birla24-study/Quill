@@ -1,13 +1,21 @@
 package com.yugentech.quill.database.entity
 
 import androidx.room.Entity
+import androidx.room.Index
 import androidx.room.PrimaryKey
 import com.yugentech.quill.database.model.BookSource
 import com.yugentech.quill.database.model.Chapter
 import com.yugentech.quill.database.model.DownloadStatus
 
 @Entity(
-    tableName = "books"
+    tableName = "books",
+    indices = [
+        Index(value = ["lastReadTime"]),
+        Index(value = ["isFavorite", "addedAt"]),
+        Index(value = ["userCategory", "addedAt"]),
+        Index(value = ["downloadStatus", "fileSizeBytes"]),
+        Index(value = ["source", "title", "author"])
+    ]
 )
 data class BookEntity(
     @PrimaryKey(autoGenerate = false)

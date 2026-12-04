@@ -12,7 +12,6 @@ sealed class ReaderUiState {
         val bookId: String,
         val publication: Publication,
         val totalPages: Int,
-        val allPositions: List<Locator>,
         val initialLocator: Locator?
     ) : ReaderUiState()
 }

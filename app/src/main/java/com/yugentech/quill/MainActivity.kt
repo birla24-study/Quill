@@ -26,6 +26,7 @@ import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.navigation.compose.rememberNavController
+import com.yugentech.quill.domain.model.SettingsConfiguration
 import com.yugentech.quill.localization.AppLocale
 import com.yugentech.quill.navigation.host.AppNavHost
 import com.yugentech.quill.theme.viewmodel.ThemeViewModel
@@ -33,12 +34,10 @@ import com.yugentech.quill.user.datastore.UserDataStore
 import com.yugentech.theme.QuillTheme
 import com.yugentech.theme.ThemeRevealHost
 import com.yugentech.theme.models.ThemeMode
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
 import org.koin.android.ext.android.inject
 import org.koin.androidx.compose.koinViewModel
-import kotlin.time.Duration.Companion.milliseconds
 
 class MainActivity : FragmentActivity() {
 
@@ -55,20 +54,6 @@ class MainActivity : FragmentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         val splashScreen = installSplashScreen()
 
-        // The splash's minimum time is for launching the app only. When the activity is created
-        // again (savedInstanceState is set: a configuration change Android applied by recreating
-        // it, which a language change can do), there's no splash to show, and holding the first
-        // frame back for a second just leaves the window blank. The view models survive the
-        // recreation, so the screen is ready to draw straight away.
-        val isLaunch = savedInstanceState == null
-        val animationReady = MutableStateFlow(!isLaunch)
-        if (isLaunch) {
-            lifecycleScope.launch {
-                delay(1000.milliseconds)
-                animationReady.value = true
-            }
-        }
-
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) {
             extractImportUri(intent)?.let { pendingImportUri = it }
@@ -79,7 +64,7 @@ class MainActivity : FragmentActivity() {
             }
         }
         splashScreen.setKeepOnScreenCondition {
-            !animationReady.value || showOnboardingState.value == null
+            showOnboardingState.value == null
         }
 
         setContent {
@@ -96,27 +81,29 @@ class MainActivity : FragmentActivity() {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
             }
 
-            enableEdgeToEdge(
-                statusBarStyle = if (darkTheme) {
-                    SystemBarStyle.dark(scrim = Color.TRANSPARENT)
-                } else {
-                    SystemBarStyle.light(scrim = Color.TRANSPARENT, darkScrim = Color.TRANSPARENT)
-                },
-                navigationBarStyle = if (darkTheme) {
-                    SystemBarStyle.dark(scrim = Color.TRANSPARENT)
-                } else {
-                    SystemBarStyle.light(scrim = Color.TRANSPARENT, darkScrim = Color.TRANSPARENT)
-                }
-            )
+            LaunchedEffect(darkTheme) {
+                enableEdgeToEdge(
+                    statusBarStyle = if (darkTheme) {
+                        SystemBarStyle.dark(scrim = Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(scrim = Color.TRANSPARENT, darkScrim = Color.TRANSPARENT)
+                    },
+                    navigationBarStyle = if (darkTheme) {
+                        SystemBarStyle.dark(scrim = Color.TRANSPARENT)
+                    } else {
+                        SystemBarStyle.light(scrim = Color.TRANSPARENT, darkScrim = Color.TRANSPARENT)
+                    }
+                )
+            }
 
             // Which sources are down for maintenance, for every cover in the app
             val maintenanceMonitor = koinInject<SourceMaintenanceMonitor>()
             val sourcesDown by maintenanceMonitor.down.collectAsStateWithLifecycle()
-            val settingsConfig by userDataStore.settingsConfiguration.collectAsStateWithLifecycle(
-                initialValue = com.yugentech.quill.domain.model.SettingsConfiguration()
+            val settingsConfig by userDataStore.settingsConfiguration.collectAsStateWithLifecycle<SettingsConfiguration?>(
+                initialValue = null
             )
-            LaunchedEffect(settingsConfig.offlineMode) {
-                if (!settingsConfig.offlineMode) {
+            LaunchedEffect(settingsConfig?.offlineMode) {
+                if (settingsConfig?.offlineMode == false) {
                     maintenanceMonitor.checkAllIfDue()
                 }
             }

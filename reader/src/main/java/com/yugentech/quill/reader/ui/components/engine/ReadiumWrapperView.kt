@@ -35,6 +35,7 @@ class ReadiumWrapperView @JvmOverloads constructor(
     var onSelectionStarted: () -> Unit = {}
     var onSelectionEnded: () -> Unit = {}
     var onSelectionChanged: (text: String) -> Unit = {}
+    var onSelectionState: (payload: String?) -> Unit = {}
     var onNextChapterRequested: () -> Unit = {}
     var onPreviousChapterRequested: () -> Unit = {}
     var currentSelectionLocator: Locator? = null

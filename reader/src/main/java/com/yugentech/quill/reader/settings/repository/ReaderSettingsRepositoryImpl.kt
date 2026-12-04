@@ -7,6 +7,8 @@ import com.yugentech.quill.reader.settings.model.ReaderSettings
 import com.yugentech.quill.reader.ui.components.engine.ReaderDefaults
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.readium.r2.navigator.epub.EpubPreferences
 import org.readium.r2.navigator.epub.EpubPreferencesSerializer
 import timber.log.Timber
@@ -20,8 +22,24 @@ class ReaderSettingsRepositoryImpl(
     override val ignorePublisherPaddingBooks: Flow<Set<String>> =
         readerDataStore.ignorePublisherPaddingBooksFlow
 
+    private val epubPreferencesFlow: Flow<EpubPreferences> =
+        readerDataStore.preferencesJsonFlow
+            .distinctUntilChanged()
+            .map { jsonString ->
+                if (jsonString != null) {
+                    try {
+                        serializer.deserialize(jsonString)
+                    } catch (e: Exception) {
+                        Timber.e(e, "Failed to parse saved EpubPreferences")
+                        ReaderDefaults.getPreferences()
+                    }
+                } else {
+                    ReaderDefaults.getPreferences()
+                }
+            }
+
     override val readerSettings: Flow<ReaderSettings> = combine<Any?, ReaderSettings>(
-        readerDataStore.preferencesJsonFlow,
+        epubPreferencesFlow,
         readerDataStore.volumeNavFlow,
         readerDataStore.nightLightFlow,
         readerDataStore.autoPlaySoundFlow,
@@ -31,7 +49,7 @@ class ReaderSettingsRepositoryImpl(
         readerDataStore.imageSizePercentFlow,
         readerDataStore.imageBorderRadiusDpFlow
     ) { args ->
-        val jsonString = args[0] as? String
+        val epub = args[0] as EpubPreferences
         val volumeNav = args[1] as Boolean
         val nightLight = args[2] as Boolean
         val autoPlay = args[3] as Boolean
@@ -41,16 +59,6 @@ class ReaderSettingsRepositoryImpl(
         val imageSizePercent = args[7] as Int
         val imageBorderRadiusDp = args[8] as Int
 
-        val epub = if (jsonString != null) {
-            try {
-                serializer.deserialize(jsonString)
-            } catch (e: Exception) {
-                Timber.e(e, "Failed to parse saved EpubPreferences")
-                ReaderDefaults.getPreferences()
-            }
-        } else {
-            ReaderDefaults.getPreferences()
-        }
         val lastSound = BackgroundSound.fromId(lastSoundId)
         val imageTone = imageToneName?.let {
             runCatching { ImageTone.valueOf(it) }.getOrNull()

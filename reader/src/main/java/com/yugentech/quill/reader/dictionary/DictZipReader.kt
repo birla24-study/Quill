@@ -74,28 +74,34 @@ class DictZipReader private constructor(
         val inflater = Inflater(true)
         try {
             inflater.setInput(compressed)
-            val out = ByteArrayOutputStream(expectedSize)
-            val buf = ByteArray(8192)
+            var out = ByteArray(expectedSize.coerceAtLeast(256))
+            var total = 0
             while (!inflater.finished()) {
-                val count = inflater.inflate(buf)
+                if (total == out.size) {
+                    out = out.copyOf(out.size * 2)
+                }
+                val count = inflater.inflate(out, total, out.size - total)
                 if (count > 0) {
-                    out.write(buf, 0, count)
+                    total += count
                 } else if (inflater.needsInput() || inflater.needsDictionary()) {
                     break
                 }
             }
-            return out.toByteArray()
+            return if (total == out.size) out else out.copyOf(total)
         } finally {
             inflater.end()
         }
     }
 
     override fun close() {
+        synchronized(chunkCache) {
+            chunkCache.clear()
+        }
         source.close()
     }
 
     companion object {
-        private const val MAX_CACHED_CHUNKS = 6
+        private const val MAX_CACHED_CHUNKS = 20
         private const val GZIP_MAGIC_0 = 0x1F
         private const val GZIP_MAGIC_1 = 0x8B
         private const val FLG_FHCRC = 1 shl 1

@@ -15,7 +15,10 @@ import androidx.room.PrimaryKey
             onDelete = ForeignKey.CASCADE
         )
     ],
-    indices = [Index("bookId")]
+    indices = [
+        Index(value = ["bookId", "startTime"]),
+        Index(value = ["startTime"])
+    ]
 )
 data class ReadingSessionEntity(
     @PrimaryKey(autoGenerate = true)

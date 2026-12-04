@@ -25,11 +25,14 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
+import org.readium.r2.navigator.Decoration
 import org.readium.r2.navigator.epub.EpubPreferences
 import org.readium.r2.shared.publication.Link
 import org.readium.r2.shared.publication.Locator
@@ -66,6 +69,32 @@ class ReaderViewModel(
     private val _highlights = MutableStateFlow<List<HighlightEntity>>(emptyList())
     val highlights = _highlights.asStateFlow()
 
+    val decorations = _highlights
+        .map { list ->
+            list.mapNotNull { entity ->
+                try {
+                    Locator.fromJSON(JSONObject(entity.locatorJson))?.let { locator ->
+                        Decoration(
+                            id = entity.id,
+                            locator = locator,
+                            style = Decoration.Style.Highlight(tint = entity.colorInt)
+                        )
+                    }
+                } catch (_: Exception) {
+                    null
+                }
+            }
+        }
+        .flowOn(Dispatchers.Default)
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = emptyList()
+        )
+
+    private val _positions = MutableStateFlow<List<Locator>>(emptyList())
+    val positions = _positions.asStateFlow()
+
     private val _activeSound = MutableStateFlow<BackgroundSound>(BackgroundSound.NONE)
     val activeSound = _activeSound.asStateFlow()
 
@@ -94,12 +123,6 @@ class ReaderViewModel(
     private var tocMap: Map<String, String> = emptyMap()
 
     private var sessionStartTime: Long = 0L
-
-    init {
-        viewModelScope.launch(Dispatchers.IO) {
-            dictionaryRepository.warmUp()
-        }
-    }
 
     fun loadBook(bookId: String, initialHref: String?, locatorJson: String? = null) {
         viewModelScope.launch {
@@ -131,7 +154,6 @@ class ReaderViewModel(
                         .getOrElse { error -> throw Exception("Failed to open publication: $error") }
 
                     publication = pub
-                    val positions = pub.positions()
                     tocMap = flattenToc(pub.tableOfContents)
 
                     val targetLocator = locatorJson?.let { jsonStr ->
@@ -166,11 +188,18 @@ class ReaderViewModel(
                         bookId = bookId,
                         publication = pub,
                         totalPages = totalPages,
-                        allPositions = positions,
                         initialLocator = finalLocator
                     )
 
                     observeHighlights(bookId)
+
+                    // Compute full position list after emitting Success so the navigator starts
+                    // rendering immediately, then warm up the dictionary once I/O settles.
+                    viewModelScope.launch(Dispatchers.IO) {
+                        _positions.value = runCatching { pub.positions() }.getOrDefault(emptyList())
+                        delay(300)
+                        dictionaryRepository.warmUp()
+                    }
 
                     // Auto-play sound if enabled
                     viewModelScope.launch {
@@ -436,6 +465,7 @@ class ReaderViewModel(
     override fun onCleared() {
         saveReadingSession()
         backgroundSoundRepository.stop()
+        dictionaryRepository.release()
         super.onCleared()
         publication?.close()
     }

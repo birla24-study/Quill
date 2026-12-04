@@ -10,15 +10,12 @@ import com.yugentech.quill.database.entity.BookEntity
 import com.yugentech.quill.database.model.BookSource
 import com.yugentech.quill.database.model.DownloadStatus
 import com.yugentech.quill.utils.EpubParser
+import com.yugentech.quill.utils.ParsedEpub
 import com.yugentech.theme.tokens.AppConstants
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.readium.r2.shared.publication.services.cover
-import org.readium.r2.shared.util.asset.AssetRetriever
 import org.readium.r2.shared.util.getOrElse
-import org.readium.r2.shared.util.http.DefaultHttpClient
-import org.readium.r2.streamer.PublicationOpener
-import org.readium.r2.streamer.parser.DefaultPublicationParser
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
@@ -105,10 +102,7 @@ object LocalBookImporter {
                 FileOutputStream(tempFile).use { output -> input.copyTo(output) }
             } ?: return ImportResult.Failure(fileName, AppStrings.get(R.string.import_error_open_file))
 
-            val httpClient = DefaultHttpClient()
-            val assetRetriever = AssetRetriever(context.contentResolver, httpClient)
-            val parser = DefaultPublicationParser(context, httpClient, assetRetriever, null)
-            val opener = PublicationOpener(parser, emptyList(), onCreatePublication = {})
+            val (assetRetriever, opener) = EpubParser.getToolkit(context)
 
             val asset = assetRetriever.retrieve(tempFile)
                 .getOrElse { return ImportResult.Failure(fileName, AppStrings.get(R.string.import_error_not_epub)) }
@@ -124,6 +118,7 @@ object LocalBookImporter {
             val language: String
             val subjects: List<String>
             val cover: Bitmap?
+            val parsed: ParsedEpub?
             try {
                 title = metadata.title?.trim()
                     ?.ifBlank { null }
@@ -145,6 +140,10 @@ object LocalBookImporter {
                 language = metadata.languages.firstOrNull() ?: "en"
                 subjects = metadata.subjects.map { it.name.trim() }.filter { it.isNotBlank() }
                 cover = publication.cover()
+                // Extract chapters & page count from the already-open publication instead of re-opening the EPUB.
+                parsed = runCatching { EpubParser.parsePublication(publication, title) }
+                    .onFailure { Timber.w(it, "Failed to parse imported book chapters") }
+                    .getOrNull()
             } finally {
                 publication.close()
             }
@@ -176,11 +175,6 @@ object LocalBookImporter {
                 downloadStatus = DownloadStatus.DOWNLOADED,
                 addedAt = System.currentTimeMillis()
             )
-
-            // The chapter list and page count; a book Readium opened is still added without them
-            val parsed = runCatching { EpubParser(context).parse(destFile.absolutePath, title) }
-                .onFailure { Timber.w(it, "Failed to parse imported book chapters") }
-                .getOrNull()
 
             bookDao.insertBook(
                 if (parsed == null) {

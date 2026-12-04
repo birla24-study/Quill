@@ -16,16 +16,33 @@ data class StarDictInfo(
 /**
  * Memory-compact StarDict dictionary reader.
  *
- * Keeps the raw `.idx` byte buffer and an integer table of record start offsets in RAM
- * rather than allocating hundreds of thousands of `String` objects on startup.
+ * Reads directly from a [ByteBuffer] (backed by a read-only `mmap` in production or a
+ * `ByteArray` in tests) and an integer table of record start offsets rather than allocating
+ * hundreds of thousands of `String` objects on startup.
  */
 class StarDictDictionary(
     val info: StarDictInfo,
-    private val idxBytes: ByteArray,
+    idxBuffer: ByteBuffer,
     private val recordStarts: IntArray,
-    private val dictReader: DictZipReader
+    private val dictReader: DictZipReader,
+    private val idxCloseable: Closeable? = null
 ) : Closeable {
 
+    constructor(
+        info: StarDictInfo,
+        idxBytes: ByteArray,
+        recordStarts: IntArray,
+        dictReader: DictZipReader
+    ) : this(
+        info = info,
+        idxBuffer = ByteBuffer.wrap(idxBytes),
+        recordStarts = recordStarts,
+        dictReader = dictReader,
+        idxCloseable = null
+    )
+
+    private val idxBuf: ByteBuffer = idxBuffer.duplicate().order(ByteOrder.BIG_ENDIAN)
+    private val idxLimit: Int = idxBuf.limit()
     private val is64BitOffsets = info.idxOffsetBits == 64
     private val pointerBytes = if (is64BitOffsets) 12 else 8
 
@@ -68,7 +85,7 @@ class StarDictDictionary(
             val mid = (low + high) ushr 1
             val wordStart = recordStarts[mid]
             val wordEnd = findNullByte(wordStart)
-            val cmp = compareAsciiLower(idxBytes, wordStart, wordEnd, targetLowerBytes)
+            val cmp = compareAsciiLower(idxBuf, wordStart, wordEnd, targetLowerBytes)
             when {
                 cmp < 0 -> low = mid + 1
                 cmp > 0 -> high = mid - 1
@@ -87,8 +104,8 @@ class StarDictDictionary(
         while (idx < recordStarts.size) {
             val start = recordStarts[idx]
             val end = findNullByte(start)
-            if (compareAsciiLower(idxBytes, start, end, targetLowerBytes) != 0) break
-            val headword = String(idxBytes, start, end - start, Charsets.UTF_8)
+            if (compareAsciiLower(idxBuf, start, end, targetLowerBytes) != 0) break
+            val headword = readUtf8String(start, end)
             if (headword == target) {
                 chosenIndex = idx
                 break
@@ -98,16 +115,29 @@ class StarDictDictionary(
 
         val recStart = recordStarts[chosenIndex]
         val nulPos = findNullByte(recStart)
-        val headword = String(idxBytes, recStart, nulPos - recStart, Charsets.UTF_8)
-        val ptrBuf = ByteBuffer.wrap(idxBytes, nulPos + 1, pointerBytes).order(ByteOrder.BIG_ENDIAN)
-        val dataOffset = if (is64BitOffsets) ptrBuf.long else (ptrBuf.int.toLong() and 0xFFFFFFFFL)
-        val dataLength = ptrBuf.int
+        val headword = readUtf8String(recStart, nulPos)
+        val dataOffset = if (is64BitOffsets) {
+            idxBuf.getLong(nulPos + 1)
+        } else {
+            idxBuf.getInt(nulPos + 1).toLong() and 0xFFFFFFFFL
+        }
+        val dataLength = idxBuf.getInt(nulPos + 1 + if (is64BitOffsets) 8 else 4)
         return MatchedRecord(headword, dataOffset, dataLength)
+    }
+
+    private fun readUtf8String(start: Int, end: Int): String {
+        val len = end - start
+        if (len <= 0) return ""
+        val bytes = ByteArray(len)
+        for (i in 0 until len) {
+            bytes[i] = idxBuf.get(start + i)
+        }
+        return String(bytes, Charsets.UTF_8)
     }
 
     private fun findNullByte(from: Int): Int {
         var i = from
-        while (i < idxBytes.size && idxBytes[i] != 0.toByte()) {
+        while (i < idxLimit && idxBuf.get(i) != 0.toByte()) {
             i++
         }
         return i
@@ -139,7 +169,8 @@ class StarDictDictionary(
     }
 
     override fun close() {
-        dictReader.close()
+        runCatching { dictReader.close() }
+        runCatching { idxCloseable?.close() }
     }
 
     companion object {
@@ -161,16 +192,20 @@ class StarDictDictionary(
             )
         }
 
-        fun buildRecordStarts(idxBytes: ByteArray, info: StarDictInfo): IntArray {
+        fun buildRecordStarts(idxBytes: ByteArray, info: StarDictInfo): IntArray =
+            buildRecordStarts(ByteBuffer.wrap(idxBytes), info)
+
+        fun buildRecordStarts(idxBuffer: ByteBuffer, info: StarDictInfo): IntArray {
             val ptrSize = if (info.idxOffsetBits == 64) 12 else 8
+            val limit = idxBuffer.limit()
             val starts = IntArray(info.wordCount.coerceAtLeast(16))
             var count = 0
             var pos = 0
             var out = starts
 
-            while (pos < idxBytes.size) {
-                val nul = findNullStatic(idxBytes, pos)
-                if (nul < 0 || nul + 1 + ptrSize > idxBytes.size) break
+            while (pos < limit) {
+                val nul = findNullStatic(idxBuffer, pos, limit)
+                if (nul < 0 || nul + 1 + ptrSize > limit) break
                 if (count == out.size) {
                     out = out.copyOf(out.size * 2)
                 }
@@ -180,15 +215,15 @@ class StarDictDictionary(
             return if (count == out.size) out else out.copyOf(count)
         }
 
-        private fun findNullStatic(bytes: ByteArray, from: Int): Int {
-            for (i in from until bytes.size) {
-                if (bytes[i] == 0.toByte()) return i
+        private fun findNullStatic(buf: ByteBuffer, from: Int, limit: Int): Int {
+            for (i in from until limit) {
+                if (buf.get(i) == 0.toByte()) return i
             }
             return -1
         }
 
         private fun compareAsciiLower(
-            bytes: ByteArray,
+            buf: ByteBuffer,
             start: Int,
             end: Int,
             targetLowerBytes: ByteArray
@@ -197,7 +232,7 @@ class StarDictDictionary(
             val lenB = targetLowerBytes.size
             val minLen = minOf(lenA, lenB)
             for (i in 0 until minLen) {
-                val a = toAsciiLower(bytes[start + i].toInt() and 0xFF)
+                val a = toAsciiLower(buf.get(start + i).toInt() and 0xFF)
                 val b = toAsciiLower(targetLowerBytes[i].toInt() and 0xFF)
                 if (a != b) return a - b
             }

@@ -1,6 +1,7 @@
 package com.yugentech.quill.reader.ui.parent
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -16,10 +17,11 @@ import com.yugentech.quill.reader.R
 @Stable
 class ReaderScreenState(
     private val publication: Publication,
-    private val allPositions: List<Locator>,
+    allPositions: List<Locator>,
     private val totalPages: Int,
     initialLocator: Locator?
 ) {
+    var allPositions by mutableStateOf(allPositions)
     var isMenuVisible by mutableStateOf(false)
     var showSettingsSheet by mutableStateOf(false)
     var showTocSheet by mutableStateOf(false)
@@ -106,7 +108,11 @@ fun rememberReaderScreenState(
     totalPages: Int,
     initialLocator: Locator?
 ): ReaderScreenState {
-    return remember(publication, allPositions, totalPages) {
+    val state = remember(publication, totalPages) {
         ReaderScreenState(publication, allPositions, totalPages, initialLocator)
     }
+    SideEffect {
+        state.allPositions = allPositions
+    }
+    return state
 }

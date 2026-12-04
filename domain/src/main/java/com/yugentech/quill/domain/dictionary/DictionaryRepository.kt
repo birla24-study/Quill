@@ -4,4 +4,5 @@ package com.yugentech.quill.domain.dictionary
 interface DictionaryRepository {
     suspend fun warmUp()
     suspend fun lookup(word: String): DictionaryEntry?
+    fun release() {}
 }

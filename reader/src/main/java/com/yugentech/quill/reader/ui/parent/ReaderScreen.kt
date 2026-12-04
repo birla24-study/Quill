@@ -43,6 +43,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -65,7 +66,8 @@ import com.yugentech.quill.reader.ui.components.tocSheet.TocSheet
 import com.yugentech.quill.reader.viewmodel.reader.ReaderUiState
 import com.yugentech.quill.reader.viewmodel.reader.ReaderViewModel
 import kotlinx.coroutines.delay
-import org.json.JSONObject
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import org.readium.r2.navigator.Decoration
 import org.readium.r2.navigator.epub.EpubPreferences
 import org.readium.r2.shared.ExperimentalReadiumApi
@@ -121,33 +123,18 @@ private fun ReaderSuccess(
 ) {
     val haptic = LocalHapticFeedback.current
 
+    val allPositions by viewModel.positions.collectAsState()
     val screenState = rememberReaderScreenState(
         publication = state.publication,
-        allPositions = state.allPositions,
+        allPositions = allPositions,
         totalPages = state.totalPages,
         initialLocator = state.initialLocator
     )
 
-    val dbHighlights by viewModel.highlights.collectAsState()
+    val activeDecorations by viewModel.decorations.collectAsState()
     val ignorePublisherPaddingBooks by viewModel.ignorePublisherPaddingBooks.collectAsState()
     val ignorePublisherPadding = state.bookId in ignorePublisherPaddingBooks
     val wordLookupState by viewModel.wordLookupState.collectAsState()
-
-    val activeDecorations = remember(dbHighlights) {
-        dbHighlights.mapNotNull { entity ->
-            try {
-                Locator.fromJSON(JSONObject(entity.locatorJson))?.let { locator ->
-                    Decoration(
-                        id = entity.id,
-                        locator = locator,
-                        style = Decoration.Style.Highlight(tint = entity.colorInt)
-                    )
-                }
-            } catch (e: Exception) {
-                null
-            }
-        }
-    }
 
     var pendingHighlightLocator by remember { mutableStateOf<Locator?>(null) }
     val sheetState = rememberModalBottomSheetState()
@@ -223,20 +210,26 @@ private fun ReaderSuccess(
     // Mode transition orchestration
     var engineScrollMode by remember { mutableStateOf(preferences.epub.scroll ?: true) }
     var isTransitioningMode by remember { mutableStateOf(true) }
+    var hasInitialLocator by remember(engineScrollMode) { mutableStateOf(false) }
 
     LaunchedEffect(preferences.epub.scroll) {
         val newScroll = preferences.epub.scroll ?: true
         if (newScroll != engineScrollMode) {
             isTransitioningMode = true
-            delay(350) // Wait for fade out
+            delay(250) // Wait for fade out
             engineScrollMode = newScroll
-            delay(1150) // More generous buffer for engine layout change and scroll snap
+            val maxWait = if (newScroll) 800L else 500L
+            withTimeoutOrNull(maxWait) {
+                snapshotFlow { hasInitialLocator }.first { it }
+            }
+            delay(120)
             isTransitioningMode = false
         } else {
-            // Initial load case: wait for the engine to settle before revealing
-            // Scroll mode (vertical) usually needs more time to calculate layout and snap
-            val initialDelay = if (newScroll) 1400L else 800L
-            delay(initialDelay)
+            val maxWait = if (newScroll) 750L else 450L
+            withTimeoutOrNull(maxWait) {
+                snapshotFlow { hasInitialLocator }.first { it }
+            }
+            delay(80)
             isTransitioningMode = false
         }
     }
@@ -292,7 +285,7 @@ private fun ReaderSuccess(
                 targetJumpHref = screenState.targetJumpHref,
                 targetSeekProgress = screenState.pendingSeekProgress,
                 targetLocator = screenState.targetLocator,
-                allPositions = state.allPositions,
+                allPositions = allPositions,
                 preferences = preferences.epub.copy(scroll = engineScrollMode),
                 imageTone = preferences.imageTone,
                 imageSizePercent = preferences.imageSizePercent,
@@ -322,6 +315,7 @@ private fun ReaderSuccess(
                 onSeekComplete = { screenState.pendingSeekProgress = null },
                 onTargetLocatorComplete = { screenState.targetLocator = null },
                 onLocatorChange = { newLocator ->
+                    hasInitialLocator = true
                     screenState.handleLocatorChange(newLocator)
                     onLocatorChange(newLocator)
                 }
@@ -528,7 +522,7 @@ private fun ReaderSuccess(
     if (screenState.showTocSheet) {
         TocSheet(
             publication = state.publication,
-            allPositions = state.allPositions,
+            allPositions = allPositions,
             currentHref = screenState.currentLocator?.href?.toString(),
             onDismiss = { screenState.showTocSheet = false },
             onTocItemClick = { href ->
