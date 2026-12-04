@@ -31,6 +31,8 @@ fun ReadiumFragmentHost(
     onSelectionStarted: () -> Unit = {},
     onSelectionEnded: () -> Unit = {},
     onSelectionChanged: (text: String) -> Unit = {},
+    onNextChapterRequested: () -> Unit = {},
+    onPreviousChapterRequested: () -> Unit = {},
     onClearSelection: (() -> Unit) -> Unit = { it() },
     onNavigatorReady: (EpubNavigatorFragment) -> Unit
 ) {
@@ -42,6 +44,8 @@ fun ReadiumFragmentHost(
     val currentOnSelectionStarted by rememberUpdatedState(onSelectionStarted)
     val currentOnSelectionEnded by rememberUpdatedState(onSelectionEnded)
     val currentOnSelectionChanged by rememberUpdatedState(onSelectionChanged)
+    val currentOnNextChapterRequested by rememberUpdatedState(onNextChapterRequested)
+    val currentOnPreviousChapterRequested by rememberUpdatedState(onPreviousChapterRequested)
     val currentOnClearSelection by rememberUpdatedState(onClearSelection)
 
     androidx.compose.runtime.key(fragmentTag) {
@@ -84,6 +88,8 @@ fun ReadiumFragmentHost(
                 view.onSelectionStarted = currentOnSelectionStarted
                 view.onSelectionEnded = currentOnSelectionEnded
                 view.onSelectionChanged = currentOnSelectionChanged
+                view.onNextChapterRequested = currentOnNextChapterRequested
+                view.onPreviousChapterRequested = currentOnPreviousChapterRequested
                 currentOnClearSelection { view.finishActionMode() }
             }
         )

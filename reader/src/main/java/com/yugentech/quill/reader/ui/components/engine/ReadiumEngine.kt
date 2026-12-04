@@ -255,6 +255,12 @@ fun ReadiumEngine(
                     lastBridgeText = text
                 }
             },
+            onNextChapterRequested = {
+                scope.launch { navigator?.goForward(animated = false) }
+            },
+            onPreviousChapterRequested = {
+                scope.launch { navigator?.goBackward(animated = false) }
+            },
             onClearSelection = { request ->
                 clearNativeSelectionRequest = request
             },

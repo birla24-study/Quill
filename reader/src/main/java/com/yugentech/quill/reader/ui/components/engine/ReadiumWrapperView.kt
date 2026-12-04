@@ -1,6 +1,7 @@
 package com.yugentech.quill.reader.ui.components.engine
 
 import android.content.Context
+import android.graphics.Rect
 import android.util.AttributeSet
 import android.view.ActionMode
 import android.view.MotionEvent
@@ -19,10 +20,10 @@ import kotlin.math.abs
  */
 private const val MAX_SKIPPED_FRAMES = 3
 
-/** How far sideways (dp) a swipe must travel to change the chapter in scroll mode. */
-private const val MIN_CHAPTER_SWIPE_DP = 72f
+/** How far vertically (dp) a pull past the top/bottom of a chapter must travel to load the adjacent chapter. */
+private const val MIN_CHAPTER_SCROLL_DP = 56f
 
-/** How many times its vertical travel a chapter swipe's sideways travel must be. */
+/** How many times its perpendicular travel a vertical chapter-change pull must be. */
 private const val SWIPE_DOMINANCE = 1.5f
 
 class ReadiumWrapperView @JvmOverloads constructor(
@@ -34,9 +35,11 @@ class ReadiumWrapperView @JvmOverloads constructor(
     var onSelectionStarted: () -> Unit = {}
     var onSelectionEnded: () -> Unit = {}
     var onSelectionChanged: (text: String) -> Unit = {}
+    var onNextChapterRequested: () -> Unit = {}
+    var onPreviousChapterRequested: () -> Unit = {}
     var currentSelectionLocator: Locator? = null
 
-    /** Whether the book is in scroll mode, where sideways swipes change the chapter. */
+    /** Whether the book is in scroll mode, where horizontal chapter swipes are disabled. */
     var scrollMode: Boolean = false
 
     private var activeActionMode: ActionMode? = null
@@ -47,20 +50,15 @@ class ReadiumWrapperView @JvmOverloads constructor(
     private var downY = 0f
     private var trackingSwipe = false
     private var multiTouch = false
-    private val minSwipeDistancePx = MIN_CHAPTER_SWIPE_DP * resources.displayMetrics.density
+    private var wasAtTopOnDown = false
+    private var wasAtBottomOnDown = false
+    private val minChapterScrollPx = MIN_CHAPTER_SCROLL_DP * resources.displayMetrics.density
 
     /**
-     * In scroll mode Readium changes the chapter on any gesture that drifted sideways past the
-     * touch slop (about 16dp) while moving less than 200 raw pixels up or down: a short scroll
-     * that wandered a little sideways flipped the chapter. Readium decides by comparing where
-     * the finger lifted with where it went down, so a gesture that isn't a real sideways swipe
-     * gets its lift reported at the x it started from. Readium then sees no sideways travel and
-     * stays put. Vertical scrolling and flings are untouched (they ride the vertical motion).
-     *
-     * A real swipe has to travel [MIN_CHAPTER_SWIPE_DP] sideways and be mostly sideways
-     * ([SWIPE_DOMINANCE] times its vertical travel). Gestures while text is selected (dragging
-     * a handle) and multi-finger ones are left exactly as they are, so handles land where
-     * they're let go.
+     * In scroll mode, horizontal swipes to change chapters are disabled by neutralizing sideways
+     * travel on move/up events (while keeping text-selection handle dragging and multi-touch
+     * gestures intact). When already at the top or bottom of a chapter, pulling further past the
+     * edge loads the previous or next chapter vertically.
      */
     override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
         if (!scrollMode) return super.dispatchTouchEvent(ev)
@@ -71,16 +69,39 @@ class ReadiumWrapperView @JvmOverloads constructor(
                 downY = ev.y
                 trackingSwipe = true
                 multiTouch = false
+                val webView = findVisibleWebView(this)
+                wasAtTopOnDown = webView != null && !webView.canScrollVertically(-1)
+                wasAtBottomOnDown = webView != null && !webView.canScrollVertically(1)
             }
             MotionEvent.ACTION_POINTER_DOWN -> multiTouch = true
             MotionEvent.ACTION_CANCEL -> trackingSwipe = false
+            MotionEvent.ACTION_MOVE -> {
+                if (trackingSwipe && !multiTouch && activeActionMode == null && ev.x != downX) {
+                    val neutral = MotionEvent.obtain(ev).apply { offsetLocation(downX - ev.x, 0f) }
+                    try {
+                        return super.dispatchTouchEvent(neutral)
+                    } finally {
+                        neutral.recycle()
+                    }
+                }
+            }
             MotionEvent.ACTION_UP -> if (trackingSwipe) {
                 trackingSwipe = false
                 if (!multiTouch && activeActionMode == null) {
                     val dx = abs(ev.x - downX)
-                    val dy = abs(ev.y - downY)
-                    val deliberateSwipe = dx >= minSwipeDistancePx && dx >= dy * SWIPE_DOMINANCE
-                    if (!deliberateSwipe && ev.x != downX) {
+                    val dy = ev.y - downY
+                    val webView = findVisibleWebView(this)
+                    if (wasAtBottomOnDown && webView != null && !webView.canScrollVertically(1) &&
+                        dy <= -minChapterScrollPx && abs(dy) >= dx * SWIPE_DOMINANCE
+                    ) {
+                        onNextChapterRequested()
+                    } else if (wasAtTopOnDown && webView != null && !webView.canScrollVertically(-1) &&
+                        dy >= minChapterScrollPx && abs(dy) >= dx * SWIPE_DOMINANCE
+                    ) {
+                        onPreviousChapterRequested()
+                    }
+
+                    if (ev.x != downX) {
                         val neutral = MotionEvent.obtain(ev).apply { offsetLocation(downX - ev.x, 0f) }
                         try {
                             return super.dispatchTouchEvent(neutral)
@@ -196,6 +217,22 @@ class ReadiumWrapperView @JvmOverloads constructor(
     override fun onDetachedFromWindow() {
         unlockPageScroll()
         super.onDetachedFromWindow()
+    }
+
+    private fun findVisibleWebView(view: View): WebView? {
+        if (view is WebView) {
+            val rect = Rect()
+            if (view.isShown && view.getGlobalVisibleRect(rect) && rect.width() > 0 && rect.height() > 0) {
+                return view
+            }
+            return null
+        }
+        if (view is ViewGroup) {
+            for (i in 0 until view.childCount) {
+                findVisibleWebView(view.getChildAt(i))?.let { return it }
+            }
+        }
+        return null
     }
 
     private fun findWebView(view: View): WebView? {
