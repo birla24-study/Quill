@@ -33,6 +33,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -54,7 +55,9 @@ import androidx.compose.ui.unit.dp
 import com.yugentech.quill.R
 import com.yugentech.quill.database.mapper.toBook
 import com.yugentech.quill.database.model.Book
+import com.yugentech.quill.database.view.LibraryBookView
 import com.yugentech.quill.library.viewmodel.LibraryViewModel
+import com.yugentech.quill.ui.common.books.EditBookDisplaySheet
 import com.yugentech.quill.ui.common.components.rememberSmoothScrimBrush
 import com.yugentech.quill.ui.tabs.libraryScreen.components.BookRow
 import com.yugentech.quill.ui.tabs.libraryScreen.components.HistoryCarousel
@@ -106,6 +109,8 @@ fun LibraryScreen(
     val bookShelf by viewModel.bookShelf.collectAsState()
     val userCategories by viewModel.userCategories.collectAsState()
     val libraryState by viewModel.libraryState.collectAsState()
+
+    var editingBook by remember { mutableStateOf<LibraryBookView?>(null) }
 
     val scrollState = rememberScrollState()
 
@@ -347,7 +352,8 @@ fun LibraryScreen(
                                 LastReadBookCard(
                                     book = lastReadBook!!,
                                     onCardClick = { onResumeClick(lastReadBook!!.toBook()) },
-                                    onCoverClick = { onLibraryBookClick(it.toBook()) }
+                                    onCoverClick = { onLibraryBookClick(it.toBook()) },
+                                    onLongClick = { editingBook = it }
                                 )
                             }
                         }
@@ -364,7 +370,8 @@ fun LibraryScreen(
                                 )
                                 HistoryCarousel(
                                     books = historyBooks,
-                                    onBookClick = { onLibraryBookClick(it.toBook()) }
+                                    onBookClick = { onLibraryBookClick(it.toBook()) },
+                                    onBookLongClick = { editingBook = it }
                                 )
                             }
                         }
@@ -380,6 +387,7 @@ fun LibraryScreen(
                                     title = shelfTitle(category.name),
                                     books = categoryBooks,
                                     onBookClick = { onLibraryBookClick(it.toBook()) },
+                                    onBookLongClick = { editingBook = it },
                                     onSeeAllClick = { onSeeAllClick(category.name) }
                                 )
                             }
@@ -390,6 +398,7 @@ fun LibraryScreen(
                                 title = stringResource(R.string.shelf_favorites),
                                 books = favoriteBooks,
                                 onBookClick = { onLibraryBookClick(it.toBook()) },
+                                onBookLongClick = { editingBook = it },
                                 onSeeAllClick = { onSeeAllClick("Favorites") }
                             )
                         }
@@ -399,6 +408,7 @@ fun LibraryScreen(
                                 title = stringResource(R.string.shelf_my_shelf),
                                 books = bookShelf,
                                 onBookClick = { onLibraryBookClick(it.toBook()) },
+                                onBookLongClick = { editingBook = it },
                                 onSeeAllClick = { onSeeAllClick("My Shelf") }
                             )
                         }
@@ -406,5 +416,22 @@ fun LibraryScreen(
                 }
             }
         }
+    }
+
+    editingBook?.let { target ->
+        EditBookDisplaySheet(
+            initialTitle = target.title,
+            initialCoverUrl = target.coverUrl,
+            onDismiss = { editingBook = null },
+            onSave = { newTitle, newCoverUri, removeCover, onFinished ->
+                viewModel.updateBookDisplay(
+                    bookId = target.id,
+                    title = newTitle,
+                    coverUri = newCoverUri,
+                    removeCover = removeCover,
+                    onResult = onFinished
+                )
+            }
+        )
     }
 }

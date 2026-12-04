@@ -56,6 +56,7 @@ import com.yugentech.quill.ui.book.bookDetails.components.CategorySelectionSheet
 import com.yugentech.quill.ui.book.bookDetails.components.ReadingProgressSection
 import com.yugentech.quill.ui.book.bookDetails.components.chaptersListSection
 import com.yugentech.quill.ui.book.bookDetails.components.cleanSubjects
+import com.yugentech.quill.ui.common.books.EditBookDisplaySheet
 import com.yugentech.quill.R
 import androidx.compose.ui.res.stringResource
 
@@ -82,6 +83,7 @@ fun BookDetailsScreen(
     val currentCategory = book.userCategory ?: "Library"
 
     var showCategorySheet by remember { mutableStateOf(false) }
+    var showEditDisplaySheet by remember { mutableStateOf(false) }
     var showRemoveLibraryWarningDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
     var showResetDialog by remember { mutableStateOf(false) }
@@ -131,10 +133,12 @@ fun BookDetailsScreen(
                 bookAuthor = book.author,
                 isVisible = showTopBarTitle,
                 isFavorite = book.isFavorite,
+                isInLibrary = book.userCategory != null,
                 isDownloaded = downloadStatus == DownloadStatus.DOWNLOADED,
                 hasProgress = book.progressPercent > 0f,
                 onBackClick = onBackClick,
                 onFavoriteClick = { bookDetailsViewModel.onFavoriteToggle() },
+                onEditDisplayClick = { showEditDisplaySheet = true },
                 onDeleteClick = { showDeleteDialog = true },
                 onResetProgressClick = { showResetDialog = true },
                 scrollBehavior = scrollBehavior,
@@ -372,6 +376,22 @@ fun BookDetailsScreen(
                     haptic.performHapticFeedback(HapticFeedbackType.GestureThresholdActivate)
                     showRemoveLibraryWarningDialog = false
                 }) { Text(stringResource(R.string.cancel)) }
+            }
+        )
+    }
+
+    if (showEditDisplaySheet) {
+        EditBookDisplaySheet(
+            initialTitle = book.title,
+            initialCoverUrl = book.coverUrl,
+            onDismiss = { showEditDisplaySheet = false },
+            onSave = { newTitle, newCoverUri, removeCover, onFinished ->
+                bookDetailsViewModel.updateBookDisplay(
+                    title = newTitle,
+                    coverUri = newCoverUri,
+                    removeCover = removeCover,
+                    onResult = onFinished
+                )
             }
         )
     }

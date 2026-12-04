@@ -1,5 +1,7 @@
 package com.yugentech.quill.bookDetails.repository
 
+import android.content.Context
+import android.net.Uri
 import androidx.work.BackoffPolicy
 import androidx.work.ExistingWorkPolicy
 import androidx.work.OneTimeWorkRequestBuilder
@@ -13,8 +15,8 @@ import com.yugentech.quill.database.entity.BookEntity
 import com.yugentech.quill.database.entity.CategoryEntity
 import com.yugentech.quill.database.mapper.toEntity
 import com.yugentech.quill.database.model.Book
-import com.yugentech.quill.database.model.BookSource
 import com.yugentech.quill.database.model.DownloadStatus
+import com.yugentech.quill.library.cover.CoverStorage
 import com.yugentech.quill.user.datastore.UserDataStore
 import com.yugentech.theme.tokens.AppConstants.SHELF
 import kotlinx.coroutines.flow.Flow
@@ -24,6 +26,7 @@ import kotlinx.coroutines.flow.map
 import java.io.File
 
 class BookDetailsRepositoryImpl(
+    private val context: Context,
     private val bookDao: BookDao,
     private val categoryDao: CategoryDao,
     private val workManager: WorkManager,
@@ -48,9 +51,9 @@ class BookDetailsRepositoryImpl(
 
         val newEntity = BookEntity(
             id = book.id,
-            title = book.title,
-            author = book.author,
-            coverUrl = book.coverUrl,
+            title = existingBook?.title ?: book.title,
+            author = existingBook?.author ?: book.author,
+            coverUrl = existingBook?.coverUrl ?: book.coverUrl,
             downloadUrl = book.downloadUrl,
             source = book.source,
             description = book.description,
@@ -114,10 +117,7 @@ class BookDetailsRepositoryImpl(
     override suspend fun deleteBook(bookId: String) {
         val book = bookDao.getBookEntity(bookId)
         book?.localFilePath?.let { File(it).takeIf { f -> f.exists() }?.delete() }
-        // An imported book's cover was saved on the device at import; a catalogue cover is a URL
-        if (book?.source == BookSource.USER_IMPORTED) {
-            book.coverUrl?.let { File(it).takeIf { f -> f.isFile }?.delete() }
-        }
+        CoverStorage.deleteManagedCover(context, book?.coverUrl)
         bookDao.deleteBook(bookId)
     }
 
@@ -168,4 +168,18 @@ class BookDetailsRepositoryImpl(
     override suspend fun removeFromRecent(bookId: String) {
         bookDao.removeFromRecent(bookId)
     }
+
+    override suspend fun updateBookDisplay(
+        bookId: String,
+        title: String,
+        coverUri: Uri?,
+        removeCover: Boolean
+    ): Boolean = CoverStorage.updateBookDisplay(
+        context = context,
+        bookDao = bookDao,
+        bookId = bookId,
+        newTitle = title,
+        newCoverUri = coverUri,
+        removeCover = removeCover
+    )
 }

@@ -4,7 +4,8 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import com.yugentech.quill.ui.common.components.MaintenanceAwareCover
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -52,11 +53,13 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.res.pluralStringResource
 import com.yugentech.theme.tokens.corners
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun LastReadBookCard(
     book: LibraryBookView,
     onCardClick: () -> Unit,
-    onCoverClick: (LibraryBookView) -> Unit
+    onCoverClick: (LibraryBookView) -> Unit,
+    onLongClick: ((LibraryBookView) -> Unit)? = null
 ) {
     val haptic = LocalHapticFeedback.current
     val currentPage = remember(book.progressPercent, book.totalPages) {
@@ -104,23 +107,39 @@ fun LastReadBookCard(
                 .width(120.dp)
                 .fillMaxHeight()
                 .clip(RoundedCornerShape(8.dp))
-                .clickable(
+                .combinedClickable(
                     onClick = {
                         haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
                         onCoverClick(book)
+                    },
+                    onLongClick = onLongClick?.let { callback ->
+                        {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            callback(book)
+                        }
                     }
                 )
         )
 
+        val cardShape = RoundedCornerShape(MaterialTheme.corners.extraLarge)
         Card(
-            onClick = {
-                haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                onCardClick()
-            },
             modifier = Modifier
                 .weight(1f)
-                .fillMaxHeight(),
-            shape = RoundedCornerShape(MaterialTheme.corners.extraLarge),
+                .fillMaxHeight()
+                .clip(cardShape)
+                .combinedClickable(
+                    onClick = {
+                        haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                        onCardClick()
+                    },
+                    onLongClick = onLongClick?.let { callback ->
+                        {
+                            haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                            callback(book)
+                        }
+                    }
+                ),
+            shape = cardShape,
             border = BorderStroke(
                 width = 1.dp,
                 color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f)

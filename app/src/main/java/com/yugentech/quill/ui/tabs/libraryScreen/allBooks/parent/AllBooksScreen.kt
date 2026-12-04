@@ -24,6 +24,9 @@ import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -34,7 +37,9 @@ import com.yugentech.quill.ui.common.components.rememberSmoothScrimBrush
 import com.yugentech.quill.ui.tabs.libraryScreen.allBooks.viewmodel.SeeAllViewModel
 import com.yugentech.quill.database.model.Book
 import com.yugentech.quill.database.mapper.toBook
+import com.yugentech.quill.database.view.LibraryBookView
 import com.yugentech.quill.ui.common.books.BookItem
+import com.yugentech.quill.ui.common.books.EditBookDisplaySheet
 import com.yugentech.quill.R
 import androidx.compose.ui.res.stringResource
 import com.yugentech.quill.ui.common.util.shelfTitle
@@ -49,6 +54,7 @@ fun AllBooksScreen(
     val haptic = LocalHapticFeedback.current
     val title by viewModel.title.collectAsState()
     val books by viewModel.books.collectAsState()
+    var editingBook by remember { mutableStateOf<LibraryBookView?>(null) }
 
     val scrollBehavior = TopAppBarDefaults.pinnedScrollBehavior()
     val surfaceColor = MaterialTheme.colorScheme.surface
@@ -117,9 +123,27 @@ fun AllBooksScreen(
             ) { book ->
                 BookItem(
                     book = book,
-                    onClick = { onBookClick(book.toBook()) }
+                    onClick = { onBookClick(book.toBook()) },
+                    onLongClick = { editingBook = book }
                 )
             }
         }
+    }
+
+    editingBook?.let { target ->
+        EditBookDisplaySheet(
+            initialTitle = target.title,
+            initialCoverUrl = target.coverUrl,
+            onDismiss = { editingBook = null },
+            onSave = { newTitle, newCoverUri, removeCover, onFinished ->
+                viewModel.updateBookDisplay(
+                    bookId = target.id,
+                    title = newTitle,
+                    coverUri = newCoverUri,
+                    removeCover = removeCover,
+                    onResult = onFinished
+                )
+            }
+        )
     }
 }

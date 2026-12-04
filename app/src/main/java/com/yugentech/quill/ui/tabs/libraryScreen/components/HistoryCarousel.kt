@@ -3,6 +3,8 @@ package com.yugentech.quill.ui.tabs.libraryScreen.components
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import com.yugentech.quill.ui.common.components.MaintenanceAwareCover
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -46,6 +48,7 @@ import androidx.compose.ui.res.pluralStringResource
 fun HistoryCarousel(
     books: List<LibraryBookView>,
     onBookClick: (LibraryBookView) -> Unit,
+    onBookLongClick: ((LibraryBookView) -> Unit)? = null,
     onCurrentBookChange: (LibraryBookView) -> Unit = {}
 ) {
     val carouselState = rememberCarouselState { books.size }
@@ -75,6 +78,7 @@ fun HistoryCarousel(
         HistoryCard(
             book = book,
             onClick = { onBookClick(book) },
+            onLongClick = onBookLongClick?.let { callback -> { callback(book) } },
             // An explicit width, or the carousel squeezes the card
             modifier = Modifier
                 .width(280.dp)
@@ -84,10 +88,12 @@ fun HistoryCarousel(
     }
 }
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HistoryCard(
     book: LibraryBookView,
     onClick: () -> Unit,
+    onLongClick: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val haptic = LocalHapticFeedback.current
@@ -122,15 +128,22 @@ fun HistoryCard(
     }
 
     Card(
-        onClick = {
-            haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-            onClick()
-        },
         colors = CardDefaults.cardColors(
             containerColor = MaterialTheme.colorScheme.surfaceContainer
         ),
         elevation = CardDefaults.cardElevation(defaultElevation = 0.dp),
-        modifier = modifier
+        modifier = modifier.combinedClickable(
+            onClick = {
+                haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                onClick()
+            },
+            onLongClick = onLongClick?.let { callback ->
+                {
+                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                    callback()
+                }
+            }
+        )
     ) {
         Row(
             modifier = Modifier.fillMaxSize(),

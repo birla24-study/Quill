@@ -1,5 +1,6 @@
 package com.yugentech.quill.bookDetails.viewmodel
 
+import android.net.Uri
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
@@ -169,6 +170,23 @@ class BookDetailsViewModel(
     fun resetReadingProgress() {
         viewModelScope.launch {
             repository.resetReadingProgress(targetBookId)
+        }
+    }
+
+    fun updateBookDisplay(
+        title: String,
+        coverUri: Uri?,
+        removeCover: Boolean,
+        onResult: (Boolean) -> Unit
+    ) {
+        viewModelScope.launch {
+            val success = repository.updateBookDisplay(
+                bookId = targetBookId,
+                title = title,
+                coverUri = coverUri,
+                removeCover = removeCover
+            )
+            onResult(success)
         }
     }
 }

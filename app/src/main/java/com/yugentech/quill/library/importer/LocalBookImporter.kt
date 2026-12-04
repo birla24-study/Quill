@@ -9,6 +9,7 @@ import com.yugentech.quill.database.dao.BookDao
 import com.yugentech.quill.database.entity.BookEntity
 import com.yugentech.quill.database.model.BookSource
 import com.yugentech.quill.database.model.DownloadStatus
+import com.yugentech.quill.library.cover.CoverStorage
 import com.yugentech.quill.utils.EpubParser
 import com.yugentech.quill.utils.ParsedEpub
 import com.yugentech.theme.tokens.AppConstants
@@ -154,7 +155,7 @@ object LocalBookImporter {
             if (!tempFile.renameTo(destFile)) {
                 tempFile.copyTo(destFile, overwrite = true)
             }
-            val coverUrl = saveCover(context, cover, id)
+            val coverUrl = CoverStorage.saveCoverBitmap(context, cover, id)
 
             val entity = existing?.copy(
                 coverUrl = coverUrl ?: existing.coverUrl,
@@ -203,33 +204,6 @@ object LocalBookImporter {
     private fun BookEntity.hasFile(): Boolean =
         downloadStatus == DownloadStatus.DOWNLOADED &&
             localFilePath?.let { File(it).exists() } == true
-
-    private fun saveCover(context: Context, bitmap: Bitmap?, bookId: String): String? {
-        bitmap ?: return null
-        return try {
-            val scaled = downscaleCover(bitmap, maxWidth = 600, maxHeight = 900)
-            val coversDir = File(context.filesDir, "covers").also { it.mkdirs() }
-            val coverFile = File(coversDir, "$bookId.jpg")
-            FileOutputStream(coverFile).use { out ->
-                scaled.compress(Bitmap.CompressFormat.JPEG, 85, out)
-            }
-            if (scaled !== bitmap) scaled.recycle()
-            coverFile.absolutePath
-        } catch (e: Exception) {
-            Timber.w(e, "Failed to save imported book cover")
-            null
-        }
-    }
-
-    private fun downscaleCover(bitmap: Bitmap, maxWidth: Int, maxHeight: Int): Bitmap {
-        val width = bitmap.width
-        val height = bitmap.height
-        if (width <= maxWidth && height <= maxHeight) return bitmap
-        val scale = minOf(maxWidth.toFloat() / width, maxHeight.toFloat() / height)
-        val targetWidth = (width * scale).toInt().coerceAtLeast(1)
-        val targetHeight = (height * scale).toInt().coerceAtLeast(1)
-        return Bitmap.createScaledBitmap(bitmap, targetWidth, targetHeight, true)
-    }
 
     private fun resolveFileName(context: Context, uri: Uri): String? {
         return try {

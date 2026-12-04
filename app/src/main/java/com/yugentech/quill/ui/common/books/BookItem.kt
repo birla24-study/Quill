@@ -3,8 +3,9 @@ package com.yugentech.quill.ui.common.books
 import com.yugentech.quill.ui.common.components.MaintenanceAwareCover
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -50,17 +51,19 @@ import com.yugentech.quill.ui.common.components.loadingPulse
 import com.yugentech.quill.R
 import androidx.compose.ui.res.stringResource
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalFoundationApi::class)
 @Composable
 fun BookItem(
     modifier: Modifier = Modifier,
     book: LibraryBookView,
     needsTwoLines: Boolean = false,
+    onLongClick: (() -> Unit)? = null,
     onClick: () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
-    var imageState by remember { mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty) }
-    val isLoaded = imageState is AsyncImagePainter.State.Success
+    val hasCover = !book.coverUrl.isNullOrBlank()
+    var imageState by remember(book.coverUrl) { mutableStateOf<AsyncImagePainter.State>(AsyncImagePainter.State.Empty) }
+    val isLoaded = !hasCover || imageState is AsyncImagePainter.State.Success
     val imageAlpha by animateFloatAsState(
         targetValue = if (isLoaded) 1f else 0f,
         animationSpec = tween(500),
@@ -76,10 +79,18 @@ fun BookItem(
         modifier = modifier
             .width(115.dp)
             .clip(RoundedCornerShape(8.dp))
-            .clickable {
-                haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                onClick()
-            }
+            .combinedClickable(
+                onClick = {
+                    haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                    onClick()
+                },
+                onLongClick = onLongClick?.let { callback ->
+                    {
+                        haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                        callback()
+                    }
+                }
+            )
             .padding(2.dp)
     ) {
         Card(
@@ -89,12 +100,14 @@ fun BookItem(
             shape = RoundedCornerShape(8.dp)
         ) {
             Box(modifier = Modifier.fillMaxSize()) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .alpha(placeholderAlpha)
-                        .loadingPulse()
-                )
+                if (hasCover) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .alpha(placeholderAlpha)
+                            .loadingPulse()
+                    )
+                }
 
                 // Image fades in; a maintenance icon instead if its source is down
                 MaintenanceAwareCover(

@@ -1,5 +1,6 @@
 package com.yugentech.quill.library.viewmodel
 
+import android.net.Uri
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.SupervisorJob
@@ -131,6 +132,24 @@ class LibraryViewModel(
             if (categoryRepository.getCategoryCount() == 0) {
                 categoryRepository.initializeDefaultCategories()
             }
+        }
+    }
+
+    fun updateBookDisplay(
+        bookId: String,
+        title: String,
+        coverUri: Uri?,
+        removeCover: Boolean,
+        onResult: (Boolean) -> Unit
+    ) {
+        viewModelScope.launch {
+            val success = libraryRepository.updateBookDisplay(
+                bookId = bookId,
+                title = title,
+                coverUri = coverUri,
+                removeCover = removeCover
+            )
+            onResult(success)
         }
     }
 }

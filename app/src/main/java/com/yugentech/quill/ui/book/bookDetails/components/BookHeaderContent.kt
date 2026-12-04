@@ -140,8 +140,10 @@ fun BookHeaderContent(
         Row(verticalAlignment = Alignment.Top) {
             ElevatedCard(
                 onClick = {
-                    haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                    showCoverDialog = true
+                    if (!book.thumbnailCoverUrl.isNullOrBlank()) {
+                        haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                        showCoverDialog = true
+                    }
                 },
                 modifier = Modifier
                     .width(CoverWidth)
@@ -235,7 +237,7 @@ fun BookHeaderContent(
         }
     }
 
-    if (showCoverDialog) {
+    if (showCoverDialog && !book.thumbnailCoverUrl.isNullOrBlank()) {
         CoverImageDialog(
             coverUrl = book.thumbnailCoverUrl,
             onDismiss = { showCoverDialog = false }

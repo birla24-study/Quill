@@ -23,6 +23,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.Notes
 import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material.icons.filled.Restore
 import androidx.compose.material3.DropdownMenu
@@ -61,10 +62,12 @@ fun BookDetailsTopBar(
     bookAuthor: String,
     isVisible: Boolean,
     isFavorite: Boolean,
+    isInLibrary: Boolean = false,
     isDownloaded: Boolean = true,
     hasProgress: Boolean = false,
     onBackClick: () -> Unit,
     onFavoriteClick: () -> Unit,
+    onEditDisplayClick: () -> Unit,
     onHighlightsClick: () -> Unit,
     onResetProgressClick: () -> Unit,
     onDeleteClick: () -> Unit,
@@ -136,7 +139,7 @@ fun BookDetailsTopBar(
                 }
 
                 AnimatedVisibility(
-                    visible = isDownloaded,
+                    visible = isInLibrary || isDownloaded,
                     enter = fadeIn() + expandHorizontally(expandFrom = Alignment.Start) + slideInHorizontally(initialOffsetX = { it }),
                     exit = fadeOut() + shrinkHorizontally(shrinkTowards = Alignment.Start) + slideOutHorizontally(targetOffsetX = { it })
                 ) {
@@ -160,45 +163,24 @@ fun BookDetailsTopBar(
                             tonalElevation = 8.dp,
                             shadowElevation = 8.dp
                         ) {
-
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = stringResource(R.string.highlights),
-                                        fontWeight = FontWeight.Medium
-                                    )
-                                },
-                                leadingIcon = {
-                                    Icon(Icons.AutoMirrored.Filled.Notes, contentDescription = stringResource(R.string.highlights))
-                                },
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                    menuExpanded = false
-                                    onHighlightsClick()
-                                },
-                                modifier = Modifier
-                                    .padding(horizontal = 8.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.surfaceContainerHighest)
-                            )
-
-                            if (hasProgress) {
-                                Spacer(modifier = Modifier.height(4.dp))
-
+                            if (isInLibrary) {
                                 DropdownMenuItem(
                                     text = {
                                         Text(
-                                            text = stringResource(R.string.reset_progress),
+                                            text = stringResource(R.string.edit_book_display_menu),
                                             fontWeight = FontWeight.Medium
                                         )
                                     },
                                     leadingIcon = {
-                                        Icon(Icons.Default.Restore, contentDescription = stringResource(R.string.reset_progress))
+                                        Icon(
+                                            Icons.Default.Edit,
+                                            contentDescription = stringResource(R.string.edit_book_display_menu)
+                                        )
                                     },
                                     onClick = {
                                         haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
                                         menuExpanded = false
-                                        onResetProgressClick()
+                                        onEditDisplayClick()
                                     },
                                     modifier = Modifier
                                         .padding(horizontal = 8.dp)
@@ -207,33 +189,85 @@ fun BookDetailsTopBar(
                                 )
                             }
 
-                            Spacer(modifier = Modifier.height(4.dp))
+                            if (isDownloaded) {
+                                if (isInLibrary) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+                                }
 
-                            DropdownMenuItem(
-                                text = {
-                                    Text(
-                                        text = stringResource(R.string.delete_book),
-                                        color = MaterialTheme.colorScheme.error,
-                                        fontWeight = FontWeight.Medium
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = stringResource(R.string.highlights),
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    },
+                                    leadingIcon = {
+                                        Icon(Icons.AutoMirrored.Filled.Notes, contentDescription = stringResource(R.string.highlights))
+                                    },
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                                        menuExpanded = false
+                                        onHighlightsClick()
+                                    },
+                                    modifier = Modifier
+                                        .padding(horizontal = 8.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.surfaceContainerHighest)
+                                )
+
+                                if (hasProgress) {
+                                    Spacer(modifier = Modifier.height(4.dp))
+
+                                    DropdownMenuItem(
+                                        text = {
+                                            Text(
+                                                text = stringResource(R.string.reset_progress),
+                                                fontWeight = FontWeight.Medium
+                                            )
+                                        },
+                                        leadingIcon = {
+                                            Icon(Icons.Default.Restore, contentDescription = stringResource(R.string.reset_progress))
+                                        },
+                                        onClick = {
+                                            haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                                            menuExpanded = false
+                                            onResetProgressClick()
+                                        },
+                                        modifier = Modifier
+                                            .padding(horizontal = 8.dp)
+                                            .clip(CircleShape)
+                                            .background(MaterialTheme.colorScheme.surfaceContainerHighest)
                                     )
-                                },
-                                leadingIcon = {
-                                    Icon(
-                                        imageVector = Icons.Default.Delete,
-                                        contentDescription = stringResource(R.string.delete_book),
-                                        tint = MaterialTheme.colorScheme.error
-                                    )
-                                },
-                                onClick = {
-                                    haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
-                                    menuExpanded = false
-                                    onDeleteClick()
-                                },
-                                modifier = Modifier
-                                    .padding(horizontal = 8.dp)
-                                    .clip(CircleShape)
-                                    .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f))
-                            )
+                                }
+
+                                Spacer(modifier = Modifier.height(4.dp))
+
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            text = stringResource(R.string.delete_book),
+                                            color = MaterialTheme.colorScheme.error,
+                                            fontWeight = FontWeight.Medium
+                                        )
+                                    },
+                                    leadingIcon = {
+                                        Icon(
+                                            imageVector = Icons.Default.Delete,
+                                            contentDescription = stringResource(R.string.delete_book),
+                                            tint = MaterialTheme.colorScheme.error
+                                        )
+                                    },
+                                    onClick = {
+                                        haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
+                                        menuExpanded = false
+                                        onDeleteClick()
+                                    },
+                                    modifier = Modifier
+                                        .padding(horizontal = 8.dp)
+                                        .clip(CircleShape)
+                                        .background(MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f))
+                                )
+                            }
                         }
                     }
                 }

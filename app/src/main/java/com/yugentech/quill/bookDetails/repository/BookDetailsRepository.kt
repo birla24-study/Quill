@@ -1,5 +1,6 @@
 package com.yugentech.quill.bookDetails.repository
 
+import android.net.Uri
 import com.yugentech.quill.database.entity.BookEntity
 import com.yugentech.quill.database.entity.CategoryEntity
 import com.yugentech.quill.database.model.Book
@@ -25,4 +26,10 @@ interface BookDetailsRepository {
     suspend fun updateProgress(bookId: String, progressPercent: Float, chapterIndex: Int)
     suspend fun resetReadingProgress(bookId: String)
     suspend fun removeFromRecent(bookId: String)
+    suspend fun updateBookDisplay(
+        bookId: String,
+        title: String,
+        coverUri: Uri?,
+        removeCover: Boolean
+    ): Boolean
 }

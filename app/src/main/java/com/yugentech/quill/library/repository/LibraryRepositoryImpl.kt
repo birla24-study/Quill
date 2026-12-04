@@ -1,13 +1,17 @@
 package com.yugentech.quill.library.repository
 
+import android.content.Context
+import android.net.Uri
 import com.yugentech.quill.database.dao.BookDao
 import com.yugentech.quill.database.entity.BookEntity
 import com.yugentech.quill.database.view.LibraryBookView
+import com.yugentech.quill.library.cover.CoverStorage
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.io.File
 
 class LibraryRepositoryImpl(
+    private val context: Context,
     private val bookDao: BookDao
 ) : LibraryRepository {
 
@@ -53,4 +57,18 @@ class LibraryRepositoryImpl(
         }
         bookDao.removeDownload(bookId)
     }
+
+    override suspend fun updateBookDisplay(
+        bookId: String,
+        title: String,
+        coverUri: Uri?,
+        removeCover: Boolean
+    ): Boolean = CoverStorage.updateBookDisplay(
+        context = context,
+        bookDao = bookDao,
+        bookId = bookId,
+        newTitle = title,
+        newCoverUri = coverUri,
+        removeCover = removeCover
+    )
 }

@@ -901,4 +901,13 @@
     <string name="more_offline_mode_subtitle">Block Discover and book downloads from using the network</string>
     <string name="discover_offline_title">Offline Mode</string>
     <string name="discover_offline_message">Discover is paused while Offline Mode is enabled in Settings.</string>
+    <string name="edit_book_display_menu">Edit title &amp; cover</string>
+    <string name="edit_book_display_title">Edit shelf display</string>
+    <string name="edit_book_display_subtitle">Only changes how this book appears in your library. Your EPUB file won\'t be modified.</string>
+    <string name="book_title_label">Title</string>
+    <string name="book_title_required">Title can\'t be empty</string>
+    <string name="choose_cover">Choose cover</string>
+    <string name="change_cover">Change cover</string>
+    <string name="remove_cover">Remove cover</string>
+    <string name="cover_save_error">Couldn\'t load the selected image. Try another photo.</string>
 </resources>

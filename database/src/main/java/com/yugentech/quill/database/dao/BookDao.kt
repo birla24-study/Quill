@@ -86,6 +86,9 @@ interface BookDao {
     @Query("UPDATE books SET userCategory = :category WHERE id = :bookId")
     suspend fun updateCategory(bookId: String, category: String)
 
+    @Query("UPDATE books SET title = :title, coverUrl = :coverUrl WHERE id = :bookId")
+    suspend fun updateBookDisplay(bookId: String, title: String, coverUrl: String?)
+
     @Query("UPDATE books SET downloadStatus = :status, downloadError = :error WHERE id = :bookId")
     suspend fun updateDownloadStatus(bookId: String, status: DownloadStatus, error: String? = null)
 

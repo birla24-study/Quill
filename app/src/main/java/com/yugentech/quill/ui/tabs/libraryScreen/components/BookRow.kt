@@ -42,6 +42,7 @@ fun BookRow(
     title: String,
     books: List<LibraryBookView>,
     onBookClick: (LibraryBookView) -> Unit,
+    onBookLongClick: ((LibraryBookView) -> Unit)? = null,
     onSeeAllClick: () -> Unit
 ) {
     val haptic = LocalHapticFeedback.current
@@ -123,6 +124,7 @@ fun BookRow(
                 BookItem(
                     book = book,
                     onClick = { onBookClick(book) },
+                    onLongClick = onBookLongClick?.let { callback -> { callback(book) } },
                     needsTwoLines = rowNeedsTwoLines,
                     modifier = Modifier.animateItem()
                 )

@@ -1,5 +1,6 @@
 package com.yugentech.quill.library.repository
 
+import android.net.Uri
 import com.yugentech.quill.database.entity.BookEntity
 import com.yugentech.quill.database.view.LibraryBookView
 import kotlinx.coroutines.flow.Flow
@@ -15,4 +16,10 @@ interface LibraryRepository {
     fun hasLibraryBooks(): Flow<Boolean>
     suspend fun getBook(bookId: String): BookEntity?
     suspend fun deleteBook(bookId: String)
+    suspend fun updateBookDisplay(
+        bookId: String,
+        title: String,
+        coverUri: Uri?,
+        removeCover: Boolean
+    ): Boolean
 }
