@@ -117,31 +117,39 @@ object LocalBookImporter {
                 .getOrElse { return ImportResult.Failure(fileName, AppStrings.get(R.string.import_error_open_epub)) }
 
             val metadata = publication.metadata
+            val title: String
+            val author: String
+            val existing: BookEntity?
+            val description: String?
+            val language: String
+            val subjects: List<String>
+            val cover: Bitmap?
+            try {
+                title = metadata.title?.trim()
+                    ?.ifBlank { null }
+                    ?: fileName.removeSuffix(".epub")
 
-            val title = metadata.title?.trim()
-                ?.ifBlank { null }
-                ?: fileName.removeSuffix(".epub")
+                author = metadata.authors
+                    .joinToString(" & ") { it.name.trim() }
+                    .ifBlank { AppStrings.get(R.string.unknown_author) }
 
-            val author = metadata.authors
-                .joinToString(" & ") { it.name.trim() }
-                .ifBlank { AppStrings.get(R.string.unknown_author) }
+                // Already in the library: this file's own record, or the same book imported from
+                // another file. Blocked, unless that book has no file on this device (it came from
+                // another device through sync); then this file is attached and its progress kept.
+                existing = bookDao.getBookEntity(bookId) ?: bookDao.findImportedBook(title, author)
+                if (existing?.hasFile() == true) {
+                    return ImportResult.AlreadyExists(existing.title)
+                }
 
-            // Already in the library: this file's own record, or the same book imported from
-            // another file. Blocked, unless that book has no file on this device (it came from
-            // another device through sync); then this file is attached and its progress kept.
-            val existing = bookDao.getBookEntity(bookId) ?: bookDao.findImportedBook(title, author)
-            if (existing?.hasFile() == true) {
+                description = metadata.description?.trim()?.ifBlank { null }
+                language = metadata.languages.firstOrNull() ?: "en"
+                subjects = metadata.subjects.map { it.name.trim() }.filter { it.isNotBlank() }
+                cover = publication.cover()
+            } finally {
                 publication.close()
-                return ImportResult.AlreadyExists(existing.title)
             }
 
             val id = existing?.id ?: bookId
-            val description = metadata.description?.trim()?.ifBlank { null }
-            val language = metadata.languages.firstOrNull() ?: "en"
-            val subjects = metadata.subjects.map { it.name.trim() }.filter { it.isNotBlank() }
-            val cover = publication.cover()
-
-            publication.close()
 
             val destFile = File(importsDir, "$id.epub")
             if (!tempFile.renameTo(destFile)) {
@@ -205,16 +213,28 @@ object LocalBookImporter {
     private fun saveCover(context: Context, bitmap: Bitmap?, bookId: String): String? {
         bitmap ?: return null
         return try {
+            val scaled = downscaleCover(bitmap, maxWidth = 600, maxHeight = 900)
             val coversDir = File(context.filesDir, "covers").also { it.mkdirs() }
             val coverFile = File(coversDir, "$bookId.jpg")
             FileOutputStream(coverFile).use { out ->
-                bitmap.compress(Bitmap.CompressFormat.JPEG, 90, out)
+                scaled.compress(Bitmap.CompressFormat.JPEG, 85, out)
             }
+            if (scaled !== bitmap) scaled.recycle()
             coverFile.absolutePath
         } catch (e: Exception) {
             Timber.w(e, "Failed to save imported book cover")
             null
         }
+    }
+
+    private fun downscaleCover(bitmap: Bitmap, maxWidth: Int, maxHeight: Int): Bitmap {
+        val width = bitmap.width
+        val height = bitmap.height
+        if (width <= maxWidth && height <= maxHeight) return bitmap
+        val scale = minOf(maxWidth.toFloat() / width, maxHeight.toFloat() / height)
+        val targetWidth = (width * scale).toInt().coerceAtLeast(1)
+        val targetHeight = (height * scale).toInt().coerceAtLeast(1)
+        return Bitmap.createScaledBitmap(bitmap, targetWidth, targetHeight, true)
     }
 
     private fun resolveFileName(context: Context, uri: Uri): String? {

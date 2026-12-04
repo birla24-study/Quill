@@ -96,6 +96,7 @@ class QuillApp : Application(), Configuration.Provider, ImageLoaderFactory {
     // dozens of covers from standardebooks.org (HTTP/1.1), so raise the cap to stop them queueing.
     override fun newImageLoader(): ImageLoader =
         ImageLoader.Builder(this)
+            .allowRgb565(true)
             .memoryCache {
                 MemoryCache.Builder(this)
                     .maxSizePercent(0.20)

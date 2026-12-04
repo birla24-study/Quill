@@ -1,0 +1,9 @@
+# Hot startup, Library, and Reader paths for ART AOT pre-compilation
+HSPLcom/yugentech/quill/di/QuillApp;->onCreate()V
+HSPLcom/yugentech/quill/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/yugentech/quill/navigation/host/AppNavHostKt;->AppNavHost(**)V
+HSPLcom/yugentech/quill/ui/main/parent/MainScreenKt;->MainScreen(**)V
+HSPLcom/yugentech/quill/ui/tabs/libraryScreen/parent/LibraryScreenKt;->LibraryScreen(**)V
+HSPLcom/yugentech/quill/reader/ReaderActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/yugentech/quill/reader/ui/parent/ReaderScreenKt;->ReaderScreen(**)V
+HSPLcom/yugentech/quill/database/database/AppDatabase;->**(**)**
