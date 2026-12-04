@@ -4,6 +4,9 @@ import android.app.Application
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.yugentech.quill.database.entity.HighlightEntity
+import com.yugentech.quill.domain.dictionary.DictionaryRepository
+import com.yugentech.quill.reader.dictionary.EnglishWordNormalizer
+import com.yugentech.quill.reader.dictionary.WordLookupState
 import com.yugentech.quill.reader.settings.model.ReaderSettings
 import com.yugentech.quill.reader.settings.repository.ReaderSettingsRepository
 import com.yugentech.quill.reader.repository.book.ReaderBookRepository
@@ -52,7 +55,8 @@ class ReaderViewModel(
     private val readerRepository: ReaderBookRepository,
     private val sessionRepository: ReadingSessionRepository,
     private val preferencesRepository: ReaderSettingsRepository,
-    private val backgroundSoundRepository: BackgroundSoundRepository
+    private val backgroundSoundRepository: BackgroundSoundRepository,
+    private val dictionaryRepository: DictionaryRepository
 ) : AndroidViewModel(application) {
 
     private val _uiState = MutableStateFlow<ReaderUiState>(ReaderUiState.Idle)
@@ -63,6 +67,9 @@ class ReaderViewModel(
 
     private val _activeSound = MutableStateFlow<BackgroundSound>(BackgroundSound.NONE)
     val activeSound = _activeSound.asStateFlow()
+
+    private val _wordLookupState = MutableStateFlow<WordLookupState>(WordLookupState.Idle)
+    val wordLookupState = _wordLookupState.asStateFlow()
 
     val readerPreferences = preferencesRepository.readerSettings.stateIn(
         scope = viewModelScope,
@@ -76,9 +83,16 @@ class ReaderViewModel(
     private var publication: Publication? = null
     private var saveJob: Job? = null
     private var highlightsJob: Job? = null
+    private var lookupJob: Job? = null
     private var tocMap: Map<String, String> = emptyMap()
 
     private var sessionStartTime: Long = 0L
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            dictionaryRepository.warmUp()
+        }
+    }
 
     fun loadBook(bookId: String, initialHref: String?, locatorJson: String? = null) {
         viewModelScope.launch {
@@ -190,6 +204,35 @@ class ReaderViewModel(
             )
             readerRepository.saveHighlight(newEntity)
         }
+    }
+
+    fun lookupWord(rawText: String) {
+        val cleaned = EnglishWordNormalizer.cleanToken(rawText)
+        if (cleaned.isEmpty()) {
+            _wordLookupState.value = WordLookupState.Idle
+            return
+        }
+
+        val current = _wordLookupState.value
+        if (current is WordLookupState.Found && current.entry.queriedWord.equals(cleaned, ignoreCase = true)) {
+            return
+        }
+
+        lookupJob?.cancel()
+        _wordLookupState.value = WordLookupState.Loading(cleaned)
+        lookupJob = viewModelScope.launch {
+            val entry = dictionaryRepository.lookup(cleaned)
+            _wordLookupState.value = if (entry != null) {
+                WordLookupState.Found(entry)
+            } else {
+                WordLookupState.NotFound(cleaned)
+            }
+        }
+    }
+
+    fun clearWordLookup() {
+        lookupJob?.cancel()
+        _wordLookupState.value = WordLookupState.Idle
     }
 
     fun deleteHighlight(highlightId: String) {

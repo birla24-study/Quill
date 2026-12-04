@@ -50,6 +50,10 @@ android {
         compose = true
         buildConfig = true
     }
+
+    androidResources {
+        noCompress += listOf("dz", "idx", "ifo", "syn")
+    }
 }
 
 configurations.all {

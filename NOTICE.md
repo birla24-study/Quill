@@ -57,6 +57,10 @@ repository.
 
 ## Third-party components
 
-Libraries, fonts, sounds and animations from third parties remain under their
+Libraries, fonts, sounds, dictionaries and animations from third parties remain under their
 own licenses. See the Attributions screen in the app for credits and license
 details.
+
+- **Bundled English Dictionary (`quill_en`)**: Combines lexical data from
+  **WordNet 3.1** (Copyright 2011 Princeton University, Princeton WordNet License)
+  and **GCIDE 0.54** (GNU Collaborative International Dictionary of English, GPL-3.0).

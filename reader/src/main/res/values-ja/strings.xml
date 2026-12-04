@@ -29,8 +29,6 @@
 <string name="reader_greeting_3">物語について何でも聞いてください！</string>
 <string name="reader_daily_limit_reached">1日の上限に達しました</string>
     <string name="reader_highlight">ハイライト</string>
-    <string name="reader_copy">コピー</string>
-    <string name="reader_share">共有</string>
     <string name="reader_choose_color">色を選択</string>
     <string name="reader_save_highlight">ハイライトを保存</string>
     <string name="reader_selected">選択中</string>

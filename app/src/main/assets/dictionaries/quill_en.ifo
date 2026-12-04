@@ -1,0 +1,8 @@
+StarDict's dict ifo file
+version=3.0.0
+bookname=Quill English (WordNet 3.1 + GCIDE 0.54)
+wordcount=207343
+idxfilesize=4113263
+idxoffsetbits=32
+sametypesequence=h
+description=Merged WordNet 3.1 and GCIDE 0.54 offline English dictionary.

@@ -1,6 +1,8 @@
 package com.yugentech.quill.di.modules.shared
 
 import android.app.Application
+import com.yugentech.quill.domain.dictionary.DictionaryRepository
+import com.yugentech.quill.reader.dictionary.DictionaryRepositoryImpl
 import com.yugentech.quill.reader.settings.datastore.ReaderDataStore
 import com.yugentech.quill.reader.settings.repository.ReaderSettingsRepository
 import com.yugentech.quill.reader.settings.repository.ReaderSettingsRepositoryImpl
@@ -56,13 +58,20 @@ val readerModule = module {
         )
     }
 
+    single<DictionaryRepository> {
+        DictionaryRepositoryImpl(
+            context = androidContext()
+        )
+    }
+
     viewModel {
         ReaderViewModel(
             application = androidContext() as Application,
             readerRepository = get(),
             sessionRepository = get(),
             preferencesRepository = get(),
-            backgroundSoundRepository = get()
+            backgroundSoundRepository = get(),
+            dictionaryRepository = get()
         )
     }
 }

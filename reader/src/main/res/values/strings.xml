@@ -26,9 +26,11 @@
 <string name="reader_image_step_5">Refining the details</string>
 <string name="reader_greeting_1">How can I help you today?</string>
 <string name="reader_greeting_3">Ask me anything about the story!</string>
-<string name="reader_daily_limit_reached">Daily limit reached</string><string name="reader_highlight">Highlight</string>
-    <string name="reader_copy">Copy</string>
-    <string name="reader_share">Share</string>
+    <string name="reader_highlight">Highlight</string>
+    <string name="reader_dictionary_looking_up">Looking up…</string>
+    <string name="reader_dictionary_not_found">No definition found</string>
+    <string name="reader_dictionary_from_form">from “%1$s”</string>
+    <string name="reader_dictionary_full_definition">Full definition</string>
     <string name="reader_choose_color">Choose a color</string>
     <string name="reader_save_highlight">Save Highlight</string>
     <string name="reader_selected">Selected</string>

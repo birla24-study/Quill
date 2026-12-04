@@ -30,7 +30,7 @@ This `docs/` directory is the authoritative specification for **Quill** — a **
 | :reader                   |  | :theme                             |
 | - Readium EPUB viewer     |  | - Material 3 expressive theme      |
 | - Ambient audio (Media3)  |  | - Design tokens & LocaleContext    |
-| - Highlights, copy, share |  |                                    |
+| - Highlights & StarDict   |  |                                    |
 +-------------+-------------+  +-----------------+------------------+
               |                                  |
               +----------------+-----------------+

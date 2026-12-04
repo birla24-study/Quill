@@ -25,17 +25,17 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
-import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalConfiguration
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalHapticFeedback
-import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
+import com.yugentech.quill.domain.dictionary.DictionaryEntry
+import com.yugentech.quill.reader.dictionary.EnglishWordNormalizer
+import com.yugentech.quill.reader.dictionary.WordLookupState
 import com.yugentech.quill.reader.ui.components.highlightSheet.luminance
 import com.yugentech.quill.reader.viewmodel.reader.ReaderCommand
 import com.yugentech.theme.LocalBlurEnabled
@@ -79,6 +79,7 @@ private const val SCREEN_EDGE_MARGIN = 8f
 // slot + 4dp + a 16sp label line + 4dp. At 66 a toolbar placed above the selection overlapped
 // its first line.
 private const val TOOLBAR_HEIGHT_DP = 78f
+private const val WORD_CARD_HEIGHT_DP = 122f
 
 @OptIn(ExperimentalReadiumApi::class)
 @Composable
@@ -94,8 +95,12 @@ fun ReadiumEngine(
     preferences: EpubPreferences,
     decorations: List<Decoration> = emptyList(),
     commands: Flow<ReaderCommand>? = null,
+    wordLookupState: WordLookupState = WordLookupState.Idle,
     onTap: () -> Unit,
     onSelectionAction: (Locator) -> Unit = {},
+    onWordSelected: (String) -> Unit = {},
+    onClearWordLookup: () -> Unit = {},
+    onExpandDefinition: (DictionaryEntry, Locator?) -> Unit = { _, _ -> },
     onDecorationTapped: (Decoration) -> Unit = {},
     onJumpComplete: () -> Unit,
     onSeekComplete: () -> Unit,
@@ -135,6 +140,7 @@ fun ReadiumEngine(
         
         selectionInfo = null
         lastBridgeText = ""
+        onClearWordLookup()
         
         try {
             // 1. Force-finish the native Android ActionMode to hide handles instantly.
@@ -201,17 +207,28 @@ fun ReadiumEngine(
                     rectTop = first.getDouble("top").toFloat(),
                     rectBottom = last.getDouble("bottom").toFloat()
                 )
-                toolbarY = computeToolbarY(selectionInfo!!.rectTop, selectionInfo!!.rectBottom, screenHeightDp)
+                val isWord = EnglishWordNormalizer.isSingleWord(text)
+                if (isWord) {
+                    onWordSelected(text)
+                } else {
+                    onClearWordLookup()
+                }
+                toolbarY = computeToolbarY(
+                    rectTop = selectionInfo!!.rectTop,
+                    rectBottom = selectionInfo!!.rectBottom,
+                    screenHeight = screenHeightDp,
+                    toolbarHeightDp = if (isWord) WORD_CARD_HEIGHT_DP else TOOLBAR_HEIGHT_DP
+                )
             } else {
                 selectionInfo = null
+                onClearWordLookup()
             }
         } catch (e: Exception) {
             selectionInfo = null
+            onClearWordLookup()
         }
     }
 
-    val clipboardManager = LocalClipboardManager.current
-    val context = LocalContext.current
     val hazeState = remember { HazeState() }
     val blurEnabled = LocalBlurEnabled.current
 
@@ -311,6 +328,7 @@ fun ReadiumEngine(
 
                 SelectionToolbar(
                     selectionInfo = sel,
+                    wordLookupState = wordLookupState,
                     hazeState = hazeState,
                     readerBgIsLight = readerBgIsLight,
                     onHighlight = {
@@ -319,17 +337,12 @@ fun ReadiumEngine(
                             clearSelection()
                         }
                     },
-                    onCopy = { text ->
-                        clipboardManager.setText(AnnotatedString(text))
-                        scope.launch { clearSelection() }
-                    },
-                    onShare = { text ->
-                        val intent = android.content.Intent(android.content.Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(android.content.Intent.EXTRA_TEXT, text)
+                    onExpandDefinition = { entry ->
+                        scope.launch {
+                            val loc = freshLocator()
+                            onExpandDefinition(entry, loc)
+                            clearSelection()
                         }
-                        context.startActivity(android.content.Intent.createChooser(intent, null))
-                        scope.launch { clearSelection() }
                     }
                 )
             }
@@ -510,12 +523,14 @@ fun ReadiumEngine(
                 processedJson == "dragging" -> {
                     selectionInfo = null
                     lastSyncedJson = null
+                    onClearWordLookup()
                 }
                 // A brief adjustment: keep whatever is showing (or not yet showing) as it is
                 processedJson == "settling" -> Unit
                 processedJson == null || processedJson == "null" || processedJson == "undefined" || processedJson == "{}" -> {
                     selectionInfo = null
                     lastSyncedJson = null
+                    onClearWordLookup()
                 }
                 // A new or changed stable selection: show the toolbar, or bring the one showing
                 // up to date (its text and place) when the selection settled differently.
@@ -760,10 +775,15 @@ fun ReadiumEngine(
     }
 }
 
-private fun computeToolbarY(rectTop: Float, rectBottom: Float, screenHeight: Float): Dp {
+private fun computeToolbarY(
+    rectTop: Float,
+    rectBottom: Float,
+    screenHeight: Float,
+    toolbarHeightDp: Float = TOOLBAR_HEIGHT_DP
+): Dp {
     // Require 50dp of breathing room beyond the toolbar height before placing above/below.
     // If the available space is even slightly marginal, overlay over the selection instead.
-    val comfortThreshold = TOOLBAR_HEIGHT_DP + 50f
+    val comfortThreshold = toolbarHeightDp + 50f
     // Small: a selection's rect is the full line box, and the book's line spacing already
     // leaves room between it and the glyphs, so the toolbar sits close to the words
     val gapAbove = 2f
@@ -771,10 +791,10 @@ private fun computeToolbarY(rectTop: Float, rectBottom: Float, screenHeight: Flo
     val hasRoomAbove = rectTop >= comfortThreshold
     val hasRoomBelow = (screenHeight - rectBottom) >= comfortThreshold
     return when {
-        hasRoomAbove -> (rectTop - TOOLBAR_HEIGHT_DP - gapAbove).dp
+        hasRoomAbove -> (rectTop - toolbarHeightDp - gapAbove).dp
         hasRoomBelow -> (rectBottom + gapBelow).dp
         // Not enough comfortable space above or below: overlay over the selection centre
-        else -> ((rectTop + rectBottom - TOOLBAR_HEIGHT_DP) / 2f)
-            .coerceIn(SCREEN_EDGE_MARGIN, screenHeight - TOOLBAR_HEIGHT_DP - SCREEN_EDGE_MARGIN).dp
+        else -> ((rectTop + rectBottom - toolbarHeightDp) / 2f)
+            .coerceIn(SCREEN_EDGE_MARGIN, screenHeight - toolbarHeightDp - SCREEN_EDGE_MARGIN).dp
     }
 }

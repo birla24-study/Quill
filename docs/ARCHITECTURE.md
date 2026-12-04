@@ -29,9 +29,9 @@ Quill is a multi-module Android (Kotlin + Jetpack Compose) project using Gradle 
 | Module | Namespace | Responsibilities |
 | :--- | :--- | :--- |
 | `:app` | `com.yugentech.quill` | Application entry (`QuillApp`, `MainActivity`), Compose navigation (`AppNavHost` + feature graphs), feature ViewModels/Repositories (Library, Discover/Standard Ebooks OPDS, BookDetails, Insights, Storage, Categories, Notifications, Settings), Koin DI wiring, WorkManager setup. |
-| `:reader` | `com.yugentech.quill.reader` | `ReaderActivity`, Readium navigator wrapper (`ReadiumEngine`, `ReadiumFragmentHost`, `ReadiumActionMode`), `ReaderViewModel`, reader settings (`ReaderDataStore`), reading sessions, and ambient audio (`BackgroundSoundService` via Media3 ExoPlayer). |
+| `:reader` | `com.yugentech.quill.reader` | `ReaderActivity`, Readium navigator wrapper (`ReadiumEngine`, `ReadiumFragmentHost`, `ReadiumActionMode`), `ReaderViewModel`, reader settings (`ReaderDataStore`), reading sessions, offline StarDict dictionary engine (`DictZipReader`, `StarDictDictionary`, `EnglishWordNormalizer`, `DictionarySheet`), and ambient audio (`BackgroundSoundService` via Media3 ExoPlayer). |
 | `:database` | `com.yugentech.quill.database` | Room `AppDatabase` (version 5), migrations (`MIGRATION_1_2`, `MIGRATION_2_3`, `MIGRATION_3_4`, `MIGRATION_4_5`), DAOs, Entities, `LibraryBookView`, mappers, and domain models (`Book`, `BookSource`, `Chapter`, `Category`, `UserData`). |
-| `:domain` | `com.yugentech.quill.domain` | Cross-module repository interfaces and shared models (`SettingsConfiguration`). |
+| `:domain` | `com.yugentech.quill.domain` | Cross-module repository interfaces (`DictionaryRepository`) and shared models (`SettingsConfiguration`, `DictionaryEntry`). |
 | `:theme` | `com.yugentech.theme` | Material 3 expressive theme (`QuillTheme`, `SheetTheme`), dynamic theme reveal (`ThemeRevealHost`), design tokens (`spacing`, `corners`, `components`, `icons`, `elevation`), `LocaleContext`, and `AppConstants`. |
 
 ---
@@ -66,7 +66,7 @@ Defined in [AppDatabase.kt](../database/src/main/java/com/yugentech/quill/databa
 2. **Download**: `BookDetailsRepositoryImpl.startDownload` enqueues `BookDownloadWorker`, saves the EPUB to `filesDir/books/{bookId}.epub`, parses chapters/pages via `EpubParser`, and updates Room.
 3. **Local Import**: `ImportViewModel` → `LocalBookImporter` copies user `.epub` files into `filesDir/imports/` (via file picker, `ACTION_VIEW` "Open with Quill", or SAF watched folder rescan in Settings), parses metadata/cover with Readium, and inserts into `BookDao`.
 4. **Offline Mode**: `UserDataStore` (`SettingsConfiguration.offlineMode`) disables Discover feeds, maintenance checks, and `BookDownloadWorker` downloads when enabled.
-4. **Reader**: `ReaderActivity` hosts `ReadiumEngine` (Readium Navigator), persists reading progress & highlights in Room, tracks sessions (`ReadingSessionRepository`) for `InsightsEngine`, and plays ambient loops via `BackgroundSoundService`.
+5. **Reader & Offline Dictionary**: `ReaderActivity` hosts `ReadiumEngine` (Readium Navigator), persists reading progress & highlights in Room, tracks sessions (`ReadingSessionRepository`) for `InsightsEngine`, plays ambient loops via `BackgroundSoundService`, and performs instant offline StarDict lookups (`DictionaryRepositoryImpl` reading the bundled `assets/dictionaries/quill_en.{ifo,idx,dict.dz}` dictzip bundle) when holding a single word while switching the selection toolbar to Highlight for multi-word selections.
 
 ---
 

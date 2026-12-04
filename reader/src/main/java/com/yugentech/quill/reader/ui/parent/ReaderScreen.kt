@@ -38,7 +38,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.yugentech.quill.domain.dictionary.DictionaryEntry
 import com.yugentech.quill.reader.sound.model.BackgroundSound
+import com.yugentech.quill.reader.ui.components.dictionarySheet.DictionarySheet
 import com.yugentech.quill.reader.ui.components.highlightSheet.HighlightSheet
 import com.yugentech.quill.reader.settings.model.ReaderSettings
 import com.yugentech.quill.reader.ui.components.engine.ReaderDefaults
@@ -114,6 +116,7 @@ private fun ReaderSuccess(
     )
 
     val dbHighlights by viewModel.highlights.collectAsState()
+    val wordLookupState by viewModel.wordLookupState.collectAsState()
 
     val activeDecorations = remember(dbHighlights) {
         dbHighlights.mapNotNull { entity ->
@@ -133,6 +136,8 @@ private fun ReaderSuccess(
 
     var pendingHighlightLocator by remember { mutableStateOf<Locator?>(null) }
     val sheetState = rememberModalBottomSheetState()
+    var activeDictionaryEntry by remember { mutableStateOf<Pair<DictionaryEntry, Locator?>?>(null) }
+    val dictionarySheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var highlightToDelete by remember { mutableStateOf<Decoration?>(null) }
 
@@ -228,10 +233,20 @@ private fun ReaderSuccess(
                 allPositions = state.allPositions,
                 preferences = preferences.epub.copy(scroll = engineScrollMode),
                 commands = viewModel.commands,
+                wordLookupState = wordLookupState,
                 decorations = activeDecorations,
                 onTap = { screenState.toggleMenu() },
                 onSelectionAction = { locator ->
                     pendingHighlightLocator = locator
+                },
+                onWordSelected = { word ->
+                    viewModel.lookupWord(word)
+                },
+                onClearWordLookup = {
+                    viewModel.clearWordLookup()
+                },
+                onExpandDefinition = { entry, locator ->
+                    activeDictionaryEntry = entry to locator
                 },
                 onDecorationTapped = { tappedDecoration ->
                     haptic.performHapticFeedback(HapticFeedbackType.GestureEnd)
@@ -351,6 +366,20 @@ private fun ReaderSuccess(
                 )
 
                 pendingHighlightLocator = null
+            }
+        )
+    }
+
+    activeDictionaryEntry?.let { (entry, wordLocator) ->
+        DictionarySheet(
+            entry = entry,
+            sheetState = dictionarySheetState,
+            onDismiss = { activeDictionaryEntry = null },
+            onHighlightWord = wordLocator?.let { loc ->
+                {
+                    activeDictionaryEntry = null
+                    pendingHighlightLocator = loc
+                }
             }
         )
     }

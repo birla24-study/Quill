@@ -29,8 +29,6 @@
 <string name="reader_greeting_3">Pergunte qualquer coisa sobre a história!</string>
 <string name="reader_daily_limit_reached">Limite diário atingido</string>
     <string name="reader_highlight">Destacar</string>
-    <string name="reader_copy">Copiar</string>
-    <string name="reader_share">Compartilhar</string>
     <string name="reader_choose_color">Escolha uma cor</string>
     <string name="reader_save_highlight">Salvar destaque</string>
     <string name="reader_selected">Selecionado</string>

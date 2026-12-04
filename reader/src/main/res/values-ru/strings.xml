@@ -28,8 +28,6 @@
 <string name="reader_greeting_3">Спросите меня о чём угодно в этой истории!</string>
 <string name="reader_daily_limit_reached">Дневной лимит исчерпан</string>
     <string name="reader_highlight">Выделить</string>
-    <string name="reader_copy">Копировать</string>
-    <string name="reader_share">Поделиться</string>
     <string name="reader_choose_color">Выберите цвет</string>
     <string name="reader_save_highlight">Сохранить выделение</string>
     <string name="reader_selected">Выбрано</string>
