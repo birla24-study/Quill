@@ -74,6 +74,26 @@ class ReaderDataStore(
         dataStore.edit { prefs -> prefs[IMAGE_BORDER_RADIUS_DP_KEY] = radiusDp.coerceIn(0, 32) }
     }
 
+    fun observeBookImageSizePercent(bookId: String): Flow<Int> {
+        val key = intPreferencesKey("book_image_size_$bookId")
+        return dataStore.data.map { (it[key] ?: 100).coerceIn(40, 100) }
+    }
+
+    fun observeBookOrnamentSizePercent(bookId: String): Flow<Int> {
+        val key = intPreferencesKey("book_ornament_size_$bookId")
+        return dataStore.data.map { (it[key] ?: 100).coerceIn(20, 150) }
+    }
+
+    suspend fun setBookImageSizePercent(bookId: String, percent: Int) {
+        val key = intPreferencesKey("book_image_size_$bookId")
+        dataStore.edit { prefs -> prefs[key] = percent.coerceIn(40, 100) }
+    }
+
+    suspend fun setBookOrnamentSizePercent(bookId: String, percent: Int) {
+        val key = intPreferencesKey("book_ornament_size_$bookId")
+        dataStore.edit { prefs -> prefs[key] = percent.coerceIn(20, 150) }
+    }
+
     suspend fun setIgnorePublisherPadding(bookId: String, ignore: Boolean) {
         dataStore.edit { prefs ->
             val current = prefs[IGNORE_PUBLISHER_PADDING_BOOKS_KEY] ?: emptySet()

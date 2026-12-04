@@ -25,6 +25,8 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.firstOrNull
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -113,6 +115,30 @@ class ReaderViewModel(
         initialValue = emptySet()
     )
 
+    private val currentBookId = MutableStateFlow<String?>(null)
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val bookImageSizePercent = currentBookId
+        .flatMapLatest { bookId ->
+            if (bookId == null) flowOf(100) else preferencesRepository.observeBookImageSizePercent(bookId)
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 100
+        )
+
+    @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+    val bookOrnamentSizePercent = currentBookId
+        .flatMapLatest { bookId ->
+            if (bookId == null) flowOf(100) else preferencesRepository.observeBookOrnamentSizePercent(bookId)
+        }
+        .stateIn(
+            scope = viewModelScope,
+            started = SharingStarted.WhileSubscribed(5000),
+            initialValue = 100
+        )
+
     private val _commands = Channel<ReaderCommand>(Channel.BUFFERED)
     val commands = _commands.receiveAsFlow()
 
@@ -125,6 +151,7 @@ class ReaderViewModel(
     private var sessionStartTime: Long = 0L
 
     fun loadBook(bookId: String, initialHref: String?, locatorJson: String? = null) {
+        currentBookId.value = bookId
         viewModelScope.launch {
             _uiState.value = ReaderUiState.Idle
 
@@ -352,6 +379,18 @@ class ReaderViewModel(
     fun updateIgnorePublisherPadding(bookId: String, ignore: Boolean) {
         viewModelScope.launch {
             preferencesRepository.setIgnorePublisherPadding(bookId, ignore)
+        }
+    }
+
+    fun updateBookImageSizePercent(bookId: String, percent: Int) {
+        viewModelScope.launch {
+            preferencesRepository.setBookImageSizePercent(bookId, percent)
+        }
+    }
+
+    fun updateBookOrnamentSizePercent(bookId: String, percent: Int) {
+        viewModelScope.launch {
+            preferencesRepository.setBookOrnamentSizePercent(bookId, percent)
         }
     }
 

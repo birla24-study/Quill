@@ -97,6 +97,7 @@ fun ReadiumEngine(
     preferences: EpubPreferences,
     imageTone: ImageTone = ImageTone.NONE,
     imageSizePercent: Int = 100,
+    ornamentSizePercent: Int = 100,
     imageBorderRadiusDp: Int = 0,
     ignorePublisherPadding: Boolean = false,
     decorations: List<Decoration> = emptyList(),
@@ -503,6 +504,7 @@ fun ReadiumEngine(
         cssColorString,
         imageTone,
         imageSizePercent,
+        ornamentSizePercent,
         imageBorderRadiusDp,
         ignorePublisherPadding,
         readerBgIsLight
@@ -520,11 +522,14 @@ fun ReadiumEngine(
                 ImageTone.INVERT_DARK -> if (isDarkBg) "filter: invert(100%) hue-rotate(180deg) !important;" else ""
                 ImageTone.BOTH -> if (isDarkBg) "filter: grayscale(100%) invert(100%) !important;" else "filter: grayscale(100%) !important;"
             }
-            val sizeCss = "max-width: ${imageSizePercent}% !important; width: auto !important; height: auto !important;"
+            val regularSizeCss = "max-width: ${imageSizePercent}% !important; width: auto !important; height: auto !important;"
+            val ornamentZoomCss = if (ornamentSizePercent != 100) "zoom: ${ornamentSizePercent}% !important;" else ""
             val radiusCss = if (imageBorderRadiusDp > 0) {
                 "border-radius: ${imageBorderRadiusDp}px !important;"
             } else ""
-            val imgRule = "img, svg image { $filterCss $sizeCss $radiusCss } " +
+            val imgRule = "img, svg image { $filterCss $radiusCss } " +
+                "img:not([data-quill-ornament=\"true\"]), svg:not([data-quill-ornament=\"true\"]) image { $regularSizeCss } " +
+                "img[data-quill-ornament=\"true\"], svg[data-quill-ornament=\"true\"] { width: auto !important; height: auto !important; max-width: 100% !important; $ornamentZoomCss } " +
                 "p > img:only-child, div > img:only-child, section > img:only-child, figure img, p > svg:only-child, div > svg:only-child { display: block !important; margin-left: auto !important; margin-right: auto !important; }"
 
             val publisherPaddingRule = if (ignorePublisherPadding) {
@@ -535,17 +540,45 @@ fun ReadiumEngine(
                 "body::before { content: ''; display: block; height: 72px !important; pointer-events: none; } " +
                 publisherPaddingRule +
                 imgRule
+            val quotedCss = JSONObject.quote(css)
             val js = """
                 (function() {
+                    function tagOrnaments() {
+                        var imgs = document.querySelectorAll('img');
+                        for (var i = 0; i < imgs.length; i++) {
+                            var img = imgs[i];
+                            var check = function(el) {
+                                var hint = (el.className || '') + ' ' + (el.alt || '') + ' ' + (el.src || '');
+                                var isNamedOrnament = /ornament|divider|fleuron|sep|break|vignette/i.test(hint);
+                                var isSmall = el.naturalWidth > 0 && el.naturalWidth <= 280 && el.naturalHeight <= 200;
+                                if (isNamedOrnament || isSmall) {
+                                    el.setAttribute('data-quill-ornament', 'true');
+                                }
+                            };
+                            if (img.complete) check(img);
+                            else img.addEventListener('load', function() { check(this); }, { once: true });
+                        }
+                        var svgs = document.querySelectorAll('svg');
+                        for (var j = 0; j < svgs.length; j++) {
+                            var svg = svgs[j];
+                            var rect = svg.getBoundingClientRect();
+                            var svgHint = (svg.getAttribute('class') || '') + ' ' + (svg.getAttribute('id') || '');
+                            if (/ornament|divider|fleuron|sep|break|vignette/i.test(svgHint) ||
+                                (rect.width > 0 && rect.width <= 280 && rect.height <= 200)) {
+                                svg.setAttribute('data-quill-ornament', 'true');
+                            }
+                        }
+                    }
+                    tagOrnaments();
                     var id = 'quill-selection-style';
                     var existing = document.getElementById(id);
                     if (existing) {
-                        existing.textContent = "$css";
+                        existing.textContent = $quotedCss;
                         return;
                     }
                     var s = document.createElement('style');
                     s.id = id;
-                    s.textContent = "$css";
+                    s.textContent = $quotedCss;
                     document.head.appendChild(s);
                 })();
             """.trimIndent()

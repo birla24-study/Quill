@@ -94,7 +94,10 @@ fun SettingsSheet(
     onVolumeNavigationChange: (Boolean) -> Unit,
     onNightLightChange: (Boolean) -> Unit,
     onImageToneChange: (ImageTone) -> Unit = {},
+    imageSizePercent: Int = 100,
+    ornamentSizePercent: Int = 100,
     onImageSizePercentChange: (Int) -> Unit = {},
+    onOrnamentSizePercentChange: (Int) -> Unit = {},
     onImageBorderRadiusChange: (Int) -> Unit = {},
     ignorePublisherPadding: Boolean = false,
     onIgnorePublisherPaddingChange: (Boolean) -> Unit = {},
@@ -518,16 +521,31 @@ fun SettingsSheet(
                             verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.xs)
                         ) {
                             CustomSettingsSlider(
-                                label = "Image Size",
-                                value = preferences.imageSizePercent.toFloat(),
-                                valueString = if (preferences.imageSizePercent == 100) {
+                                label = "Image Size (This Book)",
+                                value = imageSizePercent.toFloat(),
+                                valueString = if (imageSizePercent == 100) {
                                     stringResource(R.string.reader_default)
                                 } else {
-                                    "${preferences.imageSizePercent}%"
+                                    "$imageSizePercent%"
                                 },
                                 onValueChange = { onImageSizePercentChange(it.roundToInt()) },
                                 valueRange = 40f..100f,
                                 steps = 5,
+                                activeSlider = activeSlider,
+                                onDraggingChanged = onDraggingChanged
+                            )
+
+                            CustomSettingsSlider(
+                                label = "Ornament Size (This Book)",
+                                value = ornamentSizePercent.toFloat(),
+                                valueString = if (ornamentSizePercent == 100) {
+                                    stringResource(R.string.reader_default)
+                                } else {
+                                    "$ornamentSizePercent%"
+                                },
+                                onValueChange = { onOrnamentSizePercentChange(it.roundToInt()) },
+                                valueRange = 20f..150f,
+                                steps = 12,
                                 activeSlider = activeSlider,
                                 onDraggingChanged = onDraggingChanged
                             )
@@ -624,6 +642,7 @@ fun SettingsSheet(
                         onNightLightChange(false)
                         onImageToneChange(ImageTone.NONE)
                         onImageSizePercentChange(100)
+                        onOrnamentSizePercentChange(100)
                         onImageBorderRadiusChange(0)
                         showResetDialog = false
                     },

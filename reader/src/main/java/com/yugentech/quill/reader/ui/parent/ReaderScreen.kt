@@ -134,6 +134,8 @@ private fun ReaderSuccess(
     val activeDecorations by viewModel.decorations.collectAsState()
     val ignorePublisherPaddingBooks by viewModel.ignorePublisherPaddingBooks.collectAsState()
     val ignorePublisherPadding = state.bookId in ignorePublisherPaddingBooks
+    val bookImageSizePercent by viewModel.bookImageSizePercent.collectAsState()
+    val bookOrnamentSizePercent by viewModel.bookOrnamentSizePercent.collectAsState()
     val wordLookupState by viewModel.wordLookupState.collectAsState()
 
     var pendingHighlightLocator by remember { mutableStateOf<Locator?>(null) }
@@ -288,7 +290,8 @@ private fun ReaderSuccess(
                 allPositions = allPositions,
                 preferences = preferences.epub.copy(scroll = engineScrollMode),
                 imageTone = preferences.imageTone,
-                imageSizePercent = preferences.imageSizePercent,
+                imageSizePercent = bookImageSizePercent,
+                ornamentSizePercent = bookOrnamentSizePercent,
                 imageBorderRadiusDp = preferences.imageBorderRadiusDp,
                 ignorePublisherPadding = ignorePublisherPadding,
                 commands = viewModel.commands,
@@ -560,7 +563,10 @@ private fun ReaderSuccess(
             onVolumeNavigationChange = { viewModel.updateVolumeNavigation(it) },
             onNightLightChange = { viewModel.updateNightLight(it) },
             onImageToneChange = { viewModel.updateImageTone(it) },
-            onImageSizePercentChange = { viewModel.updateImageSizePercent(it) },
+            imageSizePercent = bookImageSizePercent,
+            ornamentSizePercent = bookOrnamentSizePercent,
+            onImageSizePercentChange = { viewModel.updateBookImageSizePercent(state.bookId, it) },
+            onOrnamentSizePercentChange = { viewModel.updateBookOrnamentSizePercent(state.bookId, it) },
             onImageBorderRadiusChange = { viewModel.updateImageBorderRadiusDp(it) },
             ignorePublisherPadding = ignorePublisherPadding,
             onIgnorePublisherPaddingChange = { viewModel.updateIgnorePublisherPadding(state.bookId, it) },

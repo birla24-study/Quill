@@ -19,4 +19,8 @@ interface ReaderSettingsRepository {
     suspend fun saveImageSizePercent(percent: Int)
     suspend fun saveImageBorderRadiusDp(radiusDp: Int)
     suspend fun setIgnorePublisherPadding(bookId: String, ignore: Boolean)
+    fun observeBookImageSizePercent(bookId: String): Flow<Int>
+    fun observeBookOrnamentSizePercent(bookId: String): Flow<Int>
+    suspend fun setBookImageSizePercent(bookId: String, percent: Int)
+    suspend fun setBookOrnamentSizePercent(bookId: String, percent: Int)
 }

@@ -120,4 +120,18 @@ class ReaderSettingsRepositoryImpl(
     override suspend fun setIgnorePublisherPadding(bookId: String, ignore: Boolean) {
         readerDataStore.setIgnorePublisherPadding(bookId, ignore)
     }
+
+    override fun observeBookImageSizePercent(bookId: String): Flow<Int> =
+        readerDataStore.observeBookImageSizePercent(bookId)
+
+    override fun observeBookOrnamentSizePercent(bookId: String): Flow<Int> =
+        readerDataStore.observeBookOrnamentSizePercent(bookId)
+
+    override suspend fun setBookImageSizePercent(bookId: String, percent: Int) {
+        readerDataStore.setBookImageSizePercent(bookId, percent)
+    }
+
+    override suspend fun setBookOrnamentSizePercent(bookId: String, percent: Int) {
+        readerDataStore.setBookOrnamentSizePercent(bookId, percent)
+    }
 }
