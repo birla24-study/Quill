@@ -416,6 +416,19 @@ fun SettingsSheet(
                                 onDraggingChanged = onDraggingChanged
                             )
 
+                            val currentParagraphSpacing = (epub.paragraphSpacing ?: 0.0).toFloat()
+                            CustomSettingsSlider(
+                                label = "Paragraph Spacing",
+                                value = currentParagraphSpacing,
+                                valueString = if (currentParagraphSpacing == 0f) stringResource(R.string.reader_default)
+                                else String.format(Locale.US, "+%.2fx", currentParagraphSpacing),
+                                onValueChange = { onPreferencesChange(epub.copy(paragraphSpacing = it.toDouble())) },
+                                valueRange = 0.0f..2.0f,
+                                steps = 7,
+                                activeSlider = activeSlider,
+                                onDraggingChanged = onDraggingChanged
+                            )
+
                             val currentMargin = (epub.pageMargins ?: 1.0).toFloat()
                             CustomSettingsSlider(
                                 label = "Page Margins",

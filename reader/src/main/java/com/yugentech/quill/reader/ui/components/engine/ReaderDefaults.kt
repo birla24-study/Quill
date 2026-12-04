@@ -24,6 +24,7 @@ object ReaderDefaults {
         fontSize = 1.15,
         lineHeight = 1.5,
         pageMargins = 1.0,
+        paragraphSpacing = 0.0,
         wordSpacing = 0.0,
         letterSpacing = 0.0,
         textAlign = TextAlign.LEFT,
