@@ -1,5 +1,6 @@
 package com.yugentech.quill.navigation.host
 
+import android.net.Uri
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ExperimentalAnimationApi
 import androidx.compose.animation.core.tween
@@ -45,7 +46,9 @@ fun AppNavHost(
     showOnboarding: Boolean,
     onOnboardingComplete: () -> Unit,
     shouldNavigateToHome: Boolean = false,
-    onNavigatedToHome: () -> Unit = {}
+    onNavigatedToHome: () -> Unit = {},
+    pendingImportUri: Uri? = null,
+    onConsumePendingImportUri: () -> Unit = {}
 ) {
     val context = LocalContext.current
 
@@ -124,7 +127,9 @@ fun AppNavHost(
 
                 mainGraph(
                     navController = navController,
-                    context = context
+                    context = context,
+                    pendingImportUri = pendingImportUri,
+                    onConsumePendingImportUri = onConsumePendingImportUri
                 )
                 sourceGraph(
                     navController = navController

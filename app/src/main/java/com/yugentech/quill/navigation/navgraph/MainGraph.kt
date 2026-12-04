@@ -2,6 +2,7 @@ package com.yugentech.quill.navigation.navgraph
 
 import android.app.Activity
 import android.content.Context
+import android.net.Uri
 import androidx.navigation.NavGraphBuilder
 import androidx.navigation.NavHostController
 import androidx.navigation.NavType
@@ -18,12 +19,16 @@ import org.koin.core.parameter.parametersOf
 
 fun NavGraphBuilder.mainGraph(
     navController: NavHostController,
-    context: Context
+    context: Context,
+    pendingImportUri: Uri? = null,
+    onConsumePendingImportUri: () -> Unit = {}
 ) {
     composable(AppScreen.Main.route) {
         val libraryViewModel: LibraryViewModel = koinViewModel()
         MainScreen(
             libraryViewModel = libraryViewModel,
+            pendingImportUri = pendingImportUri,
+            onConsumePendingImportUri = onConsumePendingImportUri,
             onLibraryBookClick = { book ->
                 navController.navigate(AppScreen.BookDetailsScreen.createRoute(book = book)) {
                     launchSingleTop = true

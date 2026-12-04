@@ -3,6 +3,7 @@ package com.yugentech.quill.library.importer
 import android.content.Context
 import android.graphics.Bitmap
 import android.net.Uri
+import android.provider.DocumentsContract
 import android.provider.OpenableColumns
 import com.yugentech.quill.database.dao.BookDao
 import com.yugentech.quill.database.entity.BookEntity
@@ -32,6 +33,53 @@ object LocalBookImporter {
         uris: List<Uri>
     ): List<ImportResult> = withContext(Dispatchers.IO) {
         uris.map { uri -> importSingle(context, bookDao, uri) }
+    }
+
+    /** Recursively scans a SAF tree URI for `.epub` files and imports any new ones. */
+    suspend fun scanFolder(
+        context: Context,
+        bookDao: BookDao,
+        treeUri: Uri
+    ): List<ImportResult> = withContext(Dispatchers.IO) {
+        val epubUris = collectEpubUris(context, treeUri)
+        if (epubUris.isEmpty()) return@withContext emptyList()
+        epubUris.map { uri -> importSingle(context, bookDao, uri) }
+    }
+
+    private fun collectEpubUris(context: Context, treeUri: Uri): List<Uri> {
+        val epubUris = mutableListOf<Uri>()
+        val queue = ArrayDeque<String>()
+        queue.add(DocumentsContract.getTreeDocumentId(treeUri))
+        val projection = arrayOf(
+            DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME,
+            DocumentsContract.Document.COLUMN_MIME_TYPE
+        )
+
+        while (queue.isNotEmpty()) {
+            val parentId = queue.removeFirst()
+            val childrenUri = DocumentsContract.buildChildDocumentsUriUsingTree(treeUri, parentId)
+            try {
+                context.contentResolver.query(childrenUri, projection, null, null, null)?.use { cursor ->
+                    val idCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DOCUMENT_ID)
+                    val nameCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_DISPLAY_NAME)
+                    val mimeCol = cursor.getColumnIndexOrThrow(DocumentsContract.Document.COLUMN_MIME_TYPE)
+                    while (cursor.moveToNext()) {
+                        val docId = cursor.getString(idCol)
+                        val name = cursor.getString(nameCol).orEmpty()
+                        val mime = cursor.getString(mimeCol).orEmpty()
+                        if (mime == DocumentsContract.Document.MIME_TYPE_DIR) {
+                            queue.addLast(docId)
+                        } else if (mime == "application/epub+zip" || name.endsWith(".epub", ignoreCase = true)) {
+                            epubUris.add(DocumentsContract.buildDocumentUriUsingTree(treeUri, docId))
+                        }
+                    }
+                }
+            } catch (e: Exception) {
+                Timber.w(e, "Failed to scan folder %s", parentId)
+            }
+        }
+        return epubUris
     }
 
     private suspend fun importSingle(

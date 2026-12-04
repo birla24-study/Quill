@@ -15,16 +15,19 @@ import com.yugentech.quill.database.mapper.toEntity
 import com.yugentech.quill.database.model.Book
 import com.yugentech.quill.database.model.BookSource
 import com.yugentech.quill.database.model.DownloadStatus
+import com.yugentech.quill.user.datastore.UserDataStore
 import com.yugentech.theme.tokens.AppConstants.SHELF
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import java.io.File
 
 class BookDetailsRepositoryImpl(
     private val bookDao: BookDao,
     private val categoryDao: CategoryDao,
-    private val workManager: WorkManager
+    private val workManager: WorkManager,
+    private val userDataStore: UserDataStore
 ) : BookDetailsRepository {
 
     override fun getBook(bookId: String): Flow<BookEntity?> =
@@ -40,6 +43,7 @@ class BookDetailsRepositoryImpl(
         bookDao.getBookEntity(bookId)
 
     override suspend fun startDownload(book: Book) {
+        if (userDataStore.settingsConfiguration.first().offlineMode) return
         val existingBook = bookDao.getBookEntity(book.id)
 
         val newEntity = BookEntity(

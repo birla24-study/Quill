@@ -7,7 +7,8 @@ import org.koin.dsl.module
 val settingsModule = module {
     viewModel {
         SettingsViewModel(
-            userDataStore = get()
+            userDataStore = get(),
+            bookDao = get()
         )
     }
 }

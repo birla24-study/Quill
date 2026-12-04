@@ -2,6 +2,7 @@ package com.yugentech.quill.ui.tabs.settingsScreen.parent
 
 import android.Manifest
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
@@ -23,6 +24,8 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.rounded.CloudOff
+import androidx.compose.material.icons.rounded.Folder
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
@@ -94,6 +97,9 @@ fun SettingsScreen(
     val notificationConfig by notificationViewModel.notificationConfig.collectAsState()
     val showPermissionDialog by notificationViewModel.showExactAlarmDialog.collectAsStateWithLifecycle()
     val hapticsEnabled by settingsViewModel.hapticsEnabled.collectAsState(initial = true)
+    val offlineMode by settingsViewModel.offlineMode.collectAsState(initial = false)
+    val watchedFolderUri by settingsViewModel.watchedFolderUri.collectAsState(initial = null)
+    val folderScanState by settingsViewModel.folderScanState.collectAsStateWithLifecycle()
 
     var showTimePickerDialog by remember { mutableStateOf(false) }
     // The name and avatar are edited in sheets right here (there's no Edit Profile screen).
@@ -129,6 +135,11 @@ fun SettingsScreen(
     val importLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.OpenDocument()
     ) { uri -> uri?.let(guestBackupViewModel::import) }
+    val folderPickerLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.OpenDocumentTree()
+    ) { uri ->
+        uri?.let { settingsViewModel.setWatchedFolder(context, it) }
+    }
     fun launchExport() {
         val date = SimpleDateFormat("yyyy-MM-dd", Locale.US).format(Date())
         exportLauncher.launch("quill-backup-$date.json")
@@ -331,6 +342,58 @@ fun SettingsScreen(
                 )
             }
 
+            // Library & Privacy section
+            item {
+                SectionHeader(
+                    icon = Icons.Rounded.Folder,
+                    title = stringResource(R.string.more_section_library_privacy)
+                )
+            }
+            item {
+                val folderSubtitle = watchedFolderUri?.let { raw ->
+                    Uri.parse(raw).lastPathSegment?.substringAfterLast(':') ?: raw
+                } ?: stringResource(R.string.more_watched_folder_empty)
+                SettingsListItem(
+                    title = stringResource(R.string.more_watched_folder_title),
+                    subtitle = folderSubtitle,
+                    index = 0,
+                    totalCount = 3,
+                    onClick = { folderPickerLauncher.launch(null) }
+                )
+            }
+            item {
+                val rescanSubtitle = when {
+                    folderScanState.isScanning -> stringResource(R.string.more_rescan_folder_scanning)
+                    watchedFolderUri == null -> stringResource(R.string.more_rescan_folder_no_folder)
+                    else -> stringResource(R.string.more_rescan_folder_subtitle)
+                }
+                SettingsListItem(
+                    title = stringResource(R.string.more_rescan_folder_title),
+                    subtitle = rescanSubtitle,
+                    index = 1,
+                    totalCount = 3,
+                    onClick = {
+                        if (watchedFolderUri != null && !folderScanState.isScanning) {
+                            settingsViewModel.rescanWatchedFolder(context)
+                        }
+                    }
+                )
+            }
+            item {
+                SettingsSwitchItem(
+                    title = stringResource(R.string.more_offline_mode_title),
+                    subtitle = stringResource(R.string.more_offline_mode_subtitle),
+                    checked = offlineMode,
+                    checkedIcon = Icons.Rounded.CloudOff,
+                    index = 2,
+                    totalCount = 3,
+                    onCheckedChange = {
+                        settingsViewModel.setOfflineMode(it)
+                        haptic.performHapticFeedback(if (it) HapticFeedbackType.ToggleOn else HapticFeedbackType.ToggleOff)
+                    }
+                )
+            }
+
             // Backup section
             // A library saved to a file and brought back. A guest's lives only on this phone, so
             // it's their way to keep it; a signed-in user's file also holds what the cloud copy
@@ -434,6 +497,21 @@ fun SettingsScreen(
                 onDismiss = dismiss
             )
         }
+    }
+
+    folderScanState.lastResult?.let { scanResult ->
+        val message = stringResource(
+            R.string.more_rescan_result_message,
+            scanResult.added,
+            scanResult.alreadyInLibrary,
+            scanResult.failed
+        )
+        BackupResultDialog(
+            success = scanResult.failed == 0,
+            title = stringResource(R.string.more_rescan_result_title),
+            message = message,
+            onDismiss = { settingsViewModel.dismissScanResult() }
+        )
     }
 
     if (showPermissionDialog) {

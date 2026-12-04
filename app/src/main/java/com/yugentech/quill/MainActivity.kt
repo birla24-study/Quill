@@ -6,7 +6,9 @@ import com.yugentech.quill.sources.shared.SourceMaintenanceMonitor
 import com.yugentech.quill.ui.common.components.LocalSourcesDown
 import org.koin.compose.koinInject
 import android.content.Context
+import android.content.Intent
 import android.graphics.Color
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
@@ -43,6 +45,7 @@ class MainActivity : FragmentActivity() {
     private val userDataStore: UserDataStore by inject()
     private val showOnboardingState = MutableStateFlow<Boolean?>(null)
     private var shouldNavigateToHome by mutableStateOf(false)
+    private var pendingImportUri by mutableStateOf<Uri?>(null)
 
     // Below Android 13, the language picked in the app (see AppLocale); from 13 the system's
     override fun attachBaseContext(newBase: Context) {
@@ -67,6 +70,9 @@ class MainActivity : FragmentActivity() {
         }
 
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) {
+            extractImportUri(intent)?.let { pendingImportUri = it }
+        }
         lifecycleScope.launch {
             userDataStore.isOnboardingCompleted.collect { completed ->
                 showOnboardingState.value = !completed
@@ -106,7 +112,14 @@ class MainActivity : FragmentActivity() {
             // Which sources are down for maintenance, for every cover in the app
             val maintenanceMonitor = koinInject<SourceMaintenanceMonitor>()
             val sourcesDown by maintenanceMonitor.down.collectAsStateWithLifecycle()
-            LaunchedEffect(Unit) { maintenanceMonitor.checkAllIfDue() }
+            val settingsConfig by userDataStore.settingsConfiguration.collectAsStateWithLifecycle(
+                initialValue = com.yugentech.quill.domain.model.SettingsConfiguration()
+            )
+            LaunchedEffect(settingsConfig.offlineMode) {
+                if (!settingsConfig.offlineMode) {
+                    maintenanceMonitor.checkAllIfDue()
+                }
+            }
 
             QuillTheme(
                 themeConfiguration = themeConfiguration,
@@ -132,6 +145,10 @@ class MainActivity : FragmentActivity() {
                                 shouldNavigateToHome = shouldNavigateToHome,
                                 onNavigatedToHome = {
                                     shouldNavigateToHome = false
+                                },
+                                pendingImportUri = pendingImportUri,
+                                onConsumePendingImportUri = {
+                                    pendingImportUri = null
                                 }
                             )
                         }
@@ -139,6 +156,20 @@ class MainActivity : FragmentActivity() {
                 }
               }
             }
+        }
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        extractImportUri(intent)?.let { pendingImportUri = it }
+    }
+
+    private fun extractImportUri(intent: Intent?): Uri? {
+        if (intent == null) return null
+        return when (intent.action) {
+            Intent.ACTION_VIEW -> intent.data
+            else -> null
         }
     }
 }

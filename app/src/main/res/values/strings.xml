@@ -888,4 +888,17 @@
 <string name="ai_setup_section_lite_model">Fast model (intent &amp; quick actions)</string>
 <string name="ai_setup_no_models">Paste and save your API key above to load available Gemini models.</string>
 <string name="aira_missing_key_body">Add your Gemini API key in Settings to start chatting with Aira.</string>
+    <string name="more_section_library_privacy">Library &amp; Privacy</string>
+    <string name="more_watched_folder_title">Library folder</string>
+    <string name="more_watched_folder_empty">Not set — tap to choose a folder</string>
+    <string name="more_rescan_folder_title">Rescan library folder</string>
+    <string name="more_rescan_folder_subtitle">Scan for new EPUBs in your chosen folder</string>
+    <string name="more_rescan_folder_scanning">Scanning folder…</string>
+    <string name="more_rescan_folder_no_folder">Choose a library folder first</string>
+    <string name="more_rescan_result_title">Folder Scan Complete</string>
+    <string name="more_rescan_result_message">Added %1$d new book(s), %2$d already in library, %3$d failed.</string>
+    <string name="more_offline_mode_title">Offline mode</string>
+    <string name="more_offline_mode_subtitle">Block Discover and book downloads from using the network</string>
+    <string name="discover_offline_title">Offline Mode</string>
+    <string name="discover_offline_message">Discover is paused while Offline Mode is enabled in Settings.</string>
 </resources>

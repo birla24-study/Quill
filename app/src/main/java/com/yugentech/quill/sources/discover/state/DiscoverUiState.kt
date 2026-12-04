@@ -14,5 +14,6 @@ data class DiscoverUiState(
     val subjects: List<String> = emptyList(),
     // Standard Ebooks is down for maintenance, back after [sourceBackAfter] if it said when
     val isSourceDown: Boolean = false,
-    val sourceBackAfter: Instant? = null
+    val sourceBackAfter: Instant? = null,
+    val isOfflineMode: Boolean = false
 )

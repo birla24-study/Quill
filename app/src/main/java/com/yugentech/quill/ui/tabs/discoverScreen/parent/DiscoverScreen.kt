@@ -192,20 +192,44 @@ fun DiscoverScreen(
             item(key = "hero_section") {
                 // Part of the first item rather than one of its own, so the parallax (which
                 // follows the first item's scroll) moves smoothly past it
-                if (uiState.isSourceDown) {
+                if (uiState.isOfflineMode) {
+                    androidx.compose.material3.Surface(
+                        color = MaterialTheme.colorScheme.surfaceContainerLow,
+                        shape = MaterialTheme.shapes.large,
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
+                    ) {
+                        androidx.compose.foundation.layout.Column(
+                            modifier = Modifier.padding(16.dp),
+                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp)
+                        ) {
+                            Text(
+                                text = stringResource(R.string.discover_offline_title),
+                                style = MaterialTheme.typography.titleMedium,
+                                color = MaterialTheme.colorScheme.onSurface
+                            )
+                            Text(
+                                text = stringResource(R.string.discover_offline_message),
+                                style = MaterialTheme.typography.bodyMedium,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                    }
+                } else if (uiState.isSourceDown) {
                     DiscoverMaintenanceCard(
                         backAfter = uiState.sourceBackAfter,
                         modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp)
                     )
                 }
 
-                // While the source is down nothing's on its way, so no skeleton waits for it
-                if (uiState.isFeedLoading && !uiState.isSourceDown) {
+                // While the source is down or offline mode is on, no skeleton waits for it
+                if (uiState.isFeedLoading && !uiState.isSourceDown && !uiState.isOfflineMode) {
                     HeroCarouselSkeleton(
                         title = stringResource(R.string.new_releases),
                         subtitle = stringResource(R.string.new_releases_subtitle)
                     )
-                } else if (uiState.heroBooks.isNotEmpty()) {
+                } else if (!uiState.isOfflineMode && uiState.heroBooks.isNotEmpty()) {
                     ShelfHeader(
                         title = stringResource(R.string.new_releases),
                         subtitle = stringResource(R.string.new_releases_subtitle),
@@ -231,7 +255,7 @@ fun DiscoverScreen(
                             onBookClick = onBookClick,
                             onSeeAllClick = { onShelfClick(categoryName) }
                         )
-                    } else if (!uiState.isSourceDown) {
+                    } else if (!uiState.isSourceDown && !uiState.isOfflineMode) {
                         BookShelfSkeleton(
                             title = getTitleForCategory(categoryName),
                             subtitle = getSubtitleForCategory(categoryName)

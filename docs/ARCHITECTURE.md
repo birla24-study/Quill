@@ -54,7 +54,7 @@ Defined in [AppDatabase.kt](../database/src/main/java/com/yugentech/quill/databa
 
 ### Preferences DataStores (`DatastoreModule`)
 * `theme`: Theme mode, color theme, AMOLED, font family (`ThemeService`).
-* `user`: Onboarding completion, haptics toggle (`UserDataStore`), notification/reminder config (`NotificationDataStore`).
+* `user`: Onboarding completion, haptics toggle, offline mode toggle, watched library folder URI (`UserDataStore`), notification/reminder config (`NotificationDataStore`).
 * `reader`: Typography, font size, margins, line height, reader theme (`ReaderDataStore`).
 
 ---
@@ -64,7 +64,8 @@ Defined in [AppDatabase.kt](../database/src/main/java/com/yugentech/quill/databa
 ### 3.1 Book Discovery, Import & Reading (100% Local + OPDS)
 1. **Discover**: `StandardApiService` fetches OPDS feeds over Ktor (`NetworkModule`) and caches them in `CatalogDao` / `CategoryCacheDao`.
 2. **Download**: `BookDetailsRepositoryImpl.startDownload` enqueues `BookDownloadWorker`, saves the EPUB to `filesDir/books/{bookId}.epub`, parses chapters/pages via `EpubParser`, and updates Room.
-3. **Local Import**: `ImportViewModel` → `LocalBookImporter` copies user `.epub` files into `filesDir/imports/`, parses metadata/cover with Readium, and inserts into `BookDao`.
+3. **Local Import**: `ImportViewModel` → `LocalBookImporter` copies user `.epub` files into `filesDir/imports/` (via file picker, `ACTION_VIEW` "Open with Quill", or SAF watched folder rescan in Settings), parses metadata/cover with Readium, and inserts into `BookDao`.
+4. **Offline Mode**: `UserDataStore` (`SettingsConfiguration.offlineMode`) disables Discover feeds, maintenance checks, and `BookDownloadWorker` downloads when enabled.
 4. **Reader**: `ReaderActivity` hosts `ReadiumEngine` (Readium Navigator), persists reading progress & highlights in Room, tracks sessions (`ReadingSessionRepository`) for `InsightsEngine`, and plays ambient loops via `BackgroundSoundService`.
 
 ---

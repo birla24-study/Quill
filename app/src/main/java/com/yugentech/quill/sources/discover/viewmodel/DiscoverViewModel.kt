@@ -6,9 +6,13 @@ import com.yugentech.quill.database.model.BookSource
 import com.yugentech.quill.sources.discover.state.DiscoverUiState
 import com.yugentech.quill.sources.shared.SourceMaintenanceMonitor
 import com.yugentech.quill.sources.standard.repository.StandardRepository
+import com.yugentech.quill.user.datastore.UserDataStore
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -17,7 +21,8 @@ import kotlinx.coroutines.launch
 
 class DiscoverViewModel(
     private val standardRepository: StandardRepository,
-    private val maintenanceMonitor: SourceMaintenanceMonitor
+    private val maintenanceMonitor: SourceMaintenanceMonitor,
+    private val userDataStore: UserDataStore
 ) : ViewModel() {
 
     private val _uiState = MutableStateFlow(DiscoverUiState())
@@ -28,6 +33,27 @@ class DiscoverViewModel(
     private var hasSelectedCategories = false
     private var hasLoaded = false
 
+    init {
+        viewModelScope.launch {
+            userDataStore.settingsConfiguration
+                .map { it.offlineMode }
+                .distinctUntilChanged()
+                .collect { offline ->
+                    _uiState.update {
+                        it.copy(
+                            isOfflineMode = offline,
+                            isFeedLoading = if (offline) false else it.isFeedLoading
+                        )
+                    }
+                    if (!offline && hasLoaded) {
+                        loadStandardStorefront()
+                        watchSubjects()
+                        watchMaintenance()
+                    }
+                }
+        }
+    }
+
     /**
      * Loads the Discover storefront on demand when the user visits the Discover tab,
      * keeping app launch 100% offline when reading local books.
@@ -35,9 +61,14 @@ class DiscoverViewModel(
     fun ensureLoaded() {
         if (hasLoaded) return
         hasLoaded = true
-        loadStandardStorefront()
-        watchSubjects()
-        watchMaintenance()
+        viewModelScope.launch {
+            val offline = userDataStore.settingsConfiguration.first().offlineMode
+            _uiState.update { it.copy(isOfflineMode = offline, isFeedLoading = !offline) }
+            if (offline) return@launch
+            loadStandardStorefront()
+            watchSubjects()
+            watchMaintenance()
+        }
     }
 
     /** Every subject Standard Ebooks has, for Browse by subject, in the catalogue's own order. */

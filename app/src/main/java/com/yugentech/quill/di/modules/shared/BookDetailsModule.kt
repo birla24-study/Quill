@@ -13,7 +13,8 @@ val bookDetailsModule = module {
         BookDetailsRepositoryImpl(
             categoryDao = get(),
             bookDao = get(),
-            workManager = get()
+            workManager = get(),
+            userDataStore = get()
         )
     }
 

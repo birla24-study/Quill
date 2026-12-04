@@ -51,7 +51,8 @@ val sourcesModule = module {
     viewModel {
         DiscoverViewModel(
             standardRepository = get(),
-            maintenanceMonitor = get()
+            maintenanceMonitor = get(),
+            userDataStore = get()
         )
     }
 }

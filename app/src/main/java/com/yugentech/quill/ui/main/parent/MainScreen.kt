@@ -91,6 +91,8 @@ fun MainScreen(
     importViewModel: ImportViewModel = koinViewModel(),
     // Shared with the Discover tab (the same screen scope), so its Subjects button knows them
     discoverViewModel: DiscoverViewModel = koinViewModel(),
+    pendingImportUri: android.net.Uri? = null,
+    onConsumePendingImportUri: () -> Unit = {},
     onLanguage: () -> Unit,
     onNavigateRoute: (String) -> Unit
 ) {
@@ -157,6 +159,14 @@ fun MainScreen(
     }
 
     val lastReadBook by libraryViewModel.lastReadBook.collectAsStateWithLifecycle()
+
+    LaunchedEffect(pendingImportUri) {
+        pendingImportUri?.let { uri ->
+            currentTab = QuillTab.Library
+            importViewModel.importFiles(context, listOf(uri))
+            onConsumePendingImportUri()
+        }
+    }
 
     BackHandler(enabled = currentTab != QuillTab.Library) {
         currentTab = QuillTab.Library
