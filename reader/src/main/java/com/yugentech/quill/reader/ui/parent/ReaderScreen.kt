@@ -2,10 +2,16 @@ package com.yugentech.quill.reader.ui.parent
 
 import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.slideInVertically
+import androidx.compose.animation.slideOutVertically
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
@@ -15,15 +21,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.yugentech.quill.reader.localization.ReaderStrings
 import com.yugentech.theme.rememberSmoothBottomScrimBrush
 import com.yugentech.theme.rememberSmoothScrimBrush
+import com.yugentech.theme.tokens.corners
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -57,6 +69,7 @@ import org.json.JSONObject
 import org.readium.r2.navigator.Decoration
 import org.readium.r2.navigator.epub.EpubPreferences
 import org.readium.r2.shared.ExperimentalReadiumApi
+import org.readium.r2.shared.publication.Link
 import org.readium.r2.shared.publication.Locator
 import com.yugentech.quill.reader.R
 import androidx.compose.ui.res.stringResource
@@ -140,6 +153,53 @@ private fun ReaderSuccess(
     val dictionarySheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
     var highlightToDelete by remember { mutableStateOf<Decoration?>(null) }
+
+    var lastToastedHref by remember { mutableStateOf(state.initialLocator?.href?.toString()) }
+    var chapterToastTitle by remember { mutableStateOf<String?>(null) }
+
+    val tocTitleByHref = remember(state.publication) {
+        buildMap {
+            fun collect(links: List<Link>) {
+                for (link in links) {
+                    val key = link.href.toString().substringBefore("#")
+                    val title = link.title?.trim()
+                    if (!title.isNullOrEmpty() && !containsKey(key)) {
+                        put(key, title)
+                    }
+                    if (link.children.isNotEmpty()) collect(link.children)
+                }
+            }
+            collect(state.publication.tableOfContents)
+        }
+    }
+
+    LaunchedEffect(screenState.currentLocator) {
+        val locator = screenState.currentLocator ?: return@LaunchedEffect
+        val newHref = locator.href.toString()
+        if (lastToastedHref == null) {
+            lastToastedHref = newHref
+            return@LaunchedEffect
+        }
+        if (newHref != lastToastedHref) {
+            lastToastedHref = newHref
+            val cleanHref = newHref.substringBefore("#")
+            val title = tocTitleByHref[cleanHref]
+                ?: locator.title?.takeIf { it.isNotBlank() }
+                ?: state.publication.readingOrder
+                    .indexOfFirst { it.href.toString().substringBefore("#") == cleanHref }
+                    .takeIf { it >= 0 }
+                    ?.let { "${ReaderStrings.get(R.string.reader_chapter)} ${it + 1}" }
+                ?: ReaderStrings.get(R.string.reader_chapter)
+            chapterToastTitle = title
+        }
+    }
+
+    LaunchedEffect(chapterToastTitle) {
+        if (chapterToastTitle != null) {
+            delay(2200L)
+            chapterToastTitle = null
+        }
+    }
 
     LaunchedEffect(screenState.isMenuVisible) {
         onMenuVisibilityChange(screenState.isMenuVisible)
@@ -296,6 +356,38 @@ private fun ReaderSuccess(
                     .background(Color(0xFFE58F00).copy(alpha = 0.15f))
                     .zIndex(0.5f)
             )
+        }
+
+        AnimatedVisibility(
+            visible = chapterToastTitle != null && !screenState.isMenuVisible,
+            enter = slideInVertically(initialOffsetY = { -it }) + fadeIn(),
+            exit = slideOutVertically(targetOffsetY = { -it }) + fadeOut(),
+            modifier = Modifier
+                .align(Alignment.TopCenter)
+                .padding(top = statusBarHeight + 12.dp, start = 24.dp, end = 24.dp)
+                .zIndex(2f)
+        ) {
+            Surface(
+                shape = RoundedCornerShape(MaterialTheme.corners.pill),
+                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                tonalElevation = 2.dp,
+                shadowElevation = 4.dp,
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)
+                )
+            ) {
+                Text(
+                    text = chapterToastTitle.orEmpty(),
+                    style = MaterialTheme.typography.labelLarge,
+                    color = MaterialTheme.colorScheme.onSurface,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier
+                        .widthIn(max = 280.dp)
+                        .padding(horizontal = 16.dp, vertical = 8.dp)
+                )
+            }
         }
 
         ReaderMenuOverlay(
