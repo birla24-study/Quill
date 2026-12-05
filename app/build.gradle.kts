@@ -30,6 +30,15 @@ android {
                 storePassword = System.getenv("KEYSTORE_PASSWORD")
                 keyAlias = System.getenv("KEY_ALIAS")
                 keyPassword = System.getenv("KEY_PASSWORD")
+            } else {
+                val testKeystore = file("test-release.p12")
+                if (testKeystore.exists()) {
+                    storeFile = testKeystore
+                    storeType = "PKCS12"
+                    storePassword = "quill-test-keystore"
+                    keyAlias = "quill-test"
+                    keyPassword = "quill-test-keystore"
+                }
             }
         }
     }

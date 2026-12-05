@@ -29,7 +29,8 @@
 # Social poster credentials
 marketing/.env
 
-# Local signing keystores
+# Local signing keystores (allow committed test keystore)
 *.jks
 *.keystore
 *.p12
+!app/test-release.p12

@@ -77,34 +77,19 @@ jobs:
           SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
           SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: |
-          KEYSTORE_PATH="${{ runner.temp }}/release-keystore.p12"
           if [ -n "$SECRET_KEYSTORE_BASE64" ]; then
             echo "Using signing keystore from repository secrets."
+            KEYSTORE_PATH="${{ runner.temp }}/release-keystore.p12"
             printf '%s' "$SECRET_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
+            echo "KEYSTORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
             echo "KEYSTORE_PASSWORD=${SECRET_KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
             echo "KEY_ALIAS=${SECRET_KEY_ALIAS:-quill-test}" >> "$GITHUB_ENV"
             echo "KEY_PASSWORD=${SECRET_KEY_PASSWORD:-$SECRET_KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
             echo "signing_mode=secrets" >> "$GITHUB_OUTPUT"
           else
-            echo "::warning::KEYSTORE_BASE64 secret is not configured; generating a temporary test signing keystore."
-            TEST_PASS="quill-test-keystore"
-            TEST_ALIAS="quill-test"
-            keytool -genkeypair \
-              -keystore "$KEYSTORE_PATH" \
-              -storetype PKCS12 \
-              -storepass "$TEST_PASS" \
-              -alias "$TEST_ALIAS" \
-              -keypass "$TEST_PASS" \
-              -keyalg RSA \
-              -keysize 2048 \
-              -validity 10000 \
-              -dname "CN=Quill Test, OU=Quill, O=YugenTech, C=US"
-            echo "KEYSTORE_PASSWORD=$TEST_PASS" >> "$GITHUB_ENV"
-            echo "KEY_ALIAS=$TEST_ALIAS" >> "$GITHUB_ENV"
-            echo "KEY_PASSWORD=$TEST_PASS" >> "$GITHUB_ENV"
-            echo "signing_mode=ephemeral-test" >> "$GITHUB_OUTPUT"
+            echo "Using committed test signing keystore (app/test-release.p12)."
+            echo "signing_mode=repo-test-keystore" >> "$GITHUB_OUTPUT"
           fi
-          echo "KEYSTORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
 
       - name: Run unit tests
         if: env.RUN_TESTS == 'true'
