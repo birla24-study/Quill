@@ -28,3 +28,8 @@
 
 # Social poster credentials
 marketing/.env
+
+# Local signing keystores
+*.jks
+*.keystore
+*.p12

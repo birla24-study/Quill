@@ -1,0 +1,160 @@
+name: Build Signed APK
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_type:
+        description: "Build variant to assemble"
+        type: choice
+        default: release
+        options:
+          - release
+          - debug
+      run_tests:
+        description: "Run unit tests before building APK"
+        type: boolean
+        default: true
+  repository_dispatch:
+    types: [build-apk]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build-apk:
+    runs-on: ubuntu-latest
+    env:
+      BUILD_TYPE: ${{ inputs.build_type || github.event.client_payload.build_type || 'release' }}
+      RUN_TESTS: ${{ (github.event_name == 'workflow_dispatch' && inputs.run_tests) || (github.event_name == 'repository_dispatch' && github.event.client_payload.run_tests != false && github.event.client_payload.run_tests != 'false') }}
+
+    steps:
+      - name: Validate dispatch inputs
+        run: |
+          case "$BUILD_TYPE" in
+            release|debug) ;;
+            *) echo "::error::Invalid build_type '$BUILD_TYPE' (expected 'release' or 'debug')." && exit 1 ;;
+          esac
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Cache Android SDK platform and build-tools
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ env.ANDROID_HOME }}/platforms/android-37
+            ${{ env.ANDROID_HOME }}/build-tools
+            ${{ env.ANDROID_HOME }}/licenses
+          key: android-sdk-${{ runner.os }}-api37-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: |
+            android-sdk-${{ runner.os }}-api37-
+
+      - name: Set up Gradle and dependency cache
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          cache-read-only: false
+          gradle-home-cache-cleanup: true
+
+      - name: Prepare release signing keystore
+        if: env.BUILD_TYPE == 'release'
+        id: signing
+        env:
+          SECRET_KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          SECRET_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          SECRET_KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          SECRET_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          KEYSTORE_PATH="${{ runner.temp }}/release-keystore.p12"
+          if [ -n "$SECRET_KEYSTORE_BASE64" ]; then
+            echo "Using signing keystore from repository secrets."
+            printf '%s' "$SECRET_KEYSTORE_BASE64" | tr -d '[:space:]' | base64 --decode > "$KEYSTORE_PATH"
+            echo "KEYSTORE_PASSWORD=${SECRET_KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=${SECRET_KEY_ALIAS:-quill-test}" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=${SECRET_KEY_PASSWORD:-$SECRET_KEYSTORE_PASSWORD}" >> "$GITHUB_ENV"
+            echo "signing_mode=secrets" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::KEYSTORE_BASE64 secret is not configured; generating a temporary test signing keystore."
+            TEST_PASS="quill-test-keystore"
+            TEST_ALIAS="quill-test"
+            keytool -genkeypair \
+              -keystore "$KEYSTORE_PATH" \
+              -storetype PKCS12 \
+              -storepass "$TEST_PASS" \
+              -alias "$TEST_ALIAS" \
+              -keypass "$TEST_PASS" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -dname "CN=Quill Test, OU=Quill, O=YugenTech, C=US"
+            echo "KEYSTORE_PASSWORD=$TEST_PASS" >> "$GITHUB_ENV"
+            echo "KEY_ALIAS=$TEST_ALIAS" >> "$GITHUB_ENV"
+            echo "KEY_PASSWORD=$TEST_PASS" >> "$GITHUB_ENV"
+            echo "signing_mode=ephemeral-test" >> "$GITHUB_OUTPUT"
+          fi
+          echo "KEYSTORE_FILE=$KEYSTORE_PATH" >> "$GITHUB_ENV"
+
+      - name: Run unit tests
+        if: env.RUN_TESTS == 'true'
+        run: ./gradlew testDebugUnitTest -Dorg.gradle.jvmargs="-Xmx4g -XX:+UseParallelGC -Dfile.encoding=UTF-8" -Dkotlin.daemon.jvmargs="-Xmx2g"
+
+      - name: Build APK
+        run: |
+          if [ "$BUILD_TYPE" = "release" ]; then
+            ./gradlew assembleRelease -Dorg.gradle.jvmargs="-Xmx4g -XX:+UseParallelGC -Dfile.encoding=UTF-8" -Dkotlin.daemon.jvmargs="-Xmx2g"
+          else
+            ./gradlew assembleDebug -Dorg.gradle.jvmargs="-Xmx4g -XX:+UseParallelGC -Dfile.encoding=UTF-8" -Dkotlin.daemon.jvmargs="-Xmx2g"
+          fi
+
+      - name: Verify APK signature
+        run: |
+          APK_PATH=$(find "app/build/outputs/apk/${BUILD_TYPE}" -maxdepth 2 -name "*.apk" | head -n 1)
+          if [ -z "$APK_PATH" ]; then
+            echo "::error::No APK found in app/build/outputs/apk/${BUILD_TYPE}"
+            exit 1
+          fi
+          echo "APK_PATH=$APK_PATH" >> "$GITHUB_ENV"
+          APKSIGNER=$(find "${ANDROID_HOME}/build-tools" -name "apksigner" 2>/dev/null | sort -V | tail -n 1 || true)
+          if [ -n "$APKSIGNER" ]; then
+            "$APKSIGNER" verify --verbose --print-certs "$APK_PATH"
+          else
+            echo "::warning::apksigner not found in ${ANDROID_HOME}/build-tools"
+          fi
+
+      - name: Upload signed APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: quill-${{ env.BUILD_TYPE }}-apk
+          path: ${{ env.APK_PATH }}
+          if-no-files-found: error
+          retention-days: 14
+
+      - name: Write build summary
+        if: always()
+        run: |
+          {
+            echo "### Quill APK Build"
+            echo "- **Trigger**: \`${{ github.event_name }}\`"
+            echo "- **Build type**: \`${BUILD_TYPE}\`"
+            echo "- **Unit tests**: \`${RUN_TESTS}\`"
+            if [ "$BUILD_TYPE" = "release" ]; then
+              echo "- **Signing**: \`${{ steps.signing.outputs.signing_mode || 'n/a' }}\`"
+            else
+              echo "- **Signing**: \`debug-keystore\`"
+            fi
+            if [ -n "${APK_PATH:-}" ] && [ -f "$APK_PATH" ]; then
+              echo "- **APK**: \`$(basename "$APK_PATH")\` ($(du -h "$APK_PATH" | cut -f1))"
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
